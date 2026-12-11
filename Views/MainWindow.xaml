@@ -6,13 +6,26 @@
         MinWidth="320" MinHeight="420"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         ResizeMode="CanResizeWithGrip" WindowStartupLocation="CenterScreen">
-  <Window.DataContext>
-    <vm:MainViewModel/>
-  </Window.DataContext>
+  <Window.Resources>
+    <DataTemplate DataType="{x:Type vm:PageViewModel}">
+      <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <ItemsControl ItemsSource="{Binding Widgets}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="10" Margin="8,6" Padding="12">
+                <ContentPresenter Content="{Binding}"/>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </DataTemplate>
+  </Window.Resources>
   <Border x:Name="RootBorder" Background="{DynamicResource BgBrush}" CornerRadius="12" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
     <Grid>
       <Grid.RowDefinitions>
         <RowDefinition x:Name="HeaderRow" Height="36"/>
+        <RowDefinition Height="40"/>
         <RowDefinition Height="*"/>
       </Grid.RowDefinitions>
       <Border x:Name="Header" Background="{DynamicResource SurfaceBrush}" CornerRadius="12,12,0,0" MouseLeftButtonDown="Header_MouseLeftButtonDown" Grid.RowSpan="2" VerticalAlignment="Top" Height="36" Panel.ZIndex="10" MouseEnter="Header_MouseEnter" MouseLeave="Header_MouseLeave">
@@ -26,10 +39,26 @@
           </StackPanel>
         </Grid>
       </Border>
+      <ListBox Grid.Row="1" ItemsSource="{Binding Pages}" SelectedItem="{Binding SelectedPage}"
+               Style="{DynamicResource TabListBox}" ItemContainerStyle="{DynamicResource TabListBoxItem}">
+        <ListBox.ItemsPanel>
+          <ItemsPanelTemplate>
+            <UniformGrid Rows="1"/>
+          </ItemsPanelTemplate>
+        </ListBox.ItemsPanel>
+        <ListBox.ItemTemplate>
+          <DataTemplate>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+              <TextBlock Text="{Binding Icon}" Margin="0,0,4,0"/>
+              <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis"/>
+            </StackPanel>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
       <Border x:Name="HotZone" Grid.RowSpan="2" VerticalAlignment="Top" Height="4"
               Background="Transparent" Panel.ZIndex="11" Visibility="Collapsed"
               MouseEnter="HotZone_MouseEnter"/>
-      <ContentControl Grid.Row="1" Content="{Binding CurrentView}"/>
+      <ContentControl Grid.Row="2" Content="{Binding SelectedPage}"/>
     </Grid>
   </Border>
 </Window>

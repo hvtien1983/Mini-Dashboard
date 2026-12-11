@@ -1075,11 +1075,11 @@ Xong thì thêm đúng một dòng: "Bước 0032 đã xong giờ đợi prompt 
 
 ## Kiểm tra bằng tay sau Bước 0032 (bạn tự chạy)
 
-1. Mở app: thanh 4 tab 🕒 Info · ✅ Tasks · 🐾 Companion · 🎧 Relax; tab đang chọn có gạch chân tím.
-2. Tab Info có đồng hồ giờ lớn + ngày tiếng Việt, số giây nhảy mỗi giây. Ba tab còn lại đang trống (đúng, chưa có widget).
-3. File `%LocalAppData%\MiniDashboard\minidashboard.db` đã được tạo.
-4. Bấm **—** (ẩn), đợi vài giây, mở lại từ tray: đồng hồ hiện đúng giờ ngay lập tức.
-5. Mở Task Manager, để app chạy khi cửa sổ ẩn: CPU của MiniDashboard gần 0%.
-6. Tắt app, mở lại: vị trí cửa sổ giữ nguyên, đồng hồ không bị tạo thêm cái thứ hai.
+1. Mở app: thanh 4 tab 🕒 Info · ✅ Tasks · 🐾 Companion · 🎧 Relax; tab đang chọn có gạch chân tím. (PASS)
+2. Tab Info có đồng hồ giờ lớn + ngày tiếng Việt, số giây nhảy mỗi giây. Ba tab còn lại đang trống (đúng, chưa có widget).(PASS)
+3. File `%LocalAppData%\MiniDashboard\minidashboard.db` đã được tạo.(PASS)
+4. Bấm **—** (ẩn), đợi vài giây, mở lại từ tray: đồng hồ hiện đúng giờ ngay lập tức.(PASS)
+5. Mở Task Manager, để app chạy khi cửa sổ ẩn: CPU của MiniDashboard gần 0%.(PASS)
+6. Tắt app, mở lại: vị trí cửa sổ giữ nguyên, đồng hồ không bị tạo thêm cái thứ hai.(PASS)
 
 Nếu đạt: `git add -A` rồi `git commit -m "Phase 1: DB, DI, khung widget, tab, Clock"`. Sau đó cập nhật cột Trạng thái trong `ARCHITECTURE.md` và báo mình để viết tiếp Giai đoạn 2 (SysMonitor), vì các bước sau cần khớp với code thật mà Kilo vừa tạo.

@@ -1,27 +1,58 @@
 ﻿using System.Windows;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using MiniDashboard.Core;
+using MiniDashboard.Data;
+using MiniDashboard.Helpers;
 using MiniDashboard.Services;
+using MiniDashboard.ViewModels;
+using MiniDashboard.Widgets.Clock;
 
 namespace MiniDashboard;
 
 public partial class App : Application
 {
+    public static IServiceProvider Services { get; private set; } = null!;
     private TrayService? _tray;
 
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
 
-        var window = new Views.MainWindow();
-        MainWindow = window;
-        window.Show();
+        try
+        {
+            AppPaths.EnsureDirectories();
 
-        _tray = new TrayService(window);
-        _tray.Initialize();
+            var sc = new ServiceCollection();
+            sc.AddDbContextFactory<AppDbContext>(o => o.UseSqlite($"Data Source={AppPaths.DbPath}"));
+            sc.AddSingleton<ITickService, TickService>();
+            sc.AddSingleton<WidgetRegistry>();
+            sc.AddSingleton<MainViewModel>();
+            sc.AddSingleton<Views.MainWindow>();
+            sc.AddSingleton<IWidgetDefinition, ClockDefinition>();
+            Services = sc.BuildServiceProvider();
+
+            DbInitializer.Initialize(Services.GetRequiredService<IDbContextFactory<AppDbContext>>());
+
+            var window = Services.GetRequiredService<Views.MainWindow>();
+            MainWindow = window;
+            window.Show();
+
+            _tray = new TrayService(window);
+            _tray.Initialize();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(ex.ToString(), "Mini Dashboard - lỗi khởi động",
+                MessageBoxButton.OK, MessageBoxImage.Error);
+            Shutdown(1);
+        }
     }
 
     protected override void OnExit(ExitEventArgs e)
     {
         _tray?.Dispose();
+        (Services as IDisposable)?.Dispose();
         base.OnExit(e);
     }
 }

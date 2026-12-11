@@ -4,6 +4,7 @@ using System.Windows.Input;
 using System.Windows.Threading;
 using MiniDashboard.Helpers;
 using MiniDashboard.Services;
+using MiniDashboard.ViewModels;
 
 namespace MiniDashboard.Views;
 
@@ -11,19 +12,18 @@ public partial class MainWindow : Window
 {
     private readonly WindowStateService _windowState = new();
     private readonly DispatcherTimer _hideTimer = new() { Interval = TimeSpan.FromMilliseconds(500) };
+    private readonly MainViewModel _viewModel;
+    private readonly ITickService _tick;
 
-    public MainWindow()
+    public MainWindow(MainViewModel viewModel, ITickService tick)
     {
         InitializeComponent();
-        MaximizeHook.Attach(this);
-        StateChanged += (_, _) => ApplyWindowStateVisuals();
-        _hideTimer.Tick += (_, _) =>
-        {
-            _hideTimer.Stop();
-            if (WindowState == WindowState.Maximized && !Header.IsMouseOver)
-                HideHeader();
-        };
+        _viewModel = viewModel;
+        _tick = tick;
+        DataContext = viewModel;
         RestoreState();
+        IsVisibleChanged += (_, _) => UpdateActivity();
+        StateChanged += (_, _) => UpdateActivity();
     }
 
     private void RestoreState()
@@ -145,5 +145,12 @@ public partial class MainWindow : Window
     {
         SaveState();
         base.OnClosing(e);
+    }
+
+    private void UpdateActivity()
+    {
+        bool active = IsVisible && WindowState != WindowState.Minimized;
+        _tick.Paused = !active;
+        _viewModel.SetWindowActive(active);
     }
 }
