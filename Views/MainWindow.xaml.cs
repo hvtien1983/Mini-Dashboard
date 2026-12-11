@@ -1,6 +1,8 @@
 ﻿using System.ComponentModel;
 using System.Windows;
 using System.Windows.Input;
+using System.Windows.Threading;
+using MiniDashboard.Helpers;
 using MiniDashboard.Services;
 
 namespace MiniDashboard.Views;
@@ -8,10 +10,19 @@ namespace MiniDashboard.Views;
 public partial class MainWindow : Window
 {
     private readonly WindowStateService _windowState = new();
+    private readonly DispatcherTimer _hideTimer = new() { Interval = TimeSpan.FromMilliseconds(500) };
 
     public MainWindow()
     {
         InitializeComponent();
+        MaximizeHook.Attach(this);
+        StateChanged += (_, _) => ApplyWindowStateVisuals();
+        _hideTimer.Tick += (_, _) =>
+        {
+            _hideTimer.Stop();
+            if (WindowState == WindowState.Maximized && !Header.IsMouseOver)
+                HideHeader();
+        };
         RestoreState();
     }
 
@@ -41,19 +52,93 @@ public partial class MainWindow : Window
 
     private void Header_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
-        if (e.ChangedButton == MouseButton.Left) DragMove();
+        if (e.ChangedButton != MouseButton.Left) return;
+
+        if (e.ClickCount == 2)
+        {
+            ToggleMaximize();
+            return;
+        }
+
+        if (WindowState == WindowState.Normal) DragMove();
     }
 
     private void Pin_Click(object sender, RoutedEventArgs e) { Topmost = !Topmost; SaveState(); }
 
     private void Minimize_Click(object sender, RoutedEventArgs e) { Hide(); }
 
-    private void Close_Click(object sender, RoutedEventArgs e) { Close(); }
+    private void Settings_Click(object sender, RoutedEventArgs e)
+    {
+        var win = new SettingsWindow { Owner = this };
+        win.ShowDialog();
+    }
+
+    private void Maximize_Click(object sender, RoutedEventArgs e)
+    {
+        ToggleMaximize();
+    }
+
+    private void ApplyWindowStateVisuals()
+    {
+        bool max = WindowState == WindowState.Maximized;
+
+        RootBorder.CornerRadius = max ? new CornerRadius(0) : new CornerRadius(12);
+        RootBorder.BorderThickness = max ? new Thickness(0) : new Thickness(1);
+        Header.CornerRadius = max ? new CornerRadius(0) : new CornerRadius(12, 12, 0, 0);
+
+        MaximizeButton.Content = max ? "❐" : "☐";
+        MaximizeButton.ToolTip = max ? "Khôi phục" : "Phóng to";
+
+        HeaderRow.Height = max ? new GridLength(0) : new GridLength(36);
+        _hideTimer.Stop();
+        if (max)
+        {
+            HideHeader();
+        }
+        else
+        {
+            HotZone.Visibility = Visibility.Collapsed;
+            Header.Visibility = Visibility.Visible;
+        }
+    }
+
+    private void ShowHeader()
+    {
+        _hideTimer.Stop();
+        HotZone.Visibility = Visibility.Collapsed;
+        Header.Visibility = Visibility.Visible;
+    }
+
+    private void HideHeader()
+    {
+        Header.Visibility = Visibility.Collapsed;
+        HotZone.Visibility = Visibility.Visible;
+    }
+
+    private void HotZone_MouseEnter(object sender, MouseEventArgs e)
+    {
+        ShowHeader();
+        _hideTimer.Start();   // dự phòng: Tick sẽ kiểm tra chuột còn trên Header không
+    }
+
+    private void Header_MouseEnter(object sender, MouseEventArgs e) => _hideTimer.Stop();
+
+    private void Header_MouseLeave(object sender, MouseEventArgs e)
+    {
+        if (WindowState == WindowState.Maximized) _hideTimer.Start();
+    }
+
+    private void ToggleMaximize()
+    {
+        WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+    }
 
     private void SaveState()
     {
-        if (WindowState != WindowState.Normal) return;
-        _windowState.Save(new WindowStateService.State(Left, Top, Width, Height, Topmost));
+        var b = WindowState == WindowState.Normal
+            ? new Rect(Left, Top, Width, Height)
+            : RestoreBounds;
+        _windowState.Save(new WindowStateService.State(b.Left, b.Top, b.Width, b.Height, Topmost));
     }
 
     protected override void OnClosing(CancelEventArgs e)

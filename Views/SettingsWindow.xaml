@@ -1,0 +1,11 @@
+<Window x:Class="MiniDashboard.Views.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Cài đặt" Width="420" Height="520"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{DynamicResource BgBrush}">
+  <Grid Margin="16">
+    <TextBlock Text="Cài đặt - sẽ bổ sung sau" FontSize="16"
+               Foreground="{DynamicResource TextBrush}"/>
+  </Grid>
+</Window>

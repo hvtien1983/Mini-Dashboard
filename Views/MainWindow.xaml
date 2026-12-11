@@ -9,22 +9,26 @@
   <Window.DataContext>
     <vm:MainViewModel/>
   </Window.DataContext>
-  <Border Background="{DynamicResource BgBrush}" CornerRadius="12" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+  <Border x:Name="RootBorder" Background="{DynamicResource BgBrush}" CornerRadius="12" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
     <Grid>
       <Grid.RowDefinitions>
-        <RowDefinition Height="36"/>
+        <RowDefinition x:Name="HeaderRow" Height="36"/>
         <RowDefinition Height="*"/>
       </Grid.RowDefinitions>
-      <Border x:Name="Header" Background="{DynamicResource SurfaceBrush}" CornerRadius="12,12,0,0" MouseLeftButtonDown="Header_MouseLeftButtonDown">
+      <Border x:Name="Header" Background="{DynamicResource SurfaceBrush}" CornerRadius="12,12,0,0" MouseLeftButtonDown="Header_MouseLeftButtonDown" Grid.RowSpan="2" VerticalAlignment="Top" Height="36" Panel.ZIndex="10" MouseEnter="Header_MouseEnter" MouseLeave="Header_MouseLeave">
         <Grid>
           <TextBlock Text="Mini Dashboard" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" Margin="12,0" FontWeight="SemiBold"/>
           <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,8,0">
-            <Button Content="📌" Click="Pin_Click" Style="{DynamicResource HeaderBtn}"/>
-            <Button Content="—" Click="Minimize_Click" Style="{DynamicResource HeaderBtn}"/>
-            <Button Content="✕" Click="Close_Click" Style="{DynamicResource HeaderBtn}"/>
+            <Button Content="⚙" ToolTip="Cài đặt" Click="Settings_Click" Style="{DynamicResource HeaderBtn}"/>
+            <Button Content="📌" ToolTip="Ghim trên cùng" Click="Pin_Click" Style="{DynamicResource HeaderBtn}"/>
+            <Button Content="—" ToolTip="Thu xuống khay hệ thống" Click="Minimize_Click" Style="{DynamicResource HeaderBtn}"/>
+            <Button x:Name="MaximizeButton" Content="☐" ToolTip="Phóng to" Click="Maximize_Click" Style="{DynamicResource HeaderBtn}"/>
           </StackPanel>
         </Grid>
       </Border>
+      <Border x:Name="HotZone" Grid.RowSpan="2" VerticalAlignment="Top" Height="4"
+              Background="Transparent" Panel.ZIndex="11" Visibility="Collapsed"
+              MouseEnter="HotZone_MouseEnter"/>
       <ContentControl Grid.Row="1" Content="{Binding CurrentView}"/>
     </Grid>
   </Border>
