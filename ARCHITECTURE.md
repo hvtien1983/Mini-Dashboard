@@ -189,8 +189,8 @@ Vòng lặp chơi: làm việc (Todo, Pomodoro) → nhận xu → mua thức ăn
 
 | Giai đoạn | Nội dung | Bước Kilo | Trạng thái |
 |---|---|---|---|
-| 0 | Dọn repo: xóa `MainWindow` thừa, style `HeaderBtn`, khôi phục/lưu vị trí, tray, tạo window bằng code | 0001–0009 (`KILO_PHASE0.md`) | [ ] |
-| 1 | DB + migration, DI, `TickService`, `WidgetRegistry`, thanh tab, `PageViewModel`, widget Clock | 0010–0032 (`KILO_PHASE1.md`) | [ ] |
+| 0 | Dọn repo: xóa `MainWindow` thừa, style `HeaderBtn`, khôi phục/lưu vị trí, tray, tạo window bằng code | 0001–0009 (`KILO_PHASE0.md`) | [x] |
+| 1 | DB + migration, DI, `TickService`, `WidgetRegistry`, thanh tab, `PageViewModel`, widget Clock | 0010–0032 (`KILO_PHASE1.md`) | [x] |
 | 2 | SysMonitor + `Gauge`/`Sparkline` + `SystemMetricsService` | chưa viết | [ ] |
 | 3 | Todo + Pomodoro + `RewardService` + sổ xu | chưa viết | [ ] |
 | 4 | Pet (MVP emoji) | chưa viết | [ ] |
