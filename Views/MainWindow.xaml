@@ -21,16 +21,23 @@
       </ScrollViewer>
     </DataTemplate>
   </Window.Resources>
-  <Border x:Name="RootBorder" Background="{DynamicResource BgBrush}" CornerRadius="12" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+
+  <Border x:Name="RootBorder" Background="{DynamicResource BgBrush}" CornerRadius="12"
+          BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
     <Grid>
       <Grid.RowDefinitions>
         <RowDefinition x:Name="HeaderRow" Height="36"/>
         <RowDefinition Height="40"/>
         <RowDefinition Height="*"/>
       </Grid.RowDefinitions>
-      <Border x:Name="Header" Background="{DynamicResource SurfaceBrush}" CornerRadius="12,12,0,0" MouseLeftButtonDown="Header_MouseLeftButtonDown" Grid.RowSpan="2" VerticalAlignment="Top" Height="36" Panel.ZIndex="10" MouseEnter="Header_MouseEnter" MouseLeave="Header_MouseLeave">
+
+      <Border x:Name="Header" Grid.RowSpan="2" VerticalAlignment="Top" Height="36" Panel.ZIndex="10"
+              Background="{DynamicResource HeaderBrush}" CornerRadius="12,12,0,0"
+              MouseLeftButtonDown="Header_MouseLeftButtonDown"
+              MouseEnter="Header_MouseEnter" MouseLeave="Header_MouseLeave">
         <Grid>
-          <TextBlock Text="Mini Dashboard" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" Margin="12,0" FontWeight="SemiBold"/>
+          <TextBlock Text="Mini Dashboard" Foreground="{DynamicResource TextBrush}"
+                     VerticalAlignment="Center" Margin="12,0" FontWeight="SemiBold"/>
           <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,8,0">
             <Button Content="⚙" ToolTip="Cài đặt" Click="Settings_Click" Style="{DynamicResource HeaderBtn}"/>
             <Button Content="📌" ToolTip="Ghim trên cùng" Click="Pin_Click" Style="{DynamicResource HeaderBtn}"/>
@@ -39,6 +46,11 @@
           </StackPanel>
         </Grid>
       </Border>
+
+      <Border x:Name="HotZone" Grid.RowSpan="2" VerticalAlignment="Top" Height="4"
+              Background="Transparent" Panel.ZIndex="11" Visibility="Collapsed"
+              MouseEnter="HotZone_MouseEnter"/>
+
       <ListBox Grid.Row="1" ItemsSource="{Binding Pages}" SelectedItem="{Binding SelectedPage}"
                Style="{DynamicResource TabListBox}" ItemContainerStyle="{DynamicResource TabListBoxItem}">
         <ListBox.ItemsPanel>
@@ -55,9 +67,7 @@
           </DataTemplate>
         </ListBox.ItemTemplate>
       </ListBox>
-      <Border x:Name="HotZone" Grid.RowSpan="2" VerticalAlignment="Top" Height="4"
-              Background="Transparent" Panel.ZIndex="11" Visibility="Collapsed"
-              MouseEnter="HotZone_MouseEnter"/>
+
       <ContentControl Grid.Row="2" Content="{Binding SelectedPage}"/>
     </Grid>
   </Border>

@@ -101,7 +101,7 @@ Service dùng chung:
 
 | Bảng | Mục đích | Cột chính |
 |---|---|---|
-| `AppSettings` | cài đặt khóa-giá trị, cờ seed | Key (PK), Value, UpdatedAtUtc |
+| `AppSettings` | cài đặt khóa-giá trị, cờ seed, `ui.bg.color`, `ui.bg.opacity` | Key (PK), Value, UpdatedAtUtc |
 | `Pages` | các tab | Title, Icon, SortOrder |
 | `WidgetInstances` | widget trong tab | PageId, WidgetKey, SortOrder, Size, SettingsJson |
 | `TodoItems` | việc cần làm | Title, Note, IsDone, DueAtUtc, Priority, SortOrder, CompletedAtUtc |
@@ -177,6 +177,22 @@ Vòng lặp chơi: làm việc (Todo, Pomodoro) → nhận xu → mua thức ăn
 - Chỉ chạy một bản (Mutex); tùy chọn tự khởi động cùng Windows (khóa Run trong registry).
 - Thu nhỏ = `Hide()` và luôn có tray icon để mở lại.
 
+**TitleBar** (cửa sổ `WindowStyle=None`, tự vẽ):
+
+- Các nút từ trái sang phải: **⚙ Cài đặt · 📌 Ghim · — Thu nhỏ (xuống tray) · ☐/❐ Phóng to/Khôi phục**. Không có nút ✕: chỉ thoát qua tray (**Thoát**), chuột phải icon taskbar (khi cửa sổ đang hiện) hoặc Alt+F4.
+- ⚙ mở `SettingsWindow`, hiện là cửa sổ rỗng, nội dung viết sau.
+- Phóng to dùng hook `WM_GETMINMAXINFO` (`Helpers/MaximizeHook.cs`) để nằm trong vùng làm việc, không che taskbar. Khi phóng to thì bỏ bo góc.
+- Khi phóng to, TitleBar tự ẩn: nó là lớp phủ cao 36px, `HeaderRow` co về 0, và một "vùng nóng" 4px ở mép trên làm TitleBar hiện ra khi rê chuột (ẩn lại sau 0,5 giây rời chuột).
+- Double-click TitleBar để phóng to/khôi phục; đang phóng to thì không kéo cửa sổ.
+- `settings.json` luôn lưu cỡ và vị trí **thường** (qua `RestoreBounds`); app luôn khởi động ở cỡ thường.
+
+**Theme nền** (`Services/ThemeService.cs`):
+
+- Cài đặt gồm màu nền (1 trong 24 màu của `ThemePresets`, hoặc màu mặc định `#1E1E2E`) và độ trong suốt 20–100%. Lưu trong `AppSettings` với khóa `ui.bg.color`, `ui.bg.opacity`.
+- `ThemeService` thay các brush trong `Application.Current.Resources` lúc chạy; mọi cửa sổ dùng `{DynamicResource}` nên đổi ngay. Các brush: `BgBrush` và `SurfaceBrush` (có alpha theo độ trong suốt), `HeaderBrush` (TitleBar, luôn đặc), `SolidBgBrush` (cửa sổ phụ, đặc), `BorderBrush`, `TextBrush`, `MutedBrush`.
+- Màu chữ tự chọn sáng/tối theo độ sáng của nền (chuẩn tương phản WCAG); màu khối và viền được tính bằng cách trộn nền với đen/trắng.
+- Cửa sổ Cài đặt xem trước ngay khi chọn; chỉ ghi DB khi bấm **Lưu**. Đóng cửa sổ mà chưa Lưu thì tự trả về cài đặt cũ.
+
 ## 9. Quy ước code
 
 - C# 12, `Nullable` bật, file-scoped namespace, namespace = `MiniDashboard.<Thư mục>`.
@@ -190,7 +206,9 @@ Vòng lặp chơi: làm việc (Todo, Pomodoro) → nhận xu → mua thức ăn
 | Giai đoạn | Nội dung | Bước Kilo | Trạng thái |
 |---|---|---|---|
 | 0 | Dọn repo: xóa `MainWindow` thừa, style `HeaderBtn`, khôi phục/lưu vị trí, tray, tạo window bằng code | 0001–0009 (`KILO_PHASE0.md`) | [x] |
-| 1 | DB + migration, DI, `TickService`, `WidgetRegistry`, thanh tab, `PageViewModel`, widget Clock | 0010–0032 (`KILO_PHASE1.md`) | [x] |
+| 0b | TitleBar: ⚙ 📌 — ☐, bỏ ✕ (thoát qua tray/taskbar), phóng to không che taskbar, TitleBar tự ẩn khi phóng to | 0009-1 đến 0009-5 (`KILO_PHASE0B.md`) | [x] |
+| 1 | DB + migration, DI, `TickService`, `WidgetRegistry`, thanh tab, `PageViewModel`, widget Clock | 0010–0032 (`KILO_PHASE1.md`), sửa lệch 0032-1 (`KILO_FIX_0032-1.md`) | [x] |
+| 1b | Cài đặt giao diện nền: độ trong suốt, 24 màu nền, xem trước, Lưu/Không lưu vào DB | 0032-2 đến 0032-7 (`KILO_PHASE1B.md`) | [ ] |
 | 2 | SysMonitor + `Gauge`/`Sparkline` + `SystemMetricsService` | chưa viết | [ ] |
 | 3 | Todo + Pomodoro + `RewardService` + sổ xu | chưa viết | [ ] |
 | 4 | Pet (MVP emoji) | chưa viết | [ ] |

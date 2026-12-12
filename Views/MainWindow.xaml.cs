@@ -1,4 +1,4 @@
-﻿using System.ComponentModel;
+﻿using Microsoft.Extensions.DependencyInjection;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Threading;
@@ -11,17 +11,29 @@ namespace MiniDashboard.Views;
 public partial class MainWindow : Window
 {
     private readonly WindowStateService _windowState = new();
-    private readonly DispatcherTimer _hideTimer = new() { Interval = TimeSpan.FromMilliseconds(500) };
     private readonly MainViewModel _viewModel;
     private readonly ITickService _tick;
+    private readonly DispatcherTimer _hideTimer = new() { Interval = TimeSpan.FromMilliseconds(500) };
 
     public MainWindow(MainViewModel viewModel, ITickService tick)
     {
-        InitializeComponent();
         _viewModel = viewModel;
         _tick = tick;
+
+        InitializeComponent();
         DataContext = viewModel;
+        MaximizeHook.Attach(this);
+
+        StateChanged += (_, _) => ApplyWindowStateVisuals();
+        _hideTimer.Tick += (_, _) =>
+        {
+            _hideTimer.Stop();
+            if (WindowState == WindowState.Maximized && !Header.IsMouseOver)
+                HideHeader();
+        };
+
         RestoreState();
+
         IsVisibleChanged += (_, _) => UpdateActivity();
         StateChanged += (_, _) => UpdateActivity();
     }
@@ -50,32 +62,25 @@ public partial class MainWindow : Window
         Height = s.Height;
     }
 
-    private void Header_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    private void SaveState()
     {
-        if (e.ChangedButton != MouseButton.Left) return;
-
-        if (e.ClickCount == 2)
-        {
-            ToggleMaximize();
-            return;
-        }
-
-        if (WindowState == WindowState.Normal) DragMove();
+        var b = WindowState == WindowState.Normal
+            ? new Rect(Left, Top, Width, Height)
+            : RestoreBounds;
+        _windowState.Save(new WindowStateService.State(b.Left, b.Top, b.Width, b.Height, Topmost));
     }
 
-    private void Pin_Click(object sender, RoutedEventArgs e) { Topmost = !Topmost; SaveState(); }
-
-    private void Minimize_Click(object sender, RoutedEventArgs e) { Hide(); }
-
-    private void Settings_Click(object sender, RoutedEventArgs e)
+    protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
     {
-        var win = new SettingsWindow { Owner = this };
-        win.ShowDialog();
+        SaveState();
+        base.OnClosing(e);
     }
 
-    private void Maximize_Click(object sender, RoutedEventArgs e)
+    private void UpdateActivity()
     {
-        ToggleMaximize();
+        bool active = IsVisible && WindowState != WindowState.Minimized;
+        _tick.Paused = !active;
+        _viewModel.SetWindowActive(active);
     }
 
     private void ApplyWindowStateVisuals()
@@ -102,6 +107,11 @@ public partial class MainWindow : Window
         }
     }
 
+    private void ToggleMaximize()
+    {
+        WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+    }
+
     private void ShowHeader()
     {
         _hideTimer.Stop();
@@ -118,7 +128,7 @@ public partial class MainWindow : Window
     private void HotZone_MouseEnter(object sender, MouseEventArgs e)
     {
         ShowHeader();
-        _hideTimer.Start();   // dự phòng: Tick sẽ kiểm tra chuột còn trên Header không
+        _hideTimer.Start();
     }
 
     private void Header_MouseEnter(object sender, MouseEventArgs e) => _hideTimer.Stop();
@@ -128,29 +138,34 @@ public partial class MainWindow : Window
         if (WindowState == WindowState.Maximized) _hideTimer.Start();
     }
 
-    private void ToggleMaximize()
+    private void Header_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
-        WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+        if (e.ChangedButton != MouseButton.Left) return;
+
+        if (e.ClickCount == 2)
+        {
+            ToggleMaximize();
+            return;
+        }
+
+        if (WindowState == WindowState.Normal) DragMove();
     }
 
-    private void SaveState()
+    private void Settings_Click(object sender, RoutedEventArgs e)
     {
-        var b = WindowState == WindowState.Normal
-            ? new Rect(Left, Top, Width, Height)
-            : RestoreBounds;
-        _windowState.Save(new WindowStateService.State(b.Left, b.Top, b.Width, b.Height, Topmost));
+        var vm = App.Services.GetRequiredService<SettingsViewModel>();
+        var win = new SettingsWindow(vm) { Owner = this };
+        WindowPlacement.PlaceBeside(win, this);
+        win.ShowDialog();
     }
 
-    protected override void OnClosing(CancelEventArgs e)
+    private void Pin_Click(object sender, RoutedEventArgs e)
     {
+        Topmost = !Topmost;
         SaveState();
-        base.OnClosing(e);
     }
 
-    private void UpdateActivity()
-    {
-        bool active = IsVisible && WindowState != WindowState.Minimized;
-        _tick.Paused = !active;
-        _viewModel.SetWindowActive(active);
-    }
+    private void Minimize_Click(object sender, RoutedEventArgs e) { Hide(); }
+
+    private void Maximize_Click(object sender, RoutedEventArgs e) { ToggleMaximize(); }
 }

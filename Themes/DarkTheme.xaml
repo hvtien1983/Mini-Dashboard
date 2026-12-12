@@ -37,6 +37,9 @@
     <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled"/>
   </Style>
 
+  <SolidColorBrush x:Key="HeaderBrush" Color="#2A2A3C"/>
+  <SolidColorBrush x:Key="SolidBgBrush" Color="#1E1E2E"/>
+
   <Style x:Key="TabListBoxItem" TargetType="ListBoxItem">
     <Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
     <Setter Property="FontSize" Value="12"/>

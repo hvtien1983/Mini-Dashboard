@@ -30,9 +30,13 @@ public partial class App : Application
             sc.AddSingleton<MainViewModel>();
             sc.AddSingleton<Views.MainWindow>();
             sc.AddSingleton<IWidgetDefinition, ClockDefinition>();
+            sc.AddSingleton<IThemeService, ThemeService>();
+            sc.AddTransient<SettingsViewModel>();
             Services = sc.BuildServiceProvider();
 
             DbInitializer.Initialize(Services.GetRequiredService<IDbContextFactory<AppDbContext>>());
+
+            Services.GetRequiredService<IThemeService>().Load();
 
             var window = Services.GetRequiredService<Views.MainWindow>();
             MainWindow = window;
