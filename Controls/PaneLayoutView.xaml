@@ -1,0 +1,11 @@
+<UserControl x:Class="MiniDashboard.Controls.PaneLayoutView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctl="clr-namespace:MiniDashboard.Controls">
+  <Grid x:Name="Root">
+    <ctl:PaneView x:Name="PaneA" DataContext="{Binding Pane1}"/>
+    <GridSplitter x:Name="Splitter" Style="{DynamicResource PaneSplitter}"
+                  ResizeBehavior="PreviousAndNext" Visibility="Collapsed"/>
+    <ctl:PaneView x:Name="PaneB" DataContext="{Binding Pane2}" Visibility="Collapsed"/>
+  </Grid>
+</UserControl>

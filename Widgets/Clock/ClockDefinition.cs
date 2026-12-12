@@ -11,6 +11,9 @@ public sealed class ClockDefinition : IWidgetDefinition
     public WidgetSize DefaultSize => WidgetSize.Compact;
     public bool AllowMultiple => true;
 
+    public double DesignWidth => 260;
+    public double DesignHeight => 120;
+
     public WidgetViewModelBase Create(IServiceProvider services, WidgetInstance instance)
         => new ClockViewModel(instance);
 }

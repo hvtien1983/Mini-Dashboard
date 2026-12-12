@@ -1,7 +1,9 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using System.ComponentModel;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Threading;
+using Microsoft.Extensions.DependencyInjection;
+using MiniDashboard.Core;
 using MiniDashboard.Helpers;
 using MiniDashboard.Services;
 using MiniDashboard.ViewModels;
@@ -24,6 +26,9 @@ public partial class MainWindow : Window
         DataContext = viewModel;
         MaximizeHook.Attach(this);
 
+        ApplyOrientation(viewModel.Layout.Orientation, swapSize: false);
+        viewModel.Layout.PropertyChanged += OnLayoutPropertyChanged;
+
         StateChanged += (_, _) => ApplyWindowStateVisuals();
         _hideTimer.Tick += (_, _) =>
         {
@@ -36,6 +41,34 @@ public partial class MainWindow : Window
 
         IsVisibleChanged += (_, _) => UpdateActivity();
         StateChanged += (_, _) => UpdateActivity();
+    }
+
+    private void OnLayoutPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(LayoutViewModel.Orientation))
+            ApplyOrientation(_viewModel.Layout.Orientation, swapSize: true);
+    }
+
+    /// <summary>Áp kích thước tối thiểu theo hướng; khi hướng đổi thì đổi chỗ Width ↔ Height.</summary>
+    private void ApplyOrientation(DisplayOrientation orientation, bool swapSize)
+    {
+        var (minW, minH) = LayoutMetrics.MinSize(orientation);
+        MinWidth = minW;
+        MinHeight = minH;
+
+        if (WindowState != WindowState.Normal) return;
+
+        if (swapSize)
+        {
+            double w = Width, h = Height;
+            Width = Math.Max(minW, h);
+            Height = Math.Max(minH, w);
+        }
+        else
+        {
+            Width = Math.Max(Width, minW);
+            Height = Math.Max(Height, minH);
+        }
     }
 
     private void RestoreState()
@@ -70,7 +103,7 @@ public partial class MainWindow : Window
         _windowState.Save(new WindowStateService.State(b.Left, b.Top, b.Width, b.Height, Topmost));
     }
 
-    protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
+    protected override void OnClosing(CancelEventArgs e)
     {
         SaveState();
         base.OnClosing(e);

@@ -1,0 +1,45 @@
+<UserControl x:Class="MiniDashboard.Controls.PaneView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <UserControl.Resources>
+    <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+  </UserControl.Resources>
+
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="*"/>
+      <RowDefinition Height="34"/>
+    </Grid.RowDefinitions>
+
+    <Border Grid.Row="0" Margin="8,8,8,0" CornerRadius="10" ClipToBounds="True"
+            Background="{DynamicResource SurfaceBrush}">
+      <Grid>
+        <Viewbox Stretch="Uniform" Margin="10"
+                 Visibility="{Binding HasWidget, Converter={StaticResource BoolToVis}}">
+          <Grid Width="{Binding DesignWidth}" Height="{Binding DesignHeight}">
+            <ContentPresenter Content="{Binding Widget}"/>
+          </Grid>
+        </Viewbox>
+
+        <TextBlock Text="Chọn widget ở danh sách bên dưới" TextWrapping="Wrap" TextAlignment="Center"
+                   HorizontalAlignment="Center" VerticalAlignment="Center" Margin="16"
+                   Foreground="{DynamicResource MutedBrush}"
+                   Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVis}}"/>
+      </Grid>
+    </Border>
+
+    <ComboBox Grid.Row="1" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="8,0,8,0"
+              Style="{DynamicResource PaneComboBox}"
+              ItemsSource="{Binding Choices}"
+              SelectedItem="{Binding SelectedChoice, Mode=TwoWay}">
+      <ComboBox.ItemTemplate>
+        <DataTemplate>
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Text="{Binding Icon}" Margin="0,0,6,0"/>
+            <TextBlock Text="{Binding DisplayName}"/>
+          </StackPanel>
+        </DataTemplate>
+      </ComboBox.ItemTemplate>
+    </ComboBox>
+  </Grid>
+</UserControl>

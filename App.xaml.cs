@@ -27,6 +27,8 @@ public partial class App : Application
             sc.AddDbContextFactory<AppDbContext>(o => o.UseSqlite($"Data Source={AppPaths.DbPath}"));
             sc.AddSingleton<ITickService, TickService>();
             sc.AddSingleton<WidgetRegistry>();
+            sc.AddSingleton<IAppSettingsStore, AppSettingsStore>();
+            sc.AddSingleton<LayoutViewModel>();
             sc.AddSingleton<MainViewModel>();
             sc.AddSingleton<Views.MainWindow>();
             sc.AddSingleton<IWidgetDefinition, ClockDefinition>();
@@ -37,6 +39,8 @@ public partial class App : Application
             DbInitializer.Initialize(Services.GetRequiredService<IDbContextFactory<AppDbContext>>());
 
             Services.GetRequiredService<IThemeService>().Load();
+
+            Services.GetRequiredService<LayoutViewModel>().Load();
 
             var window = Services.GetRequiredService<Views.MainWindow>();
             MainWindow = window;
