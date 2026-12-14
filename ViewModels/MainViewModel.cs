@@ -2,7 +2,7 @@
 
 namespace MiniDashboard.ViewModels;
 
-public class MainViewModel : ObservableObject
+public partial class MainViewModel : ObservableObject
 {
     public MainViewModel(LayoutViewModel layout) => Layout = layout;
 

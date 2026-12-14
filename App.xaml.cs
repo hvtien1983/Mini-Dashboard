@@ -7,6 +7,8 @@ using MiniDashboard.Helpers;
 using MiniDashboard.Services;
 using MiniDashboard.ViewModels;
 using MiniDashboard.Widgets.Clock;
+using MiniDashboard.Widgets.KoiPond;
+using MiniDashboard.Widgets.GmailInbox;
 
 namespace MiniDashboard;
 
@@ -32,7 +34,9 @@ public partial class App : Application
             sc.AddSingleton<MainViewModel>();
             sc.AddSingleton<Views.MainWindow>();
             sc.AddSingleton<IWidgetDefinition, ClockDefinition>();
+            sc.AddSingleton<IWidgetDefinition, KoiPondDefinition>();
             sc.AddSingleton<IThemeService, ThemeService>();
+            sc.AddSingleton<IWidgetDefinition, GmailInboxDefinition>();
             sc.AddTransient<SettingsViewModel>();
             Services = sc.BuildServiceProvider();
 
