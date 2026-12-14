@@ -1,12 +1,14 @@
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MiniDashboard.Core;
 using MiniDashboard.Models;
+using MiniDashboard.Controls;
 
 namespace MiniDashboard.Widgets.GmailInbox;
 
-public sealed partial class GmailInboxViewModel : WidgetViewModelBase
+public sealed partial class GmailInboxViewModel : WidgetViewModelBase, IFillPaneWidget
 {
     private readonly GmailInboxSettings _settings;
     private readonly IGmailFeedSource? _feedSource;
@@ -14,6 +16,7 @@ public sealed partial class GmailInboxViewModel : WidgetViewModelBase
     private CancellationTokenSource? _cts;
     private int _elapsedSeconds;
     private bool _isActive;
+    private bool _isUpdatingLabels;
 
     public GmailInboxViewModel(
         WidgetInstance instance,
@@ -45,19 +48,19 @@ public sealed partial class GmailInboxViewModel : WidgetViewModelBase
         {
             StatusText = "Vui lòng đăng nhập Google để tải mail";
         }
+
+        // Đặt ở cuối constructor để mọi field đã được gán xong
+        _ = AutoSignInAsync();
     }
 
     public ObservableCollection<GmailMessageItem> Messages { get; } = [];
 
-    public IReadOnlyList<string> MonitoredTargets { get; } =
-    [
-        "INBOX",
-        "UNREAD",
-        "IMPORTANT",
-        "STARRED",
-        "Work",
-        "Personal"
-    ];
+    [ObservableProperty]
+    private IReadOnlyList<string> _monitoredTargets = ["INBOX"];
+
+    /// <summary>Chỉ true khi đọc được nhãn thật từ Gmail; false thì ẩn dòng Mục/Nhãn.</summary>
+    [ObservableProperty]
+    private bool _hasLabelChoices;
 
     [ObservableProperty]
     private bool _isSignedIn;
@@ -89,10 +92,17 @@ public sealed partial class GmailInboxViewModel : WidgetViewModelBase
     [ObservableProperty]
     private string _statusText = "INBOX · 0 thư";
 
+    [ObservableProperty]
+    private bool _isAutoSigningIn = true;
+
     public event Action<string, IReadOnlyList<GmailMessageItem>>? NewMailAlertRaised;
 
     partial void OnWatchedLabelOrFolderChanged(string value)
     {
+        // Đang thay danh sách nhãn: ComboBox có thể đẩy tạm giá trị null về đây, bỏ qua
+        if (_isUpdatingLabels || string.IsNullOrWhiteSpace(value))
+            return;
+
         PersistSettings();
         if (_feedSource is null || IsSignedIn)
             _ = RefreshAsync();
@@ -130,7 +140,7 @@ public sealed partial class GmailInboxViewModel : WidgetViewModelBase
         {
             _ = RefreshAsync();
         }
-        else
+        else if (!IsAutoSigningIn)
         {
             StatusText = "Vui lòng đăng nhập Google để tải mail";
         }
@@ -156,6 +166,38 @@ public sealed partial class GmailInboxViewModel : WidgetViewModelBase
         }
     }
 
+    private async Task AutoSignInAsync()
+    {
+        if (_authService is null)
+        {
+            IsAutoSigningIn = false;
+            return;
+        }
+
+        try
+        {
+            IsBusy = true;
+            StatusText = "Đang đăng nhập tự động...";
+
+            if (await _authService.TrySilentSignInAsync())
+            {
+                IsSignedIn = true;
+                ConnectedEmail = _authService.ConnectedEmail ?? "Đã đăng nhập";
+                await LoadLabelsAsync();
+                await RefreshAsync();
+            }
+            else
+            {
+                StatusText = "Vui lòng đăng nhập Google để tải mail";
+            }
+        }
+        finally
+        {
+            IsBusy = false;
+            IsAutoSigningIn = false;
+        }
+    }
+
     [RelayCommand]
     public async Task SignInAsync()
     {
@@ -174,6 +216,7 @@ public sealed partial class GmailInboxViewModel : WidgetViewModelBase
             {
                 IsSignedIn = true;
                 ConnectedEmail = _authService.ConnectedEmail ?? "Đã đăng nhập";
+                await LoadLabelsAsync();
                 await RefreshAsync();
             }
         }
@@ -197,6 +240,7 @@ public sealed partial class GmailInboxViewModel : WidgetViewModelBase
             IsBusy = true;
             await _authService.SignOutAsync();
             IsSignedIn = false;
+            HasLabelChoices = false;
             ConnectedEmail = "Chưa đăng nhập";
             ClearNewMailAlert();
             Messages.Clear();
@@ -267,18 +311,97 @@ public sealed partial class GmailInboxViewModel : WidgetViewModelBase
     private void DismissAlert() => ClearNewMailAlert();
 
     [RelayCommand]
-    private void MarkAsRead(GmailMessageItem? item)
+    private void OpenMessage(GmailMessageItem? item)
     {
-        if (item is null) return;
-        item.IsUnread = false;
-        item.IsNewArrival = false;
+        if (item is null || string.IsNullOrWhiteSpace(item.Id)) return;
 
-        if (!Messages.Any(m => m.IsNewArrival))
+        // Mail mẫu (khi chưa nối Gmail) không có thật trên Gmail
+        if (_feedSource is null) return;
+
+        string? email = _authService?.ConnectedEmail;
+        string url = string.IsNullOrWhiteSpace(email)
+            ? $"https://mail.google.com/mail/u/0/#all/{item.Id}"
+            : $"https://mail.google.com/mail/?authuser={Uri.EscapeDataString(email)}#all/{item.Id}";
+
+        try
         {
-            ClearNewMailAlert();
+            Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+
+            item.IsUnread = false;
+            item.IsNewArrival = false;
+            if (!Messages.Any(m => m.IsNewArrival))
+            {
+                ClearNewMailAlert();
+            }
+
+            UpdateStatusText();
+        }
+        catch (Exception ex)
+        {
+            StatusText = $"Không mở được trình duyệt: {ex.Message}";
+        }
+    }
+
+    /// <summary>
+    /// Lấy nhãn thật từ Gmail. Được thì hiện dòng Mục/Nhãn,
+    /// không được thì về mặc định INBOX và ẩn dòng đó.
+    /// </summary>
+    private async Task LoadLabelsAsync()
+    {
+        if (_feedSource is not IGmailLabelSource labelSource)
+        {
+            ResetLabelsToDefault();
+            return;
         }
 
-        UpdateStatusText();
+        try
+        {
+            IReadOnlyList<string> labels = await labelSource.GetLabelsAsync();
+            if (labels.Count == 0)
+            {
+                ResetLabelsToDefault();
+                return;
+            }
+
+            string current = string.IsNullOrWhiteSpace(WatchedLabelOrFolder)
+                ? "INBOX"
+                : WatchedLabelOrFolder.Trim();
+            string keep = labels.FirstOrDefault(l => string.Equals(l, current, StringComparison.OrdinalIgnoreCase))
+                          ?? "INBOX";
+
+            _isUpdatingLabels = true;
+            try
+            {
+                MonitoredTargets = labels;
+                WatchedLabelOrFolder = keep;
+            }
+            finally
+            {
+                _isUpdatingLabels = false;
+            }
+
+            PersistSettings();
+            HasLabelChoices = true;
+        }
+        catch
+        {
+            ResetLabelsToDefault();
+        }
+    }
+
+    private void ResetLabelsToDefault()
+    {
+        _isUpdatingLabels = true;
+        try
+        {
+            HasLabelChoices = false;
+            MonitoredTargets = ["INBOX"];
+            WatchedLabelOrFolder = "INBOX";
+        }
+        finally
+        {
+            _isUpdatingLabels = false;
+        }
     }
 
     private void PopulateMessages(List<GmailMessageItem> items, bool raiseAlert)

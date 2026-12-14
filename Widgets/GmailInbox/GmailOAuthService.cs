@@ -3,6 +3,7 @@ using Google.Apis.Auth.OAuth2;
 using Google.Apis.Gmail.v1;
 using Google.Apis.Services;
 using Google.Apis.Util.Store;
+using Google.Apis.Auth.OAuth2.Responses;
 
 namespace MiniDashboard.Widgets.GmailInbox;
 
@@ -28,6 +29,36 @@ public sealed class GmailOAuthService : IGmailAuthService
     public bool IsSignedIn => _credential is not null;
     public string? ConnectedEmail { get; private set; }
 
+    private const string TokenFileName = "Google.Apis.Auth.OAuth2.Responses.TokenResponse-default-user";
+
+    public bool HasSavedToken =>
+        File.Exists(Path.Combine(_tokenStorePath, TokenFileName));
+
+    public async Task<bool> TrySilentSignInAsync(CancellationToken cancellationToken = default)
+    {
+        if (!HasSavedToken || !File.Exists(_credentialsJsonPath))
+            return false;
+
+        try
+        {
+            return await SignInAsync(cancellationToken);
+        }
+        catch (TokenResponseException)
+        {
+            // Token hết hạn hoặc bị thu hồi: xoá đi để lần bấm Đăng nhập sau mở lại trình duyệt
+            _credential = null;
+            ConnectedEmail = null;
+            try { File.Delete(Path.Combine(_tokenStorePath, TokenFileName)); } catch { }
+            return false;
+        }
+        catch
+        {
+            // Mất mạng hoặc lỗi khác: giữ nguyên token, chỉ báo thất bại
+            _credential = null;
+            ConnectedEmail = null;
+            return false;
+        }
+    }
     public async Task<bool> SignInAsync(CancellationToken cancellationToken = default)
     {
         if (!File.Exists(_credentialsJsonPath))

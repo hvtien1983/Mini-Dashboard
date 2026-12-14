@@ -4,7 +4,7 @@ using Google.Apis.Gmail.v1.Data;
 
 namespace MiniDashboard.Widgets.GmailInbox;
 
-public sealed class GmailApiFeedSource : IGmailFeedSource
+public sealed class GmailApiFeedSource : IGmailFeedSource, IGmailLabelSource
 {
     private readonly GmailOAuthService _authService;
 
@@ -99,7 +99,25 @@ public sealed class GmailApiFeedSource : IGmailFeedSource
 
         return result;
     }
+    public async Task<IReadOnlyList<string>> GetLabelsAsync(CancellationToken cancellationToken = default)
+    {
+        if (!_authService.IsSignedIn)
+            return [];
 
+        GmailService service = _authService.CreateGmailService();
+        ListLabelsResponse res = await service.Users.Labels.List("me").ExecuteAsync(cancellationToken);
+
+        var result = new List<string> { "INBOX", "UNREAD", "IMPORTANT", "STARRED" };
+
+        var userLabels = (res.Labels ?? [])
+            .Where(l => string.Equals(l.Type, "user", StringComparison.OrdinalIgnoreCase)
+                        && !string.IsNullOrWhiteSpace(l.Name))
+            .Select(l => l.Name!)
+            .OrderBy(n => n, StringComparer.CurrentCultureIgnoreCase);
+
+        result.AddRange(userLabels);
+        return result;
+    }
     private static string? GetHeader(IList<MessagePartHeader>? headers, string name)
     {
         return headers?
