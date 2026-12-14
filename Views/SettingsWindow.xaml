@@ -1,32 +1,33 @@
 <Window x:Class="MiniDashboard.Views.SettingsWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Cài đặt" Width="480" Height="800"
+        Title="Cài đặt" Width="480" SizeToContent="Height"
         ResizeMode="NoResize" ShowInTaskbar="False"
         WindowStartupLocation="Manual"
-        Background="{DynamicResource SolidBgBrush}"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         Foreground="{DynamicResource TextBrush}">
   <Window.Resources>
     <BooleanToVisibilityConverter x:Key="BoolToVis"/>
 
-    <Style x:Key="SwatchItem" TargetType="ListBoxItem">
+    <Style x:Key="ThemeItem" TargetType="ListBoxItem">
       <Setter Property="Margin" Value="4"/>
       <Setter Property="Cursor" Value="Hand"/>
-      <Setter Property="ToolTip" Value="{Binding Name}"/>
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="ListBoxItem">
-            <Grid Width="36" Height="36">
-              <Ellipse x:Name="Ring" Stroke="Transparent" StrokeThickness="2"/>
-              <Ellipse Margin="4" Fill="{Binding Hex}"
-                       Stroke="{DynamicResource BorderBrush}" StrokeThickness="1"/>
-            </Grid>
+            <Border x:Name="Card" Width="200" Height="40" CornerRadius="8"
+                    Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                    Padding="10,7">
+              <ContentPresenter VerticalAlignment="Center"/>
+            </Border>
             <ControlTemplate.Triggers>
-              <Trigger Property="IsMouseOver" Value="True">
-                <Setter TargetName="Ring" Property="Stroke" Value="{DynamicResource MutedBrush}"/>
-              </Trigger>
               <Trigger Property="IsSelected" Value="True">
-                <Setter TargetName="Ring" Property="Stroke" Value="{DynamicResource AccentBrush}"/>
+                <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                <Setter TargetName="Card" Property="BorderThickness" Value="2"/>
+              </Trigger>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource MutedBrush}"/>
               </Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
@@ -70,7 +71,27 @@
     </Style>
   </Window.Resources>
 
-  <Grid Margin="16">
+  <Border x:Name="RootBorder" Background="{DynamicResource BgBrush}" CornerRadius="10"
+          BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+    <Grid>
+      <Grid.RowDefinitions>
+        <RowDefinition Height="36"/>
+        <RowDefinition Height="*"/>
+      </Grid.RowDefinitions>
+
+      <Border x:Name="TitleBar" Grid.Row="0" Height="36" Panel.ZIndex="10"
+              Background="{DynamicResource HeaderBrush}" CornerRadius="10,10,0,0"
+              MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+        <Grid>
+          <TextBlock Text="Cài đặt" Foreground="{DynamicResource TextBrush}"
+                     VerticalAlignment="Center" Margin="12,0" FontWeight="SemiBold"/>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,8,0">
+            <Button Content="✕" ToolTip="Đóng" Style="{DynamicResource HeaderBtn}" Click="CloseBtn_Click"/>
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <Grid Margin="16" Grid.Row="1">
     <Grid.RowDefinitions>
       <RowDefinition Height="*"/>
       <RowDefinition Height="Auto"/>
@@ -84,46 +105,75 @@
           <TextBlock DockPanel.Dock="Right" Width="44" TextAlignment="Right" VerticalAlignment="Center"
                      Text="{Binding OpacityText}" Foreground="{DynamicResource MutedBrush}"/>
           <Slider Minimum="20" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True"
-                  Value="{Binding OpacityPercent, Mode=TwoWay}"/>
+                  Value="{Binding BgOpacity, Mode=TwoWay}"/>
         </DockPanel>
         <TextBlock Text="Áp dụng cho nền cửa sổ và các khối; thanh tiêu đề luôn đặc."
                    FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0"
                    Foreground="{DynamicResource MutedBrush}"/>
 
         <TextBlock Text="Màu nền cửa sổ" FontWeight="SemiBold" Margin="0,20,0,0"/>
-        <ListBox Margin="-4,8,0,0" ItemsSource="{Binding Presets}"
-                 SelectedItem="{Binding SelectedPreset, Mode=TwoWay}"
-                 ItemContainerStyle="{StaticResource SwatchItem}"
+        <ListBox ItemsSource="{Binding Themes}"
+                 SelectedItem="{Binding SelectedTheme, Mode=TwoWay}"
                  Background="Transparent" BorderThickness="0"
                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                 ScrollViewer.VerticalScrollBarVisibility="Disabled">
+                 ScrollViewer.VerticalScrollBarVisibility="Auto"
+                 ItemContainerStyle="{StaticResource ThemeItem}">
           <ListBox.ItemsPanel>
             <ItemsPanelTemplate>
-              <UniformGrid Columns="6"/>
+              <UniformGrid Columns="2"/>
             </ItemsPanelTemplate>
           </ListBox.ItemsPanel>
+          <ListBox.ItemTemplate>
+            <DataTemplate>
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto"/>
+                  <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                 <StackPanel Orientation="Horizontal" Margin="0,0,12,0">
+                   <Ellipse Width="12" Height="12" Fill="{Binding BaseBg}"
+                            Stroke="{DynamicResource BorderBrush}" StrokeThickness="1" Margin="0,0,6,0"/>
+                   <Ellipse Width="12" Height="12" Fill="{Binding Surface}"
+                            Stroke="{DynamicResource BorderBrush}" StrokeThickness="1" Margin="0,0,6,0"/>
+                   <Ellipse Width="12" Height="12" Fill="{Binding Accent}"
+                            Stroke="{DynamicResource BorderBrush}" StrokeThickness="1"/>
+                 </StackPanel>
+                 <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center"
+                            Foreground="{DynamicResource TextBrush}" FontWeight="SemiBold" FontSize="12"
+                            TextTrimming="CharacterEllipsis"/>
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
         </ListBox>
-        <TextBlock Text="{Binding ColorText}" FontSize="12" Margin="0,8,0,0"
-                   Foreground="{DynamicResource MutedBrush}"/>
 
-        <TextBlock Text="Hướng màn hình" FontWeight="SemiBold" Margin="0,20,0,0"/>
-        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-          <RadioButton Content="Dọc" Margin="0,0,28,0"
+         <Grid Margin="0,20,0,0">
+           <Grid.ColumnDefinitions>
+             <ColumnDefinition Width="*"/>
+             <ColumnDefinition Width="12"/>
+             <ColumnDefinition Width="*"/>
+           </Grid.ColumnDefinitions>
+           <StackPanel Grid.Column="0">
+             <TextBlock Text="Hướng màn hình" FontWeight="SemiBold"/>
+             <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+               <RadioButton Content="Dọc" Margin="0,0,28,0"
+                            Foreground="{DynamicResource TextBrush}"
+                            IsChecked="{Binding IsPortrait, Mode=TwoWay}"/>
+               <RadioButton Content="Ngang"
+                            Foreground="{DynamicResource TextBrush}"
+                            IsChecked="{Binding IsLandscape, Mode=TwoWay}"/>
+             </StackPanel>
+             <TextBlock Text="{Binding OrientationHint}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0"
+                        Foreground="{DynamicResource MutedBrush}"/>
+           </StackPanel>
+           <StackPanel Grid.Column="2">
+             <TextBlock Text="Chia đôi cửa sổ" FontWeight="SemiBold"/>
+             <CheckBox Content="Chia cửa sổ làm hai phần" Margin="0,8,0,0"
                        Foreground="{DynamicResource TextBrush}"
-                       IsChecked="{Binding IsPortrait, Mode=TwoWay}"/>
-          <RadioButton Content="Ngang"
-                       Foreground="{DynamicResource TextBrush}"
-                       IsChecked="{Binding IsLandscape, Mode=TwoWay}"/>
-        </StackPanel>
-        <TextBlock Text="{Binding OrientationHint}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0"
-                   Foreground="{DynamicResource MutedBrush}"/>
-
-        <TextBlock Text="Chia đôi cửa sổ" FontWeight="SemiBold" Margin="0,20,0,0"/>
-        <CheckBox Content="Chia cửa sổ làm hai phần" Margin="0,8,0,0"
-                  Foreground="{DynamicResource TextBrush}"
-                  IsChecked="{Binding IsSplit, Mode=TwoWay}"/>
-        <TextBlock Text="{Binding SplitHint}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0"
-                   Foreground="{DynamicResource MutedBrush}"/>
+                       IsChecked="{Binding IsSplit, Mode=TwoWay}"/>
+             <TextBlock Text="{Binding SplitHint}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0"
+                        Foreground="{DynamicResource MutedBrush}"/>
+           </StackPanel>
+         </Grid>
 
       </StackPanel>
     </ScrollViewer>
@@ -138,4 +188,6 @@
       </StackPanel>
     </Grid>
   </Grid>
+  </Grid>
+  </Border>
 </Window>

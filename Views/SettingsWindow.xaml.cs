@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Windows;
+using System.Windows.Input;
 using MiniDashboard.Helpers;
 using MiniDashboard.ViewModels;
 
@@ -23,6 +24,17 @@ public partial class SettingsWindow : Window
         {
             if (_owner != null) _owner.SizeChanged -= OwnerSizeChanged;
         };
+    }
+
+    private void TitleBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.ChangedButton != MouseButton.Left) return;
+        DragMove();
+    }
+
+    private void CloseBtn_Click(object sender, RoutedEventArgs e)
+    {
+        Close();
     }
 
     // Cửa sổ chính đổi kích thước (vd đổi hướng) thì dời Cài đặt để vẫn nằm cạnh.

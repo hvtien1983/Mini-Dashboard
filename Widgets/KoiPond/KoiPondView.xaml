@@ -29,6 +29,7 @@
                     <TextBlock Text="Hồ cá koi"
                                FontSize="14"
                                FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextBrush}"
                                VerticalAlignment="Center" />
                 </StackPanel>
 
@@ -41,7 +42,7 @@
 
             <!-- Pond Canvas -->
             <Border Grid.Row="1"
-                    Background="#0D2230"
+                    Background="#0E2431"
                     BorderBrush="{DynamicResource BorderBrush}"
                     BorderThickness="1"
                     CornerRadius="10"
@@ -95,12 +96,18 @@
                 <Button Grid.Column="1"
                         Content="{Binding FishCount, StringFormat='Cá: {0}'}"
                         Command="{Binding CycleFishCountCommand}"
+                        Foreground="{DynamicResource TextBrush}"
+                        Background="{DynamicResource SurfaceBrush}"
+                        BorderBrush="{DynamicResource BorderBrush}"
                         Padding="8,4"
                         Margin="0,0,6,0" />
 
                 <Button Grid.Column="2"
                         Content="Thả mồi"
                         Command="{Binding FeedFishCommand}"
+                        Foreground="{DynamicResource AccentBrush}"
+                        Background="{DynamicResource SurfaceBrush}"
+                        BorderBrush="{DynamicResource AccentBrush}"
                         Padding="10,4" />
             </Grid>
         </Grid>

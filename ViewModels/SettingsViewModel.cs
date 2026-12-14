@@ -1,8 +1,10 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MiniDashboard.Core;
-using MiniDashboard.Helpers;
+using MiniDashboard.Models;
 using MiniDashboard.Services;
+using ThemePreset = MiniDashboard.Models.ThemePreset;
+using ThemePresets = MiniDashboard.Models.ThemePresets;
 
 namespace MiniDashboard.ViewModels;
 
@@ -11,27 +13,34 @@ public partial class SettingsViewModel : ObservableObject
     private readonly IThemeService _theme;
     private readonly LayoutViewModel _layout;
     private bool _suspend;
+    private string initialThemeId;
+    private int initialOpacity;
 
     public SettingsViewModel(IThemeService theme, LayoutViewModel layout)
     {
         _theme = theme;
         _layout = layout;
+
+        var current = new AppSettings
+        {
+            ThemeId = _theme.Saved.BgHex,
+            BgOpacity = _theme.Saved.OpacityPercent
+        };
+        initialThemeId = ThemePresets.FindOrDefault(current.ThemeId).Id;
+        initialOpacity = current.BgOpacity;
+
         LoadFromSaved();
     }
 
-    public IReadOnlyList<ColorPreset> Presets => ThemePresets.All;
+    public IReadOnlyList<ThemePreset> Themes => ThemePresets.All;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ColorText))]
+    private ThemePreset _selectedTheme = ThemePresets.All[0];
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(OpacityText))]
-    private double _opacityPercent;
-
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ColorText))]
-    private string _pendingHex = ThemePresets.DefaultHex;
-
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ColorText))]
-    private ColorPreset? _selectedPreset;
+    private int _bgOpacity = 100;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsPortrait))]
@@ -47,14 +56,14 @@ public partial class SettingsViewModel : ObservableObject
     public bool IsPortrait
     {
         get => !IsLandscape;
-        set { if (value) IsLandscape = false; }   // chỉ xử lý khi được chọn
+        set { if (value) IsLandscape = false; }
     }
 
-    public string OpacityText => $"{OpacityInt}%";
+    public string OpacityText => $"{BgOpacity}%";
 
-    public string ColorText => SelectedPreset is { } p
-        ? $"{p.Name} ({p.Hex})"
-        : $"Màu hiện tại ({PendingHex})";
+    public string ColorText => SelectedTheme is { } p
+        ? $"{p.Name} ({p.Id})"
+        : string.Empty;
 
     public string OrientationHint
     {
@@ -62,7 +71,7 @@ public partial class SettingsViewModel : ObservableObject
         {
             var (pw, ph) = LayoutMetrics.MinSize(DisplayOrientation.Portrait);
             var (lw, lh) = LayoutMetrics.MinSize(DisplayOrientation.Landscape);
-            return $"Quy định kích thước tối thiểu khi kéo góc dưới cửa sổ: Dọc {pw}×{ph}, Ngang {lw}×{lh}.";
+            return $"Quy định kích thước tối thiểu khi kéo góc dưới cửa sổ: Dọc {pw}×{ph}, Ngang {lw}×{lh}.";;
         }
     }
 
@@ -70,34 +79,46 @@ public partial class SettingsViewModel : ObservableObject
         ? "Hướng Ngang: chia Trái / Phải. Kéo thanh ngăn để đổi kích thước hai phần; chọn widget ở ô danh sách góc dưới trái mỗi phần."
         : "Hướng Dọc: chia Trên / Dưới. Kéo thanh ngăn để đổi kích thước hai phần; chọn widget ở ô danh sách góc dưới trái mỗi phần.";
 
-    private int OpacityInt => (int)Math.Round(OpacityPercent);
-
     private DisplayOrientation PendingOrientation =>
         IsLandscape ? DisplayOrientation.Landscape : DisplayOrientation.Portrait;
 
-    partial void OnOpacityPercentChanged(double value) => OnPendingChanged();
-
-    partial void OnPendingHexChanged(string value) => OnPendingChanged();
-
-    partial void OnIsLandscapeChanged(bool value) => OnPendingChanged();
-
-    partial void OnIsSplitChanged(bool value) => OnPendingChanged();
-
-    partial void OnSelectedPresetChanged(ColorPreset? value)
+    partial void OnSelectedThemeChanged(ThemePreset value)
     {
         if (_suspend || value is null) return;
-        PendingHex = value.Hex;
+        ApplyThemePreview();
+        UpdateDirty();
     }
 
-    private void OnPendingChanged()
+    partial void OnBgOpacityChanged(int value)
     {
         if (_suspend) return;
+        ApplyThemePreview();
+        UpdateDirty();
+    }
 
-        _theme.Apply(PendingHex, OpacityInt);                  // xem trước màu/độ trong suốt
-        _layout.Preview(PendingOrientation, IsSplit);          // xem trước hướng/chia đôi
+    partial void OnIsLandscapeChanged(bool value) => OnLayoutChanged();
 
-        IsDirty = !ColorMath.SameHex(PendingHex, _theme.Saved.BgHex)
-                  || OpacityInt != _theme.Saved.OpacityPercent
+    partial void OnIsSplitChanged(bool value) => OnLayoutChanged();
+
+    private void OnLayoutChanged()
+    {
+        if (_suspend) return;
+        _layout.Preview(PendingOrientation, IsSplit);
+        UpdateDirty();
+    }
+
+    private void ApplyThemePreview()
+    {
+        if (SelectedTheme is null) return;
+        var themeService = (ThemeService)_theme;
+        themeService.ApplyTheme(SelectedTheme.Id, BgOpacity);
+    }
+
+    private void UpdateDirty()
+    {
+        IsDirty = SelectedTheme is null
+                  || !string.Equals(SelectedTheme.Id, initialThemeId, StringComparison.OrdinalIgnoreCase)
+                  || BgOpacity != initialOpacity
                   || PendingOrientation != _layout.Saved.Orientation
                   || IsSplit != _layout.Saved.IsSplit;
     }
@@ -105,9 +126,8 @@ public partial class SettingsViewModel : ObservableObject
     private void LoadFromSaved()
     {
         _suspend = true;
-        OpacityPercent = _theme.Saved.OpacityPercent;
-        PendingHex = _theme.Saved.BgHex;
-        SelectedPreset = ThemePresets.All.FirstOrDefault(p => ColorMath.SameHex(p.Hex, PendingHex));
+        SelectedTheme = ThemePresets.FindOrDefault(initialThemeId);
+        BgOpacity = initialOpacity;
         IsLandscape = _layout.Saved.Orientation == DisplayOrientation.Landscape;
         IsSplit = _layout.Saved.IsSplit;
         _suspend = false;
@@ -117,25 +137,32 @@ public partial class SettingsViewModel : ObservableObject
     [RelayCommand]
     private void Save()
     {
-        _theme.Save(PendingHex, OpacityInt);
+        _theme.Save(SelectedTheme.Id, BgOpacity);
         _layout.Commit(PendingOrientation, IsSplit);
+        initialThemeId = SelectedTheme.Id;
+        initialOpacity = BgOpacity;
         IsDirty = false;
     }
 
     [RelayCommand]
-    private void Revert()
+    private void Cancel() => RevertToInitial();
+
+    [RelayCommand]
+    private void Revert() => RevertToInitial();
+
+    private void RevertToInitial()
     {
         LoadFromSaved();
-        _theme.Apply(_theme.Saved.BgHex, _theme.Saved.OpacityPercent);
+        var themeService = (ThemeService)_theme;
+        themeService.ApplyTheme(initialThemeId, initialOpacity);
         _layout.Preview(_layout.Saved.Orientation, _layout.Saved.IsSplit);
     }
 
     [RelayCommand]
     private void ResetDefault()
     {
-        OpacityPercent = ThemePresets.DefaultOpacity;
-        PendingHex = ThemePresets.DefaultHex;
-        SelectedPreset = ThemePresets.All.FirstOrDefault(p => ColorMath.SameHex(p.Hex, ThemePresets.DefaultHex));
+        BgOpacity = 100;
+        SelectedTheme = ThemePresets.All[0];
         IsLandscape = false;
         IsSplit = false;
     }

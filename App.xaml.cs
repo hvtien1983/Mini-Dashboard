@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using MiniDashboard.Core;
 using MiniDashboard.Data;
 using MiniDashboard.Helpers;
+using MiniDashboard.Models;
 using MiniDashboard.Services;
 using MiniDashboard.ViewModels;
 using MiniDashboard.Widgets.Clock;
@@ -47,7 +48,16 @@ public partial class App : Application
 
             DbInitializer.Initialize(Services.GetRequiredService<IDbContextFactory<AppDbContext>>());
 
-            Services.GetRequiredService<IThemeService>().Load();
+            var themeService = (ThemeService)Services.GetRequiredService<IThemeService>();
+            themeService.Load();
+
+            var settingsStore = Services.GetRequiredService<IAppSettingsStore>();
+            var settings = new AppSettings
+            {
+                ThemeId = settingsStore.Get("ui.theme") ?? "indigo",
+                BgOpacity = int.TryParse(settingsStore.Get("ui.opacity"), out var opacity) ? opacity : 100
+            };
+            themeService.ApplyTheme(settings.ThemeId, settings.BgOpacity);
 
             Services.GetRequiredService<LayoutViewModel>().Load();
 
