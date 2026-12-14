@@ -14,11 +14,12 @@
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
-            <!-- Tiêu đề và nút làm mới -->
+            <!-- Hàng 0: Tiêu đề và nút làm mới -->
             <Grid Grid.Row="0" Margin="0,0,0,6">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
@@ -37,8 +38,65 @@
                         FontSize="11" />
             </Grid>
 
-            <!-- Chọn 1 nhãn/mục theo dõi, bỏ qua Spam, bật báo mail mới -->
-            <StackPanel Grid.Row="1" Margin="0,0,0,6">
+            <!-- Hàng 1: Trạng thái đăng nhập & nút Đăng nhập / Đăng xuất -->
+            <Border Grid.Row="1"
+                    CornerRadius="6"
+                    Padding="8,5"
+                    Margin="0,0,0,6"
+                    BorderThickness="1"
+                    BorderBrush="{DynamicResource BorderBrush}"
+                    Background="{DynamicResource BgBrush}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Grid.Column="0"
+                               Text="{Binding ConnectedEmail}"
+                               FontSize="11"
+                               Foreground="{DynamicResource MutedBrush}"
+                               TextTrimming="CharacterEllipsis"
+                               VerticalAlignment="Center" />
+
+                    <Button Grid.Column="1"
+                            Content="Đăng nhập"
+                            Command="{Binding SignInCommand}"
+                            Padding="8,2"
+                            FontSize="10.5">
+                        <Button.Style>
+                            <Style TargetType="Button">
+                                <Setter Property="Visibility" Value="Visible" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsSignedIn}" Value="True">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+
+                    <Button Grid.Column="1"
+                            Content="Đăng xuất"
+                            Command="{Binding SignOutCommand}"
+                            Padding="8,2"
+                            FontSize="10.5">
+                        <Button.Style>
+                            <Style TargetType="Button">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsSignedIn}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                </Grid>
+            </Border>
+
+            <!-- Hàng 2: Chọn 1 nhãn/mục theo dõi, bỏ qua Spam, bật báo mail mới -->
+            <StackPanel Grid.Row="2" Margin="0,0,0,6">
                 <DockPanel LastChildFill="True" Margin="0,0,0,4">
                     <TextBlock Text="Mục/Nhãn:"
                                DockPanel.Dock="Left"
@@ -66,8 +124,8 @@
                 </WrapPanel>
             </StackPanel>
 
-            <!-- Thông báo khi có mail mới -->
-            <Border Grid.Row="2"
+            <!-- Hàng 3: Thông báo khi có mail mới -->
+            <Border Grid.Row="3"
                     CornerRadius="6"
                     Padding="8,5"
                     Margin="0,0,0,6"
@@ -103,8 +161,8 @@
                 </Grid>
             </Border>
 
-            <!-- Danh sách email mới nhận -->
-            <ItemsControl Grid.Row="3"
+            <!-- Hàng 4: Danh sách email mới nhận -->
+            <ItemsControl Grid.Row="4"
                           ItemsSource="{Binding Messages}"
                           Background="Transparent"
                           BorderThickness="0">
@@ -182,8 +240,8 @@
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
 
-            <!-- Trạng thái -->
-            <TextBlock Grid.Row="4"
+            <!-- Hàng 5: Trạng thái -->
+            <TextBlock Grid.Row="5"
                        Text="{Binding StatusText}"
                        FontSize="10.5"
                        Foreground="{DynamicResource MutedBrush}"

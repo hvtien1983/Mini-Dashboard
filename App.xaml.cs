@@ -36,7 +36,12 @@ public partial class App : Application
             sc.AddSingleton<IWidgetDefinition, ClockDefinition>();
             sc.AddSingleton<IWidgetDefinition, KoiPondDefinition>();
             sc.AddSingleton<IThemeService, ThemeService>();
+
+            sc.AddSingleton<GmailOAuthService>();
+            sc.AddSingleton<IGmailAuthService>(sp => sp.GetRequiredService<GmailOAuthService>());
+            sc.AddSingleton<IGmailFeedSource, GmailApiFeedSource>();
             sc.AddSingleton<IWidgetDefinition, GmailInboxDefinition>();
+            
             sc.AddTransient<SettingsViewModel>();
             Services = sc.BuildServiceProvider();
 

@@ -17,6 +17,7 @@ public sealed class GmailInboxDefinition : IWidgetDefinition
     public WidgetViewModelBase Create(IServiceProvider services, WidgetInstance instance)
     {
         var feedSource = services.GetService<IGmailFeedSource>();
-        return new GmailInboxViewModel(instance, feedSource);
+        var authService = services.GetService<IGmailAuthService>();
+        return new GmailInboxViewModel(instance, feedSource, authService);
     }
 }

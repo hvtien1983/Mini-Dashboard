@@ -8,17 +8,21 @@ namespace MiniDashboard.Widgets.GmailInbox;
 
 public sealed partial class GmailInboxViewModel : WidgetViewModelBase
 {
-private readonly GmailInboxSettings _settings;
-private readonly IGmailFeedSource? _feedSource;
-private readonly IGmailAuthService? _authService;
-private CancellationTokenSource? _cts;
-private int _elapsedSeconds;
-private bool _isActive;
+    private readonly GmailInboxSettings _settings;
+    private readonly IGmailFeedSource? _feedSource;
+    private readonly IGmailAuthService? _authService;
+    private CancellationTokenSource? _cts;
+    private int _elapsedSeconds;
+    private bool _isActive;
 
-    public GmailInboxViewModel(WidgetInstance instance, IGmailFeedSource? feedSource = null)
+    public GmailInboxViewModel(
+        WidgetInstance instance,
+        IGmailFeedSource? feedSource = null,
+        IGmailAuthService? authService = null)
         : base(instance)
     {
         _feedSource = feedSource;
+        _authService = authService;
         _settings = GetSettings<GmailInboxSettings>();
 
         _watchedLabelOrFolder = string.IsNullOrWhiteSpace(_settings.WatchedLabelOrFolder)
@@ -28,7 +32,19 @@ private bool _isActive;
         _notifyOnNewMail = _settings.NotifyOnNewMail;
         _maxItems = Math.Clamp(_settings.MaxItems, 3, 30);
 
-        PopulateMessages(GetSampleItems(), raiseAlert: false);
+        _isSignedIn = _authService?.IsSignedIn ?? false;
+        _connectedEmail = _isSignedIn && !string.IsNullOrWhiteSpace(_authService?.ConnectedEmail)
+            ? _authService!.ConnectedEmail!
+            : "Chưa đăng nhập";
+
+        if (_feedSource is null)
+        {
+            PopulateMessages(GetSampleItems(), raiseAlert: false);
+        }
+        else if (!_isSignedIn)
+        {
+            StatusText = "Vui lòng đăng nhập Google để tải mail";
+        }
     }
 
     public ObservableCollection<GmailMessageItem> Messages { get; } = [];
@@ -42,6 +58,12 @@ private bool _isActive;
         "Work",
         "Personal"
     ];
+
+    [ObservableProperty]
+    private bool _isSignedIn;
+
+    [ObservableProperty]
+    private string _connectedEmail = "Chưa đăng nhập";
 
     [ObservableProperty]
     private string _watchedLabelOrFolder = "INBOX";
@@ -72,13 +94,15 @@ private bool _isActive;
     partial void OnWatchedLabelOrFolderChanged(string value)
     {
         PersistSettings();
-        _ = RefreshAsync();
+        if (_feedSource is null || IsSignedIn)
+            _ = RefreshAsync();
     }
 
     partial void OnIgnoreSpamChanged(bool value)
     {
         PersistSettings();
-        _ = RefreshAsync();
+        if (_feedSource is null || IsSignedIn)
+            _ = RefreshAsync();
     }
 
     partial void OnNotifyOnNewMailChanged(bool value)
@@ -94,7 +118,22 @@ private bool _isActive;
     {
         _isActive = true;
         _elapsedSeconds = 0;
-        _ = RefreshAsync();
+
+        if (_authService is not null)
+        {
+            IsSignedIn = _authService.IsSignedIn;
+            if (IsSignedIn && !string.IsNullOrWhiteSpace(_authService.ConnectedEmail))
+                ConnectedEmail = _authService.ConnectedEmail!;
+        }
+
+        if (_feedSource is null || IsSignedIn)
+        {
+            _ = RefreshAsync();
+        }
+        else
+        {
+            StatusText = "Vui lòng đăng nhập Google để tải mail";
+        }
     }
 
     public override void OnHidden()
@@ -106,6 +145,7 @@ private bool _isActive;
     public override void OnTick(DateTime nowUtc)
     {
         if (!_isActive || IsBusy) return;
+        if (_feedSource is not null && !IsSignedIn) return;
 
         int interval = Math.Max(15, _settings.PollIntervalSeconds);
         _elapsedSeconds++;
@@ -117,8 +157,71 @@ private bool _isActive;
     }
 
     [RelayCommand]
+    public async Task SignInAsync()
+    {
+        if (_authService is null)
+        {
+            StatusText = "Chưa đăng ký IGmailAuthService trong DI";
+            return;
+        }
+
+        try
+        {
+            IsBusy = true;
+            StatusText = "Đang mở trình duyệt đăng nhập Google...";
+            bool ok = await _authService.SignInAsync();
+            if (ok)
+            {
+                IsSignedIn = true;
+                ConnectedEmail = _authService.ConnectedEmail ?? "Đã đăng nhập";
+                await RefreshAsync();
+            }
+        }
+        catch (Exception ex)
+        {
+            StatusText = $"Đăng nhập lỗi: {ex.Message}";
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    [RelayCommand]
+    public async Task SignOutAsync()
+    {
+        if (_authService is null) return;
+
+        try
+        {
+            IsBusy = true;
+            await _authService.SignOutAsync();
+            IsSignedIn = false;
+            ConnectedEmail = "Chưa đăng nhập";
+            ClearNewMailAlert();
+            Messages.Clear();
+            StatusText = "Đã đăng xuất";
+        }
+        catch (Exception ex)
+        {
+            StatusText = $"Đăng xuất lỗi: {ex.Message}";
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    [RelayCommand]
     public async Task RefreshAsync()
     {
+        if (_feedSource is not null && !IsSignedIn)
+        {
+            Messages.Clear();
+            StatusText = "Vui lòng đăng nhập Google để tải mail";
+            return;
+        }
+
         _cts?.Cancel();
         _cts = new CancellationTokenSource();
         var ct = _cts.Token;
@@ -149,7 +252,6 @@ private bool _isActive;
         }
         catch (OperationCanceledException)
         {
-            // Bỏ qua khi bị hủy
         }
         catch (Exception ex)
         {
@@ -162,10 +264,7 @@ private bool _isActive;
     }
 
     [RelayCommand]
-    private void DismissAlert()
-    {
-        ClearNewMailAlert();
-    }
+    private void DismissAlert() => ClearNewMailAlert();
 
     [RelayCommand]
     private void MarkAsRead(GmailMessageItem? item)
@@ -280,39 +379,6 @@ private bool _isActive;
                 LabelOrFolder = "INBOX",
                 IsUnread = true,
                 IsSpam = false
-            },
-            new()
-            {
-                Id = "gm-002",
-                Sender = "Nguyễn An",
-                Subject = "Tài liệu thiết kế giao diện",
-                Snippet = "Mình đã cập nhật bản nháp cho màn hình phụ...",
-                ReceivedAtLocal = now.AddMinutes(-42),
-                LabelOrFolder = "Work",
-                IsUnread = true,
-                IsSpam = false
-            },
-            new()
-            {
-                Id = "gm-003",
-                Sender = "Newsletter",
-                Subject = "Bản tin công nghệ tháng 12",
-                Snippet = "Tổng hợp các thay đổi nổi bật trong năm...",
-                ReceivedAtLocal = now.AddHours(-2),
-                LabelOrFolder = "IMPORTANT",
-                IsUnread = false,
-                IsSpam = false
-            },
-            new()
-            {
-                Id = "gm-900",
-                Sender = "Lottery Bot",
-                Subject = "Chúc mừng bạn trúng thưởng",
-                Snippet = "Bấm vào đây để nhận quà...",
-                ReceivedAtLocal = now.AddMinutes(-15),
-                LabelOrFolder = "SPAM",
-                IsUnread = true,
-                IsSpam = true
             }
         ];
     }
@@ -323,57 +389,4 @@ private bool _isActive;
         _cts?.Dispose();
         base.Dispose();
     }
-
-
-
-
-[ObservableProperty]
-private bool _isSignedIn;
-
-[ObservableProperty]
-private string _connectedEmail = "Chưa đăng nhập";
-
-[RelayCommand]
-private async Task SignInAsync()
-{
-    if (_authService is null)
-    {
-        StatusText = "Chưa cấu hình IGmailAuthService (đang chạy dữ liệu mẫu)";
-        return;
-    }
-
-    try
-    {
-        IsBusy = true;
-        bool ok = await _authService.SignInAsync();
-        if (ok)
-        {
-            IsSignedIn = true;
-            ConnectedEmail = _authService.ConnectedEmail ?? "Đã kết nối Gmail";
-            await RefreshAsync();
-        }
-    }
-    catch (Exception ex)
-    {
-        StatusText = $"Đăng nhập thất bại: {ex.Message}";
-    }
-    finally
-    {
-        IsBusy = false;
-    }
-}
-
-[RelayCommand]
-private async Task SignOutAsync()
-{
-    if (_authService is null) return;
-
-    await _authService.SignOutAsync();
-    IsSignedIn = false;
-    ConnectedEmail = "Chưa đăng nhập";
-    Messages.Clear();
-    StatusText = "Đã đăng xuất";
-}
-
-
 }

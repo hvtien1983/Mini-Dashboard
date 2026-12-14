@@ -23,4 +23,10 @@
   <ItemGroup>
     <Resource Include="Widgets\KoiPond\Assets\*.png" />
   </ItemGroup>
+
+  <ItemGroup>
+    <None Update="Resources\credentials.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
 </Project>
