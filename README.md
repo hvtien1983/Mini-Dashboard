@@ -8,7 +8,7 @@ A compact Windows desktop widget/dashboard built with C# and WPF on .NET 8. Desi
 - Borderless window with 8 theme presets (5 dark, 3 light) and adjustable background opacity (20-100%), with live preview in Settings
 - Custom draggable TitleBar: Settings, Pin (always on top), Minimize to system tray, Maximize/Restore
 - One or two panes (vertical or horizontal split); each pane shows a widget picked from a dropdown
-- Widgets: Clock, Gmail Inbox, Koi Pond (more planned: system monitor, todo, pomodoro, pet, garden, relax)
+- Widgets: Clock (số hoặc kim), Gmail Inbox, Koi Pond, Weather (34 tỉnh/thành); kế hoạch: system monitor, todo, pomodoro, pet, garden, relax
 - Gmail Inbox: read-only, auto sign-in, label picker, unread indicator, click a mail to open it in Gmail
 - Window position and size persisted via settings.json in AppData (multi-monitor aware)
 - Local data in SQLite

@@ -43,9 +43,10 @@ Mini-dashboard/widget for Windows, draggable to a secondary monitor, daily use.
 
 ## Widgets
 Implemented:
-1. **Clock**
+1. **Clock** - kiểu số hoặc kiểu kim (`Controls/AnalogClockControl`), nút 🕒 ở góc trên phải hiện khi rê chuột, lưu `ClockSettings.UseAnalog`; FillPane
 2. **KoiPond** - koi pond animation, "Vui vẻ" (mood) percentage, feed button; borders/text follow `DynamicResource`, pond background stays dark on every theme
 3. **GmailInbox** - read-only Gmail inbox (details below)
+4. **Weather** (`Widgets/Weather/`): Open-Meteo, chọn 1 trong 34 tỉnh/thành (`WeatherCities`), làm mới mỗi 15 phút khi đang hiện, có chờ 1 phút sau lỗi; FillPane; icon và nhiệt độ dùng `AccentBrush`
 
 Planned: SysMonitor, Todo, Pomodoro, Pet, Garden, Relax (see `ARCHITECTURE.md`, section 7 and 10).
 
@@ -64,6 +65,7 @@ Planned: SysMonitor, Todo, Pomodoro, Pet, Garden, Relax (see `ARCHITECTURE.md`, 
 - Colors/brushes come from `DynamicResource` keys: `BgBrush`, `SurfaceBrush`, `HeaderBrush`, `SolidBgBrush`, `AccentBrush`, `TextBrush`, `MutedBrush`, `BorderBrush`; no hard-coded colors
 - C# 12, `Nullable` on, file-scoped namespaces, namespace = `MiniDashboard.<Folder>`
 - No business logic in code-behind
+- Quy tắc tạo widget và danh sách style/control dùng chung: xem `WIDGET_GUIDE.md`
 
 ## NuGet
 See `MiniDashboard.csproj` for exact versions. Main packages:

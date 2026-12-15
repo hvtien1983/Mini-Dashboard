@@ -6,14 +6,17 @@ using System.Text.Json;
 using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using MiniDashboard.Controls;
 using MiniDashboard.Core;
 using MiniDashboard.Models;
 
 namespace MiniDashboard.Widgets.Weather;
 
-public sealed partial class WeatherViewModel : WidgetViewModelBase
+public sealed partial class WeatherViewModel : WidgetViewModelBase, IFillPaneWidget
 {
     private static readonly TimeSpan RefreshInterval = TimeSpan.FromMinutes(15);
+    private static readonly TimeSpan RetryDelay = TimeSpan.FromMinutes(1);
+    private DateTime? _retryAfterUtc;
     private static readonly CultureInfo Vi = CultureInfo.GetCultureInfo("vi-VN");
 
     private static readonly JsonSerializerOptions JsonOptions = new()
@@ -22,20 +25,6 @@ public sealed partial class WeatherViewModel : WidgetViewModelBase
     };
 
     private static readonly HttpClient Http = CreateHttpClient();
-
-    private static readonly IReadOnlyList<CityLocation> Cities = new[]
-    {
-        new CityLocation("Hà Nội", 21.0285, 105.8542),
-        new CityLocation("TP.HCM", 10.8231, 106.6297),
-        new CityLocation("Đà Nẵng", 16.0544, 108.2022),
-        new CityLocation("Huế", 16.4637, 107.5909),
-        new CityLocation("Cần Thơ", 10.0452, 105.7469),
-        new CityLocation("Nha Trang", 12.2388, 109.1967),
-        new CityLocation("Vũng Tàu", 10.3460, 107.0843),
-        new CityLocation("Hà Giang", 22.8233, 104.9836),
-        new CityLocation("Phú Quốc", 10.2167, 104.0000),
-        new CityLocation("Buôn Ma Thuột", 12.6686, 108.0453),
-    };
 
     private readonly WeatherSettings _settings;
     private readonly Dispatcher _dispatcher;
@@ -49,16 +38,20 @@ public sealed partial class WeatherViewModel : WidgetViewModelBase
         _dispatcher = System.Windows.Application.Current?.Dispatcher ?? Dispatcher.CurrentDispatcher;
         _lastFetchedUtc = _settings.LastFetchedUtc;
 
-        var city = Cities.FirstOrDefault(c => c.Name == _settings.LocationName)
-                   ?? Cities.First(c => Math.Abs(c.Latitude - _settings.Latitude) < 0.001 && Math.Abs(c.Longitude - _settings.Longitude) < 0.001);
-        LocationName = city.Name;
+        var city = WeatherCities.Resolve(_settings.LocationName, _settings.Latitude, _settings.Longitude);
         _settings.Latitude = city.Latitude;
         _settings.Longitude = city.Longitude;
         _settings.LocationName = city.Name;
-        SelectedCity = city;
+
+        // Gán thẳng field (không qua property) để KHÔNG kích hoạt OnSelectedCityChanged:
+        // constructor không được lưu settings hay gọi mạng.
+#pragma warning disable MVVMTK0034
+        _locationName = city.Name;
+        _selectedCity = city;
+#pragma warning restore MVVMTK0034
     }
 
-    public IReadOnlyList<CityLocation> CitiesList => Cities;
+    public IReadOnlyList<CityLocation> CitiesList => WeatherCities.All;
 
     [ObservableProperty]
     private CityLocation _selectedCity;
@@ -71,7 +64,10 @@ public sealed partial class WeatherViewModel : WidgetViewModelBase
         _settings.LocationName = value.Name;
         LocationName = value.Name;
         SaveSettings(_settings);
-        _ = FetchWeatherAsync();
+
+        _lastFetchedUtc = null;   // dữ liệu đang hiển thị thuộc thành phố khác
+        _retryAfterUtc = null;
+        _ = FetchWeatherAsync(force: true);
     }
 
     public ObservableCollection<HourlyForecastItem> HourlyItems { get; } = [];
@@ -137,9 +133,9 @@ public sealed partial class WeatherViewModel : WidgetViewModelBase
     [RelayCommand]
     private async Task Refresh() => await FetchWeatherAsync();
 
-    private async Task FetchWeatherAsync()
+    private async Task FetchWeatherAsync(bool force = false)
     {
-        if (IsLoading) return;
+        if (IsLoading && !force) return;
 
         _cts?.Cancel();
         _cts = new CancellationTokenSource();
@@ -181,8 +177,9 @@ public sealed partial class WeatherViewModel : WidgetViewModelBase
             {
                 await _dispatcher.InvokeAsync(() =>
                 {
-                    if (!ct.IsCancellationRequested)
-                        ErrorMessage = $"Không tải được thời tiết: {ex.Message}";
+                    if (ct.IsCancellationRequested) return;
+                    ErrorMessage = $"Không tải được thời tiết: {ex.Message}";
+                    _retryAfterUtc = DateTime.UtcNow + RetryDelay;   // không thử lại mỗi giây
                 });
             }
             catch
@@ -230,11 +227,13 @@ public sealed partial class WeatherViewModel : WidgetViewModelBase
         _settings.LastFetchedUtc = _lastFetchedUtc;
         LastUpdated = DateTime.Now;
         ErrorMessage = "";
+        _retryAfterUtc = null;
         SaveSettings(_settings);
     }
 
     private bool IsStale(DateTime nowUtc)
     {
+        if (_retryAfterUtc is { } retryAt && nowUtc < retryAt) return false;
         if (HourlyItems.Count == 0 && DailyItems.Count == 0) return true;
         if (_lastFetchedUtc is null) return true;
         return nowUtc - _lastFetchedUtc.Value >= RefreshInterval;

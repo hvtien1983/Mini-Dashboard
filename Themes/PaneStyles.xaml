@@ -344,4 +344,28 @@
       </Setter.Value>
     </Setter>
   </Style>
+
+  <!-- ========== Widget layout và chữ dùng chung (Phase H) ========== -->
+
+  <!-- Khung thẻ chuẩn của widget chạy ở chế độ FillPane -->
+  <Style x:Key="WidgetCard" TargetType="Border">
+    <Setter Property="Margin" Value="8"/>
+    <Setter Property="Padding" Value="14"/>
+    <Setter Property="CornerRadius" Value="10"/>
+    <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+  </Style>
+
+  <!-- Tiêu đề mục trong widget (vd "Trong ngày", "Cả tuần") -->
+  <Style x:Key="WidgetSectionTitle" TargetType="TextBlock">
+    <Setter Property="FontSize" Value="12"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+    <Setter Property="Margin" Value="0,0,0,6"/>
+  </Style>
+
+  <!-- Chữ phụ, chú thích -->
+  <Style x:Key="WidgetCaption" TargetType="TextBlock">
+    <Setter Property="FontSize" Value="11"/>
+    <Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
+  </Style>
 </ResourceDictionary>

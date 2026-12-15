@@ -5,6 +5,7 @@
   <SolidColorBrush x:Key="TextBrush" Color="#E0E0E0"/>
   <SolidColorBrush x:Key="MutedBrush" Color="#9090A0"/>
   <SolidColorBrush x:Key="BorderBrush" Color="#3A3A4C"/>
+  <SolidColorBrush x:Key="WarnBrush" Color="#D97706"/>
   <Style x:Key="HeaderBtn" TargetType="Button">
     <Setter Property="Width" Value="28"/>
     <Setter Property="Height" Value="24"/>

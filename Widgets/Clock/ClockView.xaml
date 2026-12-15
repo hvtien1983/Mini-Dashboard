@@ -16,10 +16,10 @@
     <Viewbox Margin="24"
              Visibility="{Binding IsDigital, Converter={StaticResource BoolToVis}}">
       <StackPanel HorizontalAlignment="Center">
-        <TextBlock Text="{Binding TimeText}" FontSize="44" FontWeight="Light"
+        <TextBlock Text="{Binding TimeText}" FontSize="38" FontWeight="Bold"
+                   HorizontalAlignment="Center" Foreground="{DynamicResource AccentBrush}"/>
+        <TextBlock Text="{Binding DateText}" FontSize="16" Margin="0,2,0,0"
                    HorizontalAlignment="Center" Foreground="{DynamicResource TextBrush}"/>
-        <TextBlock Text="{Binding DateText}" FontSize="13" Margin="0,2,0,0"
-                   HorizontalAlignment="Center" Foreground="{DynamicResource MutedBrush}"/>
       </StackPanel>
     </Viewbox>
 

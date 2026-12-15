@@ -169,6 +169,7 @@ Vòng lặp chơi: làm việc (Todo, Pomodoro) → nhận xu → mua thức ăn
 | **Clock** | Đã có | Info | Số lớn / analog / dạng chữ; 12/24h, giây, múi giờ; ngày, âm lịch | Kim giây mượt dùng fast tick, chỉ khi widget hiện |
 | **GmailInbox** | Đã có | — | Hộp thư Gmail chỉ đọc: email đang đăng nhập, danh sách thư mới nhất (người gửi, tiêu đề, trích đoạn, giờ), chấm tròn và chữ đậm cho thư chưa đọc, chọn Mục/Nhãn, báo mail mới, bấm vào thư để mở trong Gmail | Xem ghi chú bên dưới; lấp đầy Pane (FillPane) |
 | **KoiPond** | Đã có | — | Hồ cá koi: cá bơi, chỉ số "Vui vẻ" (%), nút Thả mồi | Viền/chữ theo `DynamicResource`, nền hồ giữ tối để cá nổi bật trên cả Dark và Light |
+| **Weather** | Đã có | — | Thời tiết hiện tại, 24 giờ tới, 7 ngày; chọn tỉnh/thành | Open-Meteo không cần key; FillPane; chờ 1 phút sau lỗi |
 | **SysMonitor** | Kế hoạch | Info | 3 gauge CPU/RAM/Disk, sparkline 60 giây CPU và mạng, top 3 tiến trình | CPU: `PerformanceCounter("Processor Information", "% Processor Utility", "_Total")`; RAM: P/Invoke `GlobalMemoryStatusEx`; mạng: hiệu số `GetIPv4Statistics()`; nhiệt độ/GPU qua `LibreHardwareMonitorLib` (có thể cần admin, hiện N/A nếu không đọc được) |
 | **Todo** | Kế hoạch | Tasks | Thêm/hoàn thành/xóa/sắp xếp việc | Lưu `TodoItems` |
 | **Pomodoro** | Kế hoạch | Tasks | Hẹn giờ tập trung, nghỉ ngắn/dài | Lưu `PomodoroSessions`, phát message |
@@ -267,6 +268,7 @@ Vòng lặp chơi: làm việc (Todo, Pomodoro) → nhận xu → mua thức ăn
 | 1b | Cài đặt giao diện: độ trong suốt, xem trước, Lưu/Hủy. Đã nâng cấp từ 24 màu nền thành 8 theme preset (5 Dark + 3 Light) | 0032-2 đến 0032-7 (`KILO_PHASE1B.md`); nâng cấp bằng Gemini + Kilo | [x] |
 | 1c | Bố cục Pane (1–2 ô, chia dọc/ngang, chọn widget bằng ComboBox), `SettingsWindow` đầy đủ, widget KoiPond | — | [x] |
 | 1d | Widget GmailInbox: OAuth chỉ đọc, tự đăng nhập, nhãn thật, bấm mở thư, chấm thư chưa đọc, lấp đầy Pane | — | [x] |
+| 1e | Widget Weather, Clock kiểu kim, bộ style dùng chung (`WidgetBtn`, `WidgetComboBox`, `ThinScrollBar`, `WidgetCard`) | — | [x] |
 | 2 | SysMonitor + `Gauge`/`Sparkline` + `SystemMetricsService` | chưa viết | [ ] |
 | 3 | Todo + Pomodoro + `RewardService` + sổ xu | chưa viết | [ ] |
 | 4 | Pet (MVP emoji) | chưa viết | [ ] |

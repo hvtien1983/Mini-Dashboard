@@ -1,216 +1,166 @@
 <UserControl x:Class="MiniDashboard.Widgets.Weather.WeatherView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctl="clr-namespace:MiniDashboard.Controls"
              xmlns:local="clr-namespace:MiniDashboard.Widgets.Weather"
-             Width="280"
-             Height="360"
+             ctl:PaneHints.FillPane="True"
+             MinWidth="220" MinHeight="180"
              Foreground="{DynamicResource TextBrush}">
-    <UserControl.Resources>
-        <BooleanToVisibilityConverter x:Key="BoolToVis" />
-    </UserControl.Resources>
 
-    <Border Background="{DynamicResource SurfaceBrush}"
-            BorderBrush="{DynamicResource BorderBrush}"
-            BorderThickness="1"
-            CornerRadius="12"
-            Padding="12">
-        <Grid>
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="*" />
-                <RowDefinition Height="Auto" />
-            </Grid.RowDefinitions>
+  <UserControl.Resources>
+    <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+  </UserControl.Resources>
 
-             <!-- Dòng 1: địa điểm + ComboBox đổi vị trí + Refresh -->
-             <Grid Grid.Row="0" Margin="0,0,0,8">
-                 <Grid.ColumnDefinitions>
-                     <ColumnDefinition Width="*" />
-                     <ColumnDefinition Width="Auto" />
-                     <ColumnDefinition Width="Auto" />
-                 </Grid.ColumnDefinitions>
+  <Border Style="{DynamicResource WidgetCard}">
+    <Grid>
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="*"/>
+        <RowDefinition Height="Auto"/>
+      </Grid.RowDefinitions>
 
-                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                     <TextBlock Text="🌤️" FontSize="15" Margin="0,0,6,0" VerticalAlignment="Center" />
-                     <TextBlock Text="{Binding LocationName}"
-                                FontSize="14"
-                                FontWeight="SemiBold"
-                                Foreground="{DynamicResource TextBrush}"
-                                VerticalAlignment="Center"
-                                TextTrimming="CharacterEllipsis" />
-                 </StackPanel>
+      <!-- Hàng 1: chọn tỉnh/thành + làm mới -->
+      <Grid Grid.Row="0" Margin="0,0,0,10">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
 
-                 <ComboBox Grid.Column="1"
-                           ItemsSource="{Binding CitiesList}"
-                           SelectedItem="{Binding SelectedCity, Mode=TwoWay}"
-                           DisplayMemberPath="Name"
-                           Width="110"
-                           Margin="8,0,8,0"
-                           FontSize="12"
-                           Padding="4,2"
-                           VerticalAlignment="Center"
-                           ToolTip="Chọn thành phố" />
+        <TextBlock Grid.Column="0" Text="🌤️" FontSize="16" Margin="0,0,8,0"
+                   Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
 
-                 <Button Grid.Column="2"
-                         Content="⟳"
-                         ToolTip="Làm mới"
-                         Command="{Binding RefreshCommand}"
-                         Foreground="{DynamicResource TextBrush}"
-                         Background="{DynamicResource SurfaceBrush}"
-                         BorderBrush="{DynamicResource BorderBrush}"
-                         Padding="8,2"
-                         FontSize="13" />
-             </Grid>
+        <ComboBox Grid.Column="1"
+                  Style="{DynamicResource WidgetComboBox}"
+                  ItemsSource="{Binding CitiesList}"
+                  SelectedItem="{Binding SelectedCity, Mode=TwoWay}"
+                  DisplayMemberPath="Name"
+                  ToolTip="Chọn tỉnh/thành"
+                  VerticalAlignment="Center"/>
 
-            <!-- Khối Hiện tại -->
-            <StackPanel Grid.Row="1" Margin="0,0,0,10">
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding WeatherIcon}"
-                               FontSize="36"
-                               VerticalAlignment="Center"
-                               Margin="0,0,8,0" />
-                    <TextBlock Text="{Binding CurrentTemp, StringFormat='{}{0:0}°C'}"
-                               FontSize="44"
-                               FontWeight="Light"
-                               Foreground="{DynamicResource TextBrush}"
-                               VerticalAlignment="Center" />
-                    <TextBlock Text="{Binding WeatherDescription}"
-                               FontSize="12"
-                               Foreground="{DynamicResource MutedBrush}"
-                               VerticalAlignment="Center"
-                               Margin="8,0,0,0" />
-                </StackPanel>
+        <Button Grid.Column="2"
+                Style="{DynamicResource WidgetIconBtn}"
+                Content="↻" ToolTip="Làm mới"
+                Command="{Binding RefreshCommand}"
+                Margin="8,0,0,0"/>
+      </Grid>
 
-                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
-                    <TextBlock Text="{Binding FeelsLike, StringFormat='{}Cảm giác {0:0}°C'}"
-                               FontSize="12"
-                               Foreground="{DynamicResource MutedBrush}" />
-                    <TextBlock Text="{Binding Humidity, StringFormat='{} · Độ ẩm {0:0}%'}"
-                               FontSize="12"
-                               Foreground="{DynamicResource MutedBrush}" />
-                    <TextBlock Text="{Binding WindSpeed, StringFormat='{} · Gió {0:0} km/h'}"
-                               FontSize="12"
-                               Foreground="{DynamicResource MutedBrush}" />
-                </StackPanel>
+      <!-- Nội dung cuộn dọc khi ô thấp -->
+      <ScrollViewer Grid.Row="1" Focusable="False"
+                    VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel>
 
-                <TextBlock Text="{Binding LastUpdated, StringFormat='{}Cập nhật: {0:dd/MM HH:mm}'}"
-                           FontSize="11"
-                           Foreground="{DynamicResource MutedBrush}"
-                           Margin="0,2,0,0" />
-            </StackPanel>
+          <!-- Hiện tại -->
+          <Grid Margin="0,0,0,6">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto"/>
+              <ColumnDefinition Width="Auto"/>
+              <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
 
-            <!-- Khối Trong ngày -->
-            <StackPanel Grid.Row="2" Margin="0,0,0,10">
-                <TextBlock Text="Trong ngày"
-                           FontSize="12"
-                           FontWeight="SemiBold"
-                           Foreground="{DynamicResource TextBrush}"
-                           Margin="0,0,0,4" />
-                <Border BorderBrush="{DynamicResource BorderBrush}"
-                        BorderThickness="1"
-                        CornerRadius="8"
-                        Padding="6,4"
-                        ClipToBounds="True">
-                    <ItemsControl ItemsSource="{Binding HourlyItems}">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <StackPanel Orientation="Horizontal" />
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate DataType="{x:Type local:HourlyForecastItem}">
-                                <StackPanel Width="42"
-                                            Margin="0,0,4,0"
-                                            ToolTip="{Binding WeatherDescription}">
-                                    <TextBlock Text="{Binding HourText}"
-                                               FontSize="11"
-                                               Foreground="{DynamicResource MutedBrush}"
-                                               HorizontalAlignment="Center" />
-                                    <TextBlock Text="{Binding WeatherIcon}"
-                                               FontSize="16"
-                                               HorizontalAlignment="Center"
-                                               Margin="0,2,0,0" />
-                                    <TextBlock Text="{Binding Temperature, StringFormat='{}{0:0}°'}"
-                                               FontSize="12"
-                                               Foreground="{DynamicResource TextBrush}"
-                                               HorizontalAlignment="Center"
-                                               Margin="0,2,0,0" />
-                                </StackPanel>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </Border>
-            </StackPanel>
+            <TextBlock Grid.Column="0" Text="{Binding WeatherIcon}" FontSize="44" Margin="0,0,10,0"
+                       Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
 
-            <!-- Khối Cả tuần -->
-            <StackPanel Grid.Row="3">
-                <TextBlock Text="Cả tuần"
-                           FontSize="12"
-                           FontWeight="SemiBold"
-                           Foreground="{DynamicResource TextBrush}"
-                           Margin="0,0,0,4" />
-                <ItemsControl ItemsSource="{Binding DailyItems}">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate DataType="{x:Type local:DailyForecastItem}">
-                            <Grid Margin="0,1"
-                                  ToolTip="{Binding WeatherDescription}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding DayText}"
-                                               FontSize="12"
-                                               Foreground="{DynamicResource TextBrush}" />
-                                    <TextBlock Text="{Binding DateText, StringFormat=' {0}'}"
-                                               FontSize="11"
-                                               Foreground="{DynamicResource MutedBrush}" />
-                                </StackPanel>
-                                <TextBlock Grid.Column="1"
-                                           Text="{Binding WeatherIcon}"
-                                           FontSize="13"
-                                           Margin="6,0,0,0"
-                                           VerticalAlignment="Center" />
-                                <TextBlock Grid.Column="2"
-                                           Text="{Binding TemperatureMax, StringFormat='{}{0:0}°'}"
-                                           FontSize="12"
-                                           FontWeight="SemiBold"
-                                           Foreground="{DynamicResource TextBrush}"
-                                           Margin="10,0,0,0"
-                                           VerticalAlignment="Center" />
-                                <TextBlock Grid.Column="3"
-                                           Text="{Binding TemperatureMin, StringFormat='{}{0:0}°'}"
-                                           FontSize="12"
-                                           Foreground="{DynamicResource MutedBrush}"
-                                           Margin="4,0,0,0"
-                                           VerticalAlignment="Center" />
-                            </Grid>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-            </StackPanel>
+            <TextBlock Grid.Column="1" Text="{Binding CurrentTemp, StringFormat='{}{0:0}°C'}"
+                       FontSize="48" FontWeight="Light"
+                       Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
 
-            <!-- Trạng thái: Loading / Error -->
-            <StackPanel Grid.Row="4" Margin="0,6,0,0">
-                <StackPanel Orientation="Horizontal"
-                            Visibility="{Binding IsLoading, Converter={StaticResource BoolToVis}}">
-                    <TextBlock Text="⟳"
-                               FontSize="12"
-                               Foreground="{DynamicResource AccentBrush}"
-                               Margin="0,0,6,0" />
-                    <TextBlock Text="Đang tải thời tiết..."
-                               FontSize="11"
-                               Foreground="{DynamicResource MutedBrush}" />
-                </StackPanel>
-                <TextBlock Text="{Binding ErrorMessage}"
-                           FontSize="11"
-                           Foreground="{DynamicResource WarnBrush}"
-                           TextWrapping="Wrap"
-                           Visibility="{Binding HasError, Converter={StaticResource BoolToVis}}" />
-            </StackPanel>
-        </Grid>
-    </Border>
+            <TextBlock Grid.Column="2" Text="{Binding WeatherDescription}"
+                       Style="{DynamicResource WidgetCaption}" FontSize="12"
+                       TextWrapping="Wrap" Margin="10,0,0,0" VerticalAlignment="Center"/>
+          </Grid>
+
+          <WrapPanel Margin="0,0,0,2">
+            <TextBlock Text="{Binding FeelsLike, StringFormat='{}Cảm giác {0:0}°C'}"
+                       Style="{DynamicResource WidgetCaption}" FontSize="12" Margin="0,0,12,0"/>
+            <TextBlock Text="{Binding Humidity, StringFormat='{}Độ ẩm {0:0}%'}"
+                       Style="{DynamicResource WidgetCaption}" FontSize="12" Margin="0,0,12,0"/>
+            <TextBlock Text="{Binding WindSpeed, StringFormat='{}Gió {0:0} km/h'}"
+                       Style="{DynamicResource WidgetCaption}" FontSize="12"/>
+          </WrapPanel>
+
+          <TextBlock Text="{Binding LastUpdated, StringFormat='{}Cập nhật: {0:dd/MM HH:mm}'}"
+                     Style="{DynamicResource WidgetCaption}" Margin="0,2,0,14"/>
+
+          <!-- Trong ngày: cuộn ngang, con lăn chuột cũng cuộn ngang -->
+          <TextBlock Text="Trong ngày" Style="{DynamicResource WidgetSectionTitle}"/>
+          <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                  CornerRadius="8" Padding="6,6,6,2" Margin="0,0,0,14">
+            <ScrollViewer Focusable="False"
+                          HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
+                          PreviewMouseWheel="HourlyScroll_PreviewMouseWheel">
+              <ItemsControl ItemsSource="{Binding HourlyItems}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal"/>
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate DataType="{x:Type local:HourlyForecastItem}">
+                    <StackPanel Width="52" Margin="0,0,0,6" ToolTip="{Binding WeatherDescription}">
+                      <TextBlock Text="{Binding HourText}" Style="{DynamicResource WidgetCaption}"
+                                 HorizontalAlignment="Center"/>
+                      <TextBlock Text="{Binding WeatherIcon}" FontSize="18" Margin="0,4,0,0"
+                                 Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center"/>
+                      <TextBlock Text="{Binding Temperature, StringFormat='{}{0:0}°'}" FontSize="13" Margin="0,4,0,0"
+                                 Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </Border>
+
+          <!-- Cả tuần -->
+          <TextBlock Text="Cả tuần" Style="{DynamicResource WidgetSectionTitle}"/>
+          <ItemsControl ItemsSource="{Binding DailyItems}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="{x:Type local:DailyForecastItem}">
+                <Grid Margin="0,3" ToolTip="{Binding WeatherDescription}">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="28"/>
+                    <ColumnDefinition Width="32"/>
+                    <ColumnDefinition Width="32"/>
+                  </Grid.ColumnDefinitions>
+
+                  <TextBlock Grid.Column="0" Text="{Binding DayText}" FontSize="12"
+                             TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                  <TextBlock Grid.Column="1" Text="{Binding DateText}" Style="{DynamicResource WidgetCaption}"
+                             Margin="6,0,0,0" VerticalAlignment="Center"/>
+                  <TextBlock Grid.Column="2" Text="{Binding WeatherIcon}" FontSize="15"
+                             Foreground="{DynamicResource AccentBrush}"
+                             HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                  <TextBlock Grid.Column="3" Text="{Binding TemperatureMax, StringFormat='{}{0:0}°'}"
+                             FontSize="13" FontWeight="SemiBold"
+                             Foreground="{DynamicResource AccentBrush}"
+                             HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                  <TextBlock Grid.Column="4" Text="{Binding TemperatureMin, StringFormat='{}{0:0}°'}"
+                             FontSize="13" Foreground="{DynamicResource MutedBrush}"
+                             HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+        </StackPanel>
+      </ScrollViewer>
+
+      <!-- Trạng thái: đang tải / lỗi -->
+      <StackPanel Grid.Row="2" Margin="0,8,0,0">
+        <StackPanel Orientation="Horizontal"
+                    Visibility="{Binding IsLoading, Converter={StaticResource BoolToVis}}">
+          <TextBlock Text="↻" FontSize="12" Margin="0,0,6,0"
+                     Foreground="{DynamicResource AccentBrush}"/>
+          <TextBlock Text="Đang tải thời tiết..." Style="{DynamicResource WidgetCaption}"/>
+        </StackPanel>
+        <TextBlock Text="{Binding ErrorMessage}" TextWrapping="Wrap"
+                   Style="{DynamicResource WidgetCaption}"
+                   Foreground="{DynamicResource WarnBrush}"
+                   Visibility="{Binding HasError, Converter={StaticResource BoolToVis}}"/>
+      </StackPanel>
+
+    </Grid>
+  </Border>
 </UserControl>
