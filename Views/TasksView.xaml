@@ -1,1 +1,0 @@
-﻿<UserControl x:Class="MiniDashboard.Views.TasksView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"><Grid Margin="12"><TextBlock Text="Tasks Tab - Todo &amp; Pomodoro" Foreground="{DynamicResource TextBrush}" FontSize="16"/></Grid></UserControl>

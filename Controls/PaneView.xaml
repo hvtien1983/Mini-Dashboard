@@ -1,0 +1,104 @@
+<UserControl x:Class="MiniDashboard.Controls.PaneView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctl="clr-namespace:MiniDashboard.Controls">
+  <UserControl.Resources>
+    <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+    <ctl:FillPaneConverter x:Key="FillPaneConv"/>
+  </UserControl.Resources>
+
+  <Grid x:Name="PaneRoot" Background="Transparent">
+
+    <!-- Khung chứa widget. Chế độ Fill: bỏ margin, bỏ nền để widget bám sát rìa -->
+    <Border x:Name="Container" ClipToBounds="True">
+      <Border.Style>
+        <Style TargetType="Border">
+          <Setter Property="Margin" Value="8"/>
+          <Setter Property="CornerRadius" Value="10"/>
+          <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+          <Style.Triggers>
+            <DataTrigger Binding="{Binding Widget, Converter={StaticResource FillPaneConv}}" Value="True">
+              <Setter Property="Margin" Value="0"/>
+              <Setter Property="CornerRadius" Value="0"/>
+              <Setter Property="Background" Value="Transparent"/>
+            </DataTrigger>
+          </Style.Triggers>
+        </Style>
+      </Border.Style>
+
+      <Grid>
+        <Viewbox Visibility="{Binding HasWidget, Converter={StaticResource BoolToVis}}">
+          <Viewbox.Style>
+            <Style TargetType="Viewbox">
+              <Setter Property="Stretch" Value="Uniform"/>
+              <Setter Property="Margin" Value="10"/>
+              <Style.Triggers>
+                <DataTrigger Binding="{Binding Widget, Converter={StaticResource FillPaneConv}}" Value="True">
+                  <Setter Property="Stretch" Value="None"/>
+                  <Setter Property="Margin" Value="0"/>
+                </DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </Viewbox.Style>
+
+          <!-- Scale: kích thước thiết kế. Fill: bằng đúng kích thước khung chứa (scale = 1) -->
+          <Grid>
+            <Grid.Style>
+              <Style TargetType="Grid">
+                <Setter Property="Width" Value="{Binding DesignWidth}"/>
+                <Setter Property="Height" Value="{Binding DesignHeight}"/>
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding Widget, Converter={StaticResource FillPaneConv}}" Value="True">
+                    <Setter Property="Width" Value="{Binding ActualWidth, ElementName=Container}"/>
+                    <Setter Property="Height" Value="{Binding ActualHeight, ElementName=Container}"/>
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </Grid.Style>
+            <ContentPresenter Content="{Binding Widget}"/>
+          </Grid>
+        </Viewbox>
+
+        <TextBlock Text="Chọn widget ở danh sách bên dưới" TextWrapping="Wrap" TextAlignment="Center"
+                   HorizontalAlignment="Center" VerticalAlignment="Center" Margin="16"
+                   Foreground="{DynamicResource MutedBrush}"
+                   Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVis}}"/>
+      </Grid>
+    </Border>
+
+    <!-- ComboBox chọn widget: nằm đè góc dưới trái, chỉ hiện khi rê chuột vào ô -->
+    <Grid x:Name="ChoiceHost" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="10,0,10,10">
+      <Grid.Style>
+        <Style TargetType="Grid">
+          <Setter Property="Opacity" Value="0"/>
+          <Setter Property="IsHitTestVisible" Value="False"/>
+          <Style.Triggers>
+            <DataTrigger Binding="{Binding IsMouseOver, ElementName=PaneRoot}" Value="True">
+              <Setter Property="Opacity" Value="1"/>
+              <Setter Property="IsHitTestVisible" Value="True"/>
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsDropDownOpen, ElementName=ChoiceCombo}" Value="True">
+              <Setter Property="Opacity" Value="1"/>
+              <Setter Property="IsHitTestVisible" Value="True"/>
+            </DataTrigger>
+          </Style.Triggers>
+        </Style>
+      </Grid.Style>
+
+      <ComboBox x:Name="ChoiceCombo"
+                Style="{DynamicResource PaneComboBox}"
+                FocusVisualStyle="{x:Null}"
+                ItemsSource="{Binding Choices}"
+                SelectedItem="{Binding SelectedChoice, Mode=TwoWay}">
+        <ComboBox.ItemTemplate>
+          <DataTemplate>
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Text="{Binding Icon}" Margin="0,0,6,0"/>
+              <TextBlock Text="{Binding DisplayName}"/>
+            </StackPanel>
+          </DataTemplate>
+        </ComboBox.ItemTemplate>
+      </ComboBox>
+    </Grid>
+  </Grid>
+</UserControl>

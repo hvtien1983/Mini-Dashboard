@@ -1,1 +1,12 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel; using CommunityToolkit.Mvvm.Input; using MiniDashboard.Views; namespace MiniDashboard.ViewModels; public partial class MainViewModel : ObservableObject { [ObservableProperty] private object? _currentView; public MainViewModel() { CurrentView = new InfoView(); } [RelayCommand] private void ShowInfo() => CurrentView = new InfoView(); [RelayCommand] private void ShowTasks() => CurrentView = new TasksView(); [RelayCommand] private void ShowRelax() => CurrentView = new RelaxView(); }
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+
+namespace MiniDashboard.ViewModels;
+
+public partial class MainViewModel : ObservableObject
+{
+    public MainViewModel(LayoutViewModel layout) => Layout = layout;
+
+    public LayoutViewModel Layout { get; }
+
+    public void SetWindowActive(bool active) => Layout.SetWindowActive(active);
+}

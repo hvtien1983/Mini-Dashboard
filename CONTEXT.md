@@ -1,29 +1,75 @@
-﻿# Project Context
+# Project Context
 
 ## Goal
-Mini-dashboard/widget for Windows, draggable to secondary monitor, daily use.
+Mini-dashboard/widget for Windows, draggable to a secondary monitor, daily use.
 
 ## Architecture
-- .NET 8 WPF, MVVM with CommunityToolkit.Mvvm
-- Folders: Models, ViewModels, Views, Services, Controls, Widgets, Helpers, Resources
+- .NET 8 WPF, MVVM with CommunityToolkit.Mvvm; local data in SQLite + EF Core (`Data/`)
+- Folders: Core, Data, Models, ViewModels, Views, Services, Controls, Widgets, Helpers, Themes, Resources
 - DPI-aware PerMonitorV2 via app.manifest
+- A widget = `IWidgetDefinition` + `WidgetViewModelBase` + View (ViewModel-first `DataTemplate` in `Resources/WidgetTemplates.xaml`)
+- Full design and roadmap: `ARCHITECTURE.md`
 
 ## MainWindow
 - 360x540 default, resizable, MinWidth/MinHeight
-- WindowStyle=None, AllowsTransparency=True, dark mode default
-- Custom header with DragMove
-- Buttons: Pin (Topmost), Minimize to tray, Close
+- WindowStyle=None, AllowsTransparency=True, custom TitleBar (36px, `HeaderBrush`, DragMove)
+- TitleBar buttons: Settings, Pin (Topmost), Minimize to tray, Maximize/Restore. No close button: quit via tray menu, taskbar, or Alt+F4
+- Body is `PaneLayoutView`: 1 or 2 `PaneView` (vertical or horizontal split with a `GridSplitter`)
+- Each pane shows one widget, picked with a ComboBox at the bottom-left of the pane (visible on mouse hover)
+
+## Pane scaling
+- Default: the widget sits in a `Viewbox` (Uniform) at its design size (`DesignWidth` x `DesignHeight`) and scales with the pane
+- Fill mode: the widget fills the pane at scale 1, no margin, transparent background. Enable it with either:
+  - `ctl:PaneHints.FillPane="True"` on the root `UserControl` of the widget View, or
+  - the widget ViewModel implements `IFillPaneWidget`
+- A fill-mode View must not set a fixed `Width`/`Height` (use `MinWidth`/`MinHeight` only)
 
 ## WindowStateService
-- Saves Left/Top/Width/Height/Topmost to settings.json in AppData
+- Saves Left/Top/Width/Height/Topmost to settings.json in AppData (normal bounds, via RestoreBounds)
 - Restores on startup; bounds check falls back to primary screen center
 
-## Tabs
-1. Info - digital clock, date, CPU/RAM stats
-2. Tasks - todo list (add/complete/delete, JSON persistence) + Pomodoro timer
-3. Relax - placeholder for mini-games / audio player
+## Theme & SettingsWindow
+- `Models/ThemePreset.cs`: `ThemePreset(Id, Name, IsDark, BaseBg, Surface, Header, SolidBg, Accent, Text, Muted, Border)` and `ThemePresets.All` (8 presets: 5 Dark + 3 Light)
+  - Dark: indigo (default), catppuccin, nord, matcha, amber. Light: paper, milk, latte
+- `AppSettings` stores `ThemeId` (default `indigo`) and `BgOpacity` (20..100); `App.xaml.cs` reloads both at startup
+- `Services/ThemeService.ApplyTheme(themeId, opacityPercent)` creates new `SolidColorBrush` objects (avoids frozen brushes) and sets them in `Application.Current.Resources`:
+  - `BgBrush`, `SurfaceBrush`: alpha follows opacity
+  - `HeaderBrush`, `SolidBgBrush`: always opaque
+  - `AccentBrush`, `TextBrush`, `MutedBrush`, `BorderBrush`: from the preset
+- `SettingsWindow` (`Views/SettingsWindow.xaml`, `ViewModels/SettingsViewModel.cs`):
+  - Live preview when changing theme or the opacity slider; **Save** writes to DB; **Cancel** or closing without saving reverts
+  - Same frame as MainWindow (borderless, transparent, 36px TitleBar, close button with `HeaderBtn` style)
+  - 8 themes in a 2x4 grid with color dots; "Screen orientation" (portrait/landscape) and "Split window" share one row
+
+## Widgets
+Implemented:
+1. **Clock** - kiểu số hoặc kiểu kim (`Controls/AnalogClockControl`), nút 🕒 ở góc trên phải hiện khi rê chuột, lưu `ClockSettings.UseAnalog`; FillPane
+2. **KoiPond** - koi pond animation, "Vui vẻ" (mood) percentage, feed button; borders/text follow `DynamicResource`, pond background stays dark on every theme
+3. **GmailInbox** - read-only Gmail inbox (details below)
+4. **Weather** (`Widgets/Weather/`): Open-Meteo, chọn 1 trong 34 tỉnh/thành (`WeatherCities`), làm mới mỗi 15 phút khi đang hiện, có chờ 1 phút sau lỗi; FillPane; icon và nhiệt độ dùng `AccentBrush`
+
+Planned: SysMonitor, Todo, Pomodoro, Pet, Garden, Relax (see `ARCHITECTURE.md`, section 7 and 10).
+
+## GmailInbox widget
+- Google OAuth (Desktop app client), scope `gmail.readonly`
+- `Resources/credentials.json` is the OAuth client file: copied to output via `CopyToOutputDirectory`, listed in `.gitignore`, never commit it
+- Token stored as files in `%LocalAppData%\MiniDashboard\gmail-token`
+- Auto sign-in with the saved token (`TrySilentSignInAsync`); the Sign in button shows only when auto sign-in fails; an expired or revoked token is deleted
+- Mailbox/label picker: real labels from Gmail (`IGmailLabelSource`); if they cannot be read, default to INBOX and hide the row
+- Unread mail: dot before the sender and bold text. Clicking a mail opens it in Gmail on the web
+- Skip Spam and New-mail banner are settings that default to on (no UI)
+- Polls every `PollIntervalSeconds` (min 15s), only while the widget is shown
+- Google Cloud app in Testing mode: refresh token expires in about 7 days, so sign in again
+
+## Conventions
+- Colors/brushes come from `DynamicResource` keys: `BgBrush`, `SurfaceBrush`, `HeaderBrush`, `SolidBgBrush`, `AccentBrush`, `TextBrush`, `MutedBrush`, `BorderBrush`; no hard-coded colors
+- C# 12, `Nullable` on, file-scoped namespaces, namespace = `MiniDashboard.<Folder>`
+- No business logic in code-behind
+- Quy tắc tạo widget và danh sách style/control dùng chung: xem `WIDGET_GUIDE.md`
 
 ## NuGet
-- CommunityToolkit.Mvvm 8.3.2
-- Hardcodet.NotifyIcon.Wpf 2.0.1
-
+See `MiniDashboard.csproj` for exact versions. Main packages:
+- CommunityToolkit.Mvvm
+- Hardcodet.NotifyIcon.Wpf
+- Microsoft.EntityFrameworkCore.Sqlite
+- Google.Apis.Gmail.v1
