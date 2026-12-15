@@ -46,6 +46,7 @@
                            VerticalAlignment="Center" />
 
                 <Button Grid.Column="2"
+                        Style="{DynamicResource WidgetIconBtn}"
                         Command="{Binding RefreshCommand}"
                         ToolTip="Làm mới"
                         Width="26"
@@ -63,7 +64,7 @@
                         Padding="8,3"
                         FontSize="11">
                     <Button.Style>
-                        <Style TargetType="Button">
+                        <Style TargetType="Button" BasedOn="{StaticResource WidgetBtn}">
                             <Setter Property="Visibility" Value="Collapsed" />
                             <Style.Triggers>
                                 <MultiDataTrigger>
@@ -85,7 +86,7 @@
                         Padding="8,3"
                         FontSize="11">
                     <Button.Style>
-                        <Style TargetType="Button">
+                        <Style TargetType="Button" BasedOn="{StaticResource WidgetBtn}">
                             <Setter Property="Visibility" Value="Collapsed" />
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding IsSignedIn}" Value="True">
@@ -115,10 +116,10 @@
                            Foreground="{DynamicResource MutedBrush}"
                            FontSize="11"
                            Margin="0,0,6,0" />
-                <ComboBox ItemsSource="{Binding MonitoredTargets}"
-                          SelectedItem="{Binding WatchedLabelOrFolder, Mode=TwoWay}"
-                          FontSize="11"
-                          Padding="4,2" />
+<ComboBox Style="{DynamicResource WidgetComboBox}"
+                  ItemsSource="{Binding MonitoredTargets}"
+                  SelectedItem="{Binding WatchedLabelOrFolder, Mode=TwoWay}"
+                  Padding="4,2" />
             </DockPanel>
 
             <!-- Hàng 2: Thông báo khi có mail mới -->
@@ -150,6 +151,9 @@
                                TextTrimming="CharacterEllipsis"
                                VerticalAlignment="Center" />
                     <Button Grid.Column="1"
+                            Style="{DynamicResource WidgetIconBtn}"
+                            Width="20"
+                            Height="20"
                             Content="✕"
                             Command="{Binding DismissAlertCommand}"
                             Padding="5,0"

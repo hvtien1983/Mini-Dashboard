@@ -23,6 +23,7 @@ public partial class MainWindow : Window
         _tick = tick;
 
         InitializeComponent();
+        ContentRendered += OnFirstRender;
         DataContext = viewModel;
         MaximizeHook.Attach(this);
 
@@ -201,4 +202,17 @@ public partial class MainWindow : Window
     private void Minimize_Click(object sender, RoutedEventArgs e) { Hide(); }
 
     private void Maximize_Click(object sender, RoutedEventArgs e) { ToggleMaximize(); }
+
+
+    private void OnFirstRender(object? sender, EventArgs e)
+    {
+        ContentRendered -= OnFirstRender;
+
+        // Đăng ký sau lần hiển thị đầu để lúc khởi động không bị reset cỡ đã lưu.
+        // Từ đây, mỗi lần MinHeight đổi (do đổi hướng Dọc/Ngang) thì về cỡ tối thiểu mới.
+        DependencyPropertyDescriptor
+            .FromProperty(MinHeightProperty, typeof(Window))
+            .AddValueChanged(this, (_, _) => WindowSizing.ResetToMinSize(this));
+    }
+
 }

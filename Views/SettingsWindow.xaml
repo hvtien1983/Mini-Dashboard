@@ -16,7 +16,7 @@
         <Setter.Value>
           <ControlTemplate TargetType="ListBoxItem">
             <Border x:Name="Card" Width="200" Height="40" CornerRadius="8"
-                    Background="{DynamicResource SurfaceBrush}"
+                    Background="{DynamicResource HeaderBrush}"
                     BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
                     Padding="10,7">
               <ContentPresenter VerticalAlignment="Center"/>
@@ -71,7 +71,7 @@
     </Style>
   </Window.Resources>
 
-  <Border x:Name="RootBorder" Background="{DynamicResource BgBrush}" CornerRadius="10"
+  <Border x:Name="RootBorder" Background="{DynamicResource SolidBgBrush}" CornerRadius="10"
           BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
     <Grid>
       <Grid.RowDefinitions>

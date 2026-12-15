@@ -2,7 +2,8 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:clock="clr-namespace:MiniDashboard.Widgets.Clock"
                     xmlns:koipond="clr-namespace:MiniDashboard.Widgets.KoiPond"
-                    xmlns:gmail="clr-namespace:MiniDashboard.Widgets.GmailInbox">
+                    xmlns:gmail="clr-namespace:MiniDashboard.Widgets.GmailInbox"
+                    xmlns:weather="clr-namespace:MiniDashboard.Widgets.Weather">
   <!-- Mỗi widget thêm một DataTemplate (DataType = ViewModel của widget) vào đây. -->
   <DataTemplate DataType="{x:Type clock:ClockViewModel}">
     <clock:ClockView/>
@@ -13,4 +14,7 @@
   <DataTemplate DataType="{x:Type gmail:GmailInboxViewModel}">
     <gmail:GmailInboxView />
 </DataTemplate>
+  <DataTemplate DataType="{x:Type weather:WeatherViewModel}">
+    <weather:WeatherView/>
+  </DataTemplate>
 </ResourceDictionary>
