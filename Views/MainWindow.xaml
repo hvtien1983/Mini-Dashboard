@@ -3,6 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ctl="clr-namespace:MiniDashboard.Controls"
         Title="Mini Dashboard" Height="540" Width="360"
+        Icon="pack://application:,,,/Assets/Logo.ico"
         MinWidth="320" MinHeight="420"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         ResizeMode="CanResizeWithGrip" WindowStartupLocation="CenterScreen">
