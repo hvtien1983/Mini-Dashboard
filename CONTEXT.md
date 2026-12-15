@@ -47,8 +47,9 @@ Implemented:
 2. **KoiPond** - koi pond animation, "Vui vẻ" (mood) percentage, feed button; borders/text follow `DynamicResource`, pond background stays dark on every theme
 3. **GmailInbox** - read-only Gmail inbox (details below)
 4. **Weather** (`Widgets/Weather/`): Open-Meteo, chọn 1 trong 34 tỉnh/thành (`WeatherCities`), làm mới mỗi 15 phút khi đang hiện, có chờ 1 phút sau lỗi; FillPane; icon và nhiệt độ dùng `AccentBrush`
+5. **SysMonitor** (`Widgets/SysMonitor/`): CPU gauge + mạng ↓/↑, ring RAM/Disk, sparkline 60s, top process theo RAM; FillPane; HighCpuMessage.
 
-Planned: SysMonitor, Todo, Pomodoro, Pet, Garden, Relax (see `ARCHITECTURE.md`, section 7 and 10).
+Planned: Todo, Pomodoro, Pet, Garden, Relax (see `ARCHITECTURE.md`, section 7 and 10).
 
 ## GmailInbox widget
 - Google OAuth (Desktop app client), scope `gmail.readonly`

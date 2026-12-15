@@ -1,0 +1,1 @@
+- Created SysMonitor widget (CPU/Network gauges, RAM/Disk rings, sparklines, top processes) under artifacts/Widgets/SysMonitor/ + Controls/GaugeControl, SparklineControl, RingProgressControl [2026-12-15]

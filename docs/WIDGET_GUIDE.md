@@ -256,4 +256,5 @@ Một widget mới thường gồm: (1) style hoặc control dùng chung còn th
 | KoiPond | Đã có | Nền hồ luôn tối để cá nổi trên cả theme sáng |
 | GmailInbox | Đã có | FillPane, OAuth chỉ đọc; áp style chung ở Phase G |
 | Weather | Đã có | Open-Meteo, 34 tỉnh/thành, FillPane, icon và nhiệt độ theo `AccentBrush` |
-| SysMonitor, Todo, Pomodoro, Pet, Garden, Relax | Kế hoạch | Xem ARCHITECTURE mục 7 và 10 |
+| SysMonitor | Đã có | CPU gauge + mạng ↓/↑, ring RAM/Disk, sparkline 60s, top process theo RAM; FillPane |
+| Todo, Pomodoro, Pet, Garden, Relax | Kế hoạch | Xem ARCHITECTURE mục 7 và 10 |

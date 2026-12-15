@@ -3,7 +3,8 @@
                     xmlns:clock="clr-namespace:MiniDashboard.Widgets.Clock"
                     xmlns:koipond="clr-namespace:MiniDashboard.Widgets.KoiPond"
                     xmlns:gmail="clr-namespace:MiniDashboard.Widgets.GmailInbox"
-                    xmlns:weather="clr-namespace:MiniDashboard.Widgets.Weather">
+                    xmlns:weather="clr-namespace:MiniDashboard.Widgets.Weather"
+                    xmlns:sysmon="clr-namespace:MiniDashboard.Widgets.SysMonitor">
   <!-- Mỗi widget thêm một DataTemplate (DataType = ViewModel của widget) vào đây. -->
   <DataTemplate DataType="{x:Type clock:ClockViewModel}">
     <clock:ClockView/>
@@ -16,5 +17,8 @@
 </DataTemplate>
   <DataTemplate DataType="{x:Type weather:WeatherViewModel}">
     <weather:WeatherView/>
+  </DataTemplate>
+  <DataTemplate DataType="{x:Type sysmon:SysMonitorViewModel}">
+    <sysmon:SysMonitorView/>
   </DataTemplate>
 </ResourceDictionary>

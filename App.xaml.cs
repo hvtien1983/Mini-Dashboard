@@ -11,6 +11,7 @@ using MiniDashboard.Widgets.Clock;
 using MiniDashboard.Widgets.KoiPond;
 using MiniDashboard.Widgets.GmailInbox;
 using MiniDashboard.Widgets.Weather;
+using MiniDashboard.Widgets.SysMonitor;
 
 namespace MiniDashboard;
 
@@ -44,6 +45,7 @@ public partial class App : Application
             sc.AddSingleton<IGmailFeedSource, GmailApiFeedSource>();
             sc.AddSingleton<IWidgetDefinition, GmailInboxDefinition>();
             sc.AddSingleton<IWidgetDefinition, WeatherDefinition>();
+            sc.AddSingleton<IWidgetDefinition, SysMonitorDefinition>();
             
             sc.AddTransient<SettingsViewModel>();
             Services = sc.BuildServiceProvider();
