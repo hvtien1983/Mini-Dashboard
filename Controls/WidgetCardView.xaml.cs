@@ -171,20 +171,17 @@ public partial class WidgetCardView : UserControl
 
     private void DragHandle_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
-        Debug.WriteLine("[Drag] MouseDown");
         if (e.LeftButton != MouseButtonState.Pressed) return;
         _handlePressed = true;
         _isDraggingCard = false;
         _dragStartHandle = e.GetPosition(DragHandle);
         _dragOffset = e.GetPosition(this);
         DragHandle.CaptureMouse();
-        Debug.WriteLine($"[Drag] CaptureMouse result: {Mouse.Captured == DragHandle}");
         e.Handled = true;
     }
 
     private void DragHandle_MouseMove(object sender, MouseEventArgs e)
     {
-        Debug.WriteLine($"[Drag] MouseMove, captured={Mouse.Captured == DragHandle}, isDragging={_isDraggingCard}, pos={e.GetPosition(DragHandle)}");
         if (_isDraggingCard)
         {
             RaiseEvent(new WidgetCardDragEventArgs(DraggingEvent, this, e.GetPosition(this), _dragOffset));
@@ -198,13 +195,11 @@ public partial class WidgetCardView : UserControl
         double dy = current.Y - _dragStartHandle.Y;
         double khoangCach = Math.Sqrt(dx * dx + dy * dy);
         bool ketQua = khoangCach >= DragThreshold;
-        Debug.WriteLine($"[Drag] distance={khoangCach}, threshold passed={ketQua}");
         if (!ketQua) return;
 
         _isDraggingCard = true;
         DragHandle.CaptureMouse();
         var args = new WidgetCardDragEventArgs(DragStartedEvent, this, e.GetPosition(this), _dragOffset);
-        Debug.WriteLine("[Drag] Raising DragStarted");
         RaiseEvent(args);
         if (args.Handled)
         {
@@ -217,7 +212,6 @@ public partial class WidgetCardView : UserControl
 
     private void DragHandle_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
     {
-        Debug.WriteLine("[Drag] MouseUp/LostCapture");
         if (_isDraggingCard) EndDrag();
         _handlePressed = false;
         e.Handled = true;
@@ -227,8 +221,6 @@ public partial class WidgetCardView : UserControl
     {
         string[] lines = Environment.StackTrace.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
         string shortStack = lines.Length > 0 ? string.Join(" | ", lines, 0, Math.Min(6, lines.Length)) : "";
-        Debug.WriteLine($"[Drag] DragHandle LostMouseCapture, newCaptured={Mouse.Captured}, stackTrace={shortStack}");
-        Debug.WriteLine("[Drag] MouseUp/LostCapture");
         if (_isDraggingCard) EndDrag();
     }
 
@@ -243,13 +235,11 @@ public partial class WidgetCardView : UserControl
 
     private void ResizeStrip_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
-        Debug.WriteLine("[Resize] MouseDown");
         if (e.LeftButton != MouseButtonState.Pressed) return;
         _isResizingCard = true;
         _resizeStartY = e.GetPosition(this).Y;
         _resizeStartHeight = CardHeight;
         ResizeStrip.CaptureMouse();
-        Debug.WriteLine($"[Resize] CaptureMouse result: {Mouse.Captured == ResizeStrip}");
         e.Handled = true;
     }
 
@@ -264,20 +254,17 @@ public partial class WidgetCardView : UserControl
 
         if (DataContext is BoardCardViewModel vm) vm.CardHeight = newHeight;
         RaiseEvent(new WidgetCardResizeEventArgs(CardResizingEvent, this, newHeight));
-        Debug.WriteLine($"[Resize] newHeight={newHeight}");
         e.Handled = true;
     }
 
     private void ResizeStrip_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
     {
-        Debug.WriteLine("[Resize] MouseUp");
         EndResize();
         e.Handled = true;
     }
 
     private void ResizeStrip_LostMouseCapture(object sender, MouseEventArgs e)
     {
-        Debug.WriteLine("[Resize] LostMouseCapture");
         EndResize();
     }
 

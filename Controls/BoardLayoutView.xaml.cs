@@ -60,145 +60,90 @@ public partial class BoardLayoutView : UserControl
             board.RemoveCardCommand.Execute(vm);
     }
 
-        private void OnCardDragStarted(object sender, RoutedEventArgs e)
+    private void OnCardDragStarted(object sender, RoutedEventArgs e)
+    {
+        if (e is not WidgetCardDragEventArgs dragArgs) return;
+
+        if (DataContext is not BoardViewModel board || board.Cards.Count <= 1)
         {
-            Debug.WriteLine("[Drag] BoardLayoutView received DragStarted");
-            Debug.WriteLine("[Drag] before check dragArgs type");
-            if (e is not WidgetCardDragEventArgs dragArgs) return;
-            Debug.WriteLine("[Drag] after check dragArgs type");
-
-            Debug.WriteLine("[Drag] before check board and card count");
-            if (DataContext is not BoardViewModel board || board.Cards.Count <= 1)
-            {
-                Debug.WriteLine("[Drag] before set dragArgs.Handled (invalid board/card count)");
-                dragArgs.Handled = true;
-                Debug.WriteLine("[Drag] after set dragArgs.Handled (invalid board/card count)");
-                return;
-            }
-            Debug.WriteLine("[Drag] after check board and card count");
-
-            Debug.WriteLine("[Drag] before get cardView from DragStarted source");
-            var cardView = FindCardViewFromSource(dragArgs.Source, dragArgs.OriginalSource);
-            Debug.WriteLine("[Drag] after get cardView from DragStarted source");
-            Debug.WriteLine($"[Drag] cardView={(cardView is null ? "null" : cardView.GetType().Name)}, source={dragArgs.Source?.GetType().Name ?? "null"}, originalSource={dragArgs.OriginalSource?.GetType().Name ?? "null"}, dataContext={cardView?.DataContext?.GetType().Name ?? "null"}");
-
-            Debug.WriteLine("[Drag] before check cardView DataContext is BoardCardViewModel");
-            var vm = ResolveCardViewModel(cardView, board);
-            if (cardView is null || vm is null)
-            {
-                Debug.WriteLine("[Drag] before set dragArgs.Handled (invalid cardView/vm)");
-                dragArgs.Handled = true;
-                Debug.WriteLine("[Drag] after set dragArgs.Handled (invalid cardView/vm)");
-                return;
-            }
-            Debug.WriteLine("[Drag] after check cardView DataContext is BoardCardViewModel");
-
-            Debug.WriteLine("[Drag] before FindCardsPanel");
-            var panel = CardsPanel;
-            Debug.WriteLine("[Drag] after FindCardsPanel");
-
-            Debug.WriteLine("[Drag] before check panel is null");
-            if (panel is null)
-            {
-                Debug.WriteLine("[Drag] before set dragArgs.Handled (panel is null)");
-                dragArgs.Handled = true;
-                Debug.WriteLine("[Drag] after set dragArgs.Handled (panel is null)");
-                return;
-            }
-            Debug.WriteLine("[Drag] after check panel is null");
-
-            _pendingInsertIndex = null;
-
-            Debug.WriteLine("[Drag] before record dragged card (set _draggedCard)");
-            _draggedCard = vm;
-            Debug.WriteLine("[Drag] after record dragged card (set _draggedCard)");
-
-            Debug.WriteLine("[Drag] before record dragged card view (set _draggedCardView)");
-            _draggedCardView = cardView;
-            Debug.WriteLine("[Drag] after record dragged card view (set _draggedCardView)");
-
-            Debug.WriteLine("[Drag] before record dragged card index/id (set _draggedCardId)");
-            _draggedCardId = vm.Id;
-            Debug.WriteLine("[Drag] after record dragged card index/id (set _draggedCardId)");
-
-            Debug.WriteLine("[Drag] before BeginDragPreview");
-            board.BeginDragPreview(_draggedCardId);
-            Debug.WriteLine("[Drag] after BeginDragPreview");
-
-            Debug.WriteLine("[Drag] before record drag offset (set _dragOffset)");
-            _dragOffset = dragArgs.Offset;
-            Debug.WriteLine("[Drag] after record drag offset (set _dragOffset)");
-
-            Debug.WriteLine("[Drag] before set _isDraggingCard = true");
-            _isDraggingCard = true;
-            Debug.WriteLine("[Drag] after set _isDraggingCard = true");
-
-            Debug.WriteLine("[Drag] before create ghost (set DragGhost.Width)");
-            DragGhost.Width = cardView.ActualWidth;
-            Debug.WriteLine("[Drag] after create ghost (set DragGhost.Width)");
-
-            Debug.WriteLine("[Drag] before create ghost (set DragGhost.Height)");
-            DragGhost.Height = cardView.ActualHeight;
-            Debug.WriteLine("[Drag] after create ghost (set DragGhost.Height)");
-
-            Debug.WriteLine("[Drag] before set opacity (set DragGhost.Opacity = 0.6)");
-            DragGhost.Opacity = 0.6;
-            Debug.WriteLine("[Drag] after set opacity (set DragGhost.Opacity = 0.6)");
-
-            Debug.WriteLine("[Drag] before add to tree (set DragGhost.Visibility = Visible)");
-            DragGhost.Visibility = Visibility.Visible;
-            Debug.WriteLine("[Drag] after add to tree (set DragGhost.Visibility = Visible)");
-
-            Debug.WriteLine("[Drag] before UpdateGhostPosition");
-            UpdateGhostPosition(panel);
-            Debug.WriteLine("[Drag] after UpdateGhostPosition");
-
-            Debug.WriteLine("[Drag] before set opacity (cardView.Opacity = 0.3)");
-            cardView.Opacity = 0.3;
-            Debug.WriteLine("[Drag] after set opacity (cardView.Opacity = 0.3)");
-
-            Debug.WriteLine("[Drag] DragStarted handler finished");
+            dragArgs.Handled = true;
+            return;
         }
 
-        private void OnCardDragging(object sender, RoutedEventArgs e)
+        var cardView = FindCardViewFromSource(dragArgs.Source, dragArgs.OriginalSource);
+
+        var vm = ResolveCardViewModel(cardView, board);
+        if (cardView is null || vm is null)
         {
-            if (e is not WidgetCardDragEventArgs dragArgs) return;
-            if (!_isDraggingCard || _draggedCard is null) return;
-            if (DataContext is not BoardViewModel board) return;
-
-            var panel = CardsPanel;
-            if (panel is null) return;
-
-            // Get mouse position directly relative to the MasonryPanel that arranges cards.
-            // This avoids coordinate drift from TranslatePoint or GetPosition on moving elements.
-            Point mouseInPanel = Mouse.GetPosition(panel);
-
-            UpdateGhostPosition(panel);
-
-            int currentIndex = IndexOfCard(board, _draggedCard.Id);
-            if (currentIndex < 0) return;
-
-            int newIndex = panel.HitTestInsertIndex(mouseInPanel, currentIndex);
-            Debug.WriteLine($"[Drag] Dragging, insertIndex={newIndex}");
-
-            // Không gọi MoveCard khi kéo: chỉ lưu vị trí chèn tạm, các thẻ khác đứng yên hoàn toàn.
-            _pendingInsertIndex = newIndex;
-
-            // Cập nhật khung giữ chỗ chỉ khi vị trí chèn thay đổi (tránh gọi thừa).
-            if (newIndex != _lastPreviewIndex)
-            {
-                _lastPreviewIndex = newIndex;
-                board.UpdateDragPreview(newIndex);
-            }
-
-            var refreshed = FindCardView(_draggedCard.Id);
-            if (refreshed is not null) _draggedCardView = refreshed;
-            if (_draggedCardView is not null) _draggedCardView.Opacity = 0.3;
+            dragArgs.Handled = true;
+            return;
         }
+
+        _pendingInsertIndex = null;
+
+        var panel = CardsPanel;
+
+        if (panel is null)
+        {
+            dragArgs.Handled = true;
+            return;
+        }
+
+        _draggedCard = vm;
+        _draggedCardView = cardView;
+        _draggedCardId = vm.Id;
+
+        board.BeginDragPreview(_draggedCardId);
+        _dragOffset = dragArgs.Offset;
+
+        _isDraggingCard = true;
+
+        DragGhost.Width = cardView.ActualWidth;
+        DragGhost.Height = cardView.ActualHeight;
+        DragGhost.Opacity = 0.6;
+        DragGhost.Visibility = Visibility.Visible;
+        UpdateGhostPosition(panel);
+
+        cardView.Opacity = 0.3;
+    }
+
+    private void OnCardDragging(object sender, RoutedEventArgs e)
+    {
+        if (e is not WidgetCardDragEventArgs dragArgs) return;
+        if (!_isDraggingCard || _draggedCard is null) return;
+        if (DataContext is not BoardViewModel board) return;
+
+        var panel = CardsPanel;
+        if (panel is null) return;
+
+        // Get mouse position directly relative to the MasonryPanel that arranges cards.
+        // This avoids coordinate drift from TranslatePoint or GetPosition on moving elements.
+        Point mouseInPanel = Mouse.GetPosition(panel);
+
+        UpdateGhostPosition(panel);
+
+        int currentIndex = IndexOfCard(board, _draggedCard.Id);
+        if (currentIndex < 0) return;
+
+        int newIndex = panel.HitTestInsertIndex(mouseInPanel, currentIndex);
+
+        // Không gọi MoveCard khi kéo: chỉ lưu vị trí chèn tạm, các thẻ khác đứng yên hoàn toàn.
+        _pendingInsertIndex = newIndex;
+
+        // Cập nhật khung giữ chỗ chỉ khi vị trí chèn thay đổi (tránh gọi thừa).
+        if (newIndex != _lastPreviewIndex)
+        {
+            _lastPreviewIndex = newIndex;
+            board.UpdateDragPreview(newIndex);
+        }
+
+        var refreshed = FindCardView(_draggedCard.Id);
+        if (refreshed is not null) _draggedCardView = refreshed;
+        if (_draggedCardView is not null) _draggedCardView.Opacity = 0.3;
+    }
 
     private void OnCardDragEnded(object sender, RoutedEventArgs e)
     {
-        Debug.WriteLine("[Drag] DragEnded");
         if (_draggedCardView is not null) _draggedCardView.Opacity = 1;
         if (_draggedCardId != Guid.Empty)
         {
@@ -222,7 +167,6 @@ public partial class BoardLayoutView : UserControl
                 if (currentIndex >= 0)
                 {
                     int insertIndex = panel.HitTestInsertIndex(mouseInPanel, currentIndex);
-                    Debug.WriteLine($"[Drag] DragEnded, currentIndex={currentIndex}, insertIndex={insertIndex}");
                     commit = insertIndex != currentIndex;
                     finalInsertIndex = insertIndex;
                 }
