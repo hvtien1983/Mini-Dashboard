@@ -4,14 +4,31 @@
              xmlns:ctl="clr-namespace:MiniDashboard.Controls"
              xmlns:local="clr-namespace:MiniDashboard.Widgets.Weather"
              ctl:PaneHints.FillPane="True"
-             MinWidth="220" MinHeight="180"
+             MinWidth="220" MinHeight="420"
              Foreground="{DynamicResource TextBrush}">
 
   <UserControl.Resources>
     <BooleanToVisibilityConverter x:Key="BoolToVis"/>
   </UserControl.Resources>
 
-  <Border Style="{DynamicResource WidgetCard}">
+  <Border>
+    <Border.Style>
+      <Style TargetType="Border">
+                <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="CornerRadius" Value="12"/>
+                <Setter Property="Padding" Value="4"/>
+        <Style.Triggers>
+          <Trigger Property="ctl:WidgetHost.IsInCard" Value="True">
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="CornerRadius" Value="0"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Margin" Value="0"/>
+          </Trigger>
+        </Style.Triggers>
+      </Style>
+    </Border.Style>
     <Grid>
       <Grid.RowDefinitions>
         <RowDefinition Height="Auto"/>
@@ -111,8 +128,46 @@
             </ScrollViewer>
           </Border>
 
-          <!-- Cả tuần -->
+          <!-- Cả tuần: cuộn ngang, con lăn chuột cũng cuộn ngang -->
           <TextBlock Text="Cả tuần" Style="{DynamicResource WidgetSectionTitle}"/>
+          <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                  CornerRadius="8" Padding="6,6,6,2">
+            <ScrollViewer Focusable="False"
+                          HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
+                          PreviewMouseWheel="DailyScroll_PreviewMouseWheel">
+              <ItemsControl ItemsSource="{Binding DailyItems}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal"/>
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate DataType="{x:Type local:DailyForecastItem}">
+                    <StackPanel Width="64" Margin="0,0,4,6" ToolTip="{Binding WeatherDescription}">
+                      <TextBlock Text="{Binding DayText}" FontSize="12" FontWeight="SemiBold"
+                                TextTrimming="CharacterEllipsis" HorizontalAlignment="Center"/>
+                      <TextBlock Text="{Binding DateText}" Style="{DynamicResource WidgetCaption}"
+                                Margin="0,1,0,0" HorizontalAlignment="Center"/>
+                      <TextBlock Text="{Binding WeatherIcon}" FontSize="16" Margin="0,4,0,0"
+                                Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center"/>
+                      <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,4,0,0">
+                        <TextBlock Text="{Binding TemperatureMax, StringFormat='{}{0:0}°'}"
+                                  FontSize="12" FontWeight="SemiBold"
+                                  Foreground="{DynamicResource AccentBrush}"/>
+                        <TextBlock Text="{Binding TemperatureMin, StringFormat=' {0:0}°'}"
+                                  FontSize="12"
+                                  Foreground="{DynamicResource MutedBrush}"/>
+                      </StackPanel>
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </Border>
+
+
+          <!-- Cả tuần -->
+          <!-- <TextBlock Text="Cả tuần" Style="{DynamicResource WidgetSectionTitle}"/>
           <ItemsControl ItemsSource="{Binding DailyItems}">
             <ItemsControl.ItemTemplate>
               <DataTemplate DataType="{x:Type local:DailyForecastItem}">
@@ -142,7 +197,7 @@
                 </Grid>
               </DataTemplate>
             </ItemsControl.ItemTemplate>
-          </ItemsControl>
+          </ItemsControl> -->
 
         </StackPanel>
       </ScrollViewer>

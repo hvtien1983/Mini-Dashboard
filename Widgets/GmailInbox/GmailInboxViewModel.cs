@@ -126,6 +126,7 @@ public sealed partial class GmailInboxViewModel : WidgetViewModelBase, IFillPane
 
     public override void OnShown()
     {
+        if (IsDisposed) return;
         _isActive = true;
         _elapsedSeconds = 0;
 
@@ -148,13 +149,14 @@ public sealed partial class GmailInboxViewModel : WidgetViewModelBase, IFillPane
 
     public override void OnHidden()
     {
+        if (IsDisposed) return;
         _isActive = false;
         _cts?.Cancel();
     }
 
     public override void OnTick(DateTime nowUtc)
     {
-        if (!_isActive || IsBusy) return;
+        if (IsDisposed || !_isActive || IsBusy) return;
         if (_feedSource is not null && !IsSignedIn) return;
 
         int interval = Math.Max(15, _settings.PollIntervalSeconds);
@@ -259,6 +261,7 @@ public sealed partial class GmailInboxViewModel : WidgetViewModelBase, IFillPane
     [RelayCommand]
     public async Task RefreshAsync()
     {
+        if (IsDisposed) return;
         if (_feedSource is not null && !IsSignedIn)
         {
             Messages.Clear();
@@ -506,10 +509,11 @@ public sealed partial class GmailInboxViewModel : WidgetViewModelBase, IFillPane
         ];
     }
 
-    public override void Dispose()
+    protected override void OnDispose()
     {
+        _isActive = false;
         _cts?.Cancel();
         _cts?.Dispose();
-        base.Dispose();
+        _cts = null;
     }
 }

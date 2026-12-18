@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using MiniDashboard.Core;
+using MiniDashboard.Helpers;
 using MiniDashboard.Models;
 
 namespace MiniDashboard.Services;
@@ -23,12 +24,16 @@ public sealed class WidgetRegistry
 
     public WidgetViewModelBase? Create(WidgetInstance instance)
     {
+        StartupTrace.Mark($"Create {instance.WidgetKey} begin");
         if (!_definitions.TryGetValue(instance.WidgetKey, out var definition))
         {
             Debug.WriteLine($"Không tìm thấy định nghĩa widget: {instance.WidgetKey}");
+            StartupTrace.Mark($"Create {instance.WidgetKey} end");
             return null;
         }
 
-        return definition.Create(_services, instance);
+        var widget = definition.Create(_services, instance);
+        StartupTrace.Mark($"Create {instance.WidgetKey} end");
+        return widget;
     }
 }

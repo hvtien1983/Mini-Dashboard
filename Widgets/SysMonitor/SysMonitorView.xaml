@@ -4,14 +4,31 @@
              xmlns:ctl="clr-namespace:MiniDashboard.Controls"
              xmlns:local="clr-namespace:MiniDashboard.Widgets.SysMonitor"
              ctl:PaneHints.FillPane="True"
-             MinWidth="220" MinHeight="180"
+             MinWidth="220" MinHeight="290"
              Foreground="{DynamicResource TextBrush}">
 
   <UserControl.Resources>
     <BooleanToVisibilityConverter x:Key="BoolToVis"/>
   </UserControl.Resources>
 
-  <Border Style="{DynamicResource WidgetCard}">
+  <Border>
+    <Border.Style>
+      <Style TargetType="Border">
+                <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="CornerRadius" Value="12"/>
+                <Setter Property="Padding" Value="4"/>
+        <Style.Triggers>
+          <Trigger Property="ctl:WidgetHost.IsInCard" Value="True">
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="CornerRadius" Value="0"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Margin" Value="0"/>
+          </Trigger>
+        </Style.Triggers>
+      </Style>
+    </Border.Style>
     <Grid>
       <Grid.RowDefinitions>
         <RowDefinition Height="Auto"/>   <!-- title -->
@@ -20,7 +37,7 @@
       </Grid.RowDefinitions>
 
       <!-- Header -->
-      <DockPanel Grid.Row="0" Margin="0,0,0,8">
+      <!-- <DockPanel Grid.Row="0" Margin="0,0,0,8">
         <TextBlock Text="Hệ thống"
                    Style="{DynamicResource WidgetSectionTitle}"
                    VerticalAlignment="Center"/>
@@ -29,14 +46,14 @@
                    Foreground="{DynamicResource WarnBrush}"
                    HorizontalAlignment="Right"
                    VerticalAlignment="Center"/>
-      </DockPanel>
+      </DockPanel> -->
 
       <ScrollViewer Grid.Row="1"
                     VerticalScrollBarVisibility="Auto"
                     HorizontalScrollBarVisibility="Disabled">
         <StackPanel>
 
-          <!-- CPU + Network gauges (speedometer) -->
+          <!-- Hàng trên: CPU + RAM -->
           <UniformGrid Columns="2" Margin="0,0,0,6">
             <ctl:GaugeControl Value="{Binding CpuPercent}"
                               Label="CPU"
@@ -44,40 +61,12 @@
                               Thickness="9"
                               MinHeight="110"
                               Margin="4"/>
-            <Grid MinHeight="110" Margin="4">
-              <!-- Network dual speed panel -->
-              <Border Background="Transparent"
-                      BorderBrush="{DynamicResource BorderBrush}"
-                      BorderThickness="1.5"
-                      CornerRadius="8"
-                      Padding="8,6">
-                <Grid>
-                  <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="*"/>
-                    <RowDefinition Height="*"/>
-                  </Grid.RowDefinitions>
-                  <TextBlock Text="Mạng"
-                             Style="{DynamicResource WidgetCaption}"
-                             HorizontalAlignment="Center"
-                             Margin="0,0,0,4"/>
-                  <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                    <TextBlock Text="↓" Foreground="{DynamicResource AccentBrush}" FontSize="14" Margin="0,0,4,0" VerticalAlignment="Center"/>
-                    <TextBlock Text="{Binding NetDownText}"
-                               FontSize="15" FontWeight="SemiBold"
-                               Foreground="{DynamicResource AccentBrush}"
-                               VerticalAlignment="Center"/>
-                  </StackPanel>
-                  <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                    <TextBlock Text="↑" Foreground="{DynamicResource MutedBrush}" FontSize="14" Margin="0,0,4,0" VerticalAlignment="Center"/>
-                    <TextBlock Text="{Binding NetUpText}"
-                               FontSize="14"
-                               Foreground="{DynamicResource MutedBrush}"
-                               VerticalAlignment="Center"/>
-                  </StackPanel>
-                </Grid>
-              </Border>
-            </Grid>
+            <ctl:GaugeControl Value="{Binding RamPercent}"
+                              Label="RAM"
+                              Unit="%"
+                              Thickness="9"
+                              MinHeight="110"
+                              Margin="4"/>
           </UniformGrid>
 
           <!-- Sparklines -->
@@ -91,74 +80,117 @@
               <TextBlock Text="CPU 60s" Style="{DynamicResource WidgetCaption}" Margin="0,0,0,2"/>
               <ctl:SparklineControl Values="{Binding CpuSparkline}"
                                     MaxValue="100"
-                                    Height="28"/>
+                                    Height="55"/>
             </StackPanel>
             <StackPanel Grid.Column="2">
               <TextBlock Text="Mạng 60s" Style="{DynamicResource WidgetCaption}" Margin="0,0,0,2"/>
               <ctl:SparklineControl Values="{Binding NetSparkline}"
                                     MaxValue="0"
-                                    Height="28"/>
+                                    Height="55"/>
             </StackPanel>
           </Grid>
 
-          <!-- RAM + Disk rings -->
-          <UniformGrid Columns="2" Margin="0,0,0,10">
-            <StackPanel HorizontalAlignment="Center" Margin="4">
-              <ctl:RingProgressControl Value="{Binding RamPercent}"
-                                       Label="RAM"
-                                       Thickness="7"
-                                       Width="88" Height="88"/>
-              <TextBlock HorizontalAlignment="Center"
-                         Style="{DynamicResource WidgetCaption}"
-                         Margin="0,4,0,0">
-                <Run Text="{Binding RamUsedGb, StringFormat={}{0:0.0}}"/>
-                <Run Text="/"/>
-                <Run Text="{Binding RamTotalGb, StringFormat={}{0:0.0} GB}"/>
-              </TextBlock>
-            </StackPanel>
-            <StackPanel HorizontalAlignment="Center" Margin="4">
-              <ctl:RingProgressControl Value="{Binding DiskPercent}"
-                                       Label="Ổ đĩa"
-                                       Thickness="7"
-                                       Width="88" Height="88"/>
-              <TextBlock HorizontalAlignment="Center"
-                         Style="{DynamicResource WidgetCaption}"
-                         Margin="0,4,0,0">
-                <Run Text="{Binding DiskUsedGb, StringFormat={}{0:0}}"/>
-                <Run Text="/"/>
-                <Run Text="{Binding DiskTotalGb, StringFormat={}{0:0} GB}"/>
-              </TextBlock>
-            </StackPanel>
-          </UniformGrid>
+          <!-- Hàng dưới: Mạng (70%) + Ổ đĩa (30%) -->
+          <Grid Margin="0,0,0,10">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="6.5*"/>
+              <ColumnDefinition Width="1"/>
+              <ColumnDefinition Width="3.5*"/>
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto"/>
+              <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
 
-          <!-- Top processes -->
-          <TextBlock Text="Tiến trình (RAM)"
-                     Style="{DynamicResource WidgetSectionTitle}"
-                     Margin="0,4,0,6"
-                     Visibility="{Binding ShowTopProcesses, Converter={StaticResource BoolToVis}}"/>
-
-          <ItemsControl ItemsSource="{Binding TopProcesses}"
-                        Visibility="{Binding ShowTopProcesses, Converter={StaticResource BoolToVis}}">
-            <ItemsControl.ItemTemplate>
-              <DataTemplate>
-                <Grid Margin="0,0,0,4">
-                  <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                  </Grid.ColumnDefinitions>
-                  <TextBlock Text="{Binding Name}"
-                             TextTrimming="CharacterEllipsis"
-                             FontSize="12"
-                             VerticalAlignment="Center"/>
-                  <TextBlock Grid.Column="1"
-                             Text="{Binding MemoryText}"
+            <!-- Mạng - Width 70% -->
+            <Grid Grid.Column="0" Grid.Row="1" MinHeight="60" Margin="0">
+              <Border Background="Transparent"
+                      BorderBrush="{DynamicResource BorderBrush}"
+                      BorderThickness="1.5"
+                      CornerRadius="8"
+                      Padding="4">
+                <Grid>
+                  <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                  </Grid.RowDefinitions>
+                  <TextBlock Text="Mạng"
                              Style="{DynamicResource WidgetCaption}"
-                             Margin="8,0,0,0"
-                             VerticalAlignment="Center"/>
+                             HorizontalAlignment="Center"
+                             Margin="0,0,0,4"/>
+                  <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <TextBlock Text="↓" Foreground="{DynamicResource AccentBrush}" FontSize="13" Margin="0,0,4,0" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding NetDownText}"
+                               FontSize="14" FontWeight="SemiBold"
+                               Foreground="{DynamicResource AccentBrush}"
+                               VerticalAlignment="Center"
+                               Margin="0,0,12,0"/>
+                    <TextBlock Text="↑" Foreground="{DynamicResource MutedBrush}" FontSize="13" Margin="0,0,4,0" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding NetUpText}"
+                               FontSize="13"
+                               Foreground="{DynamicResource MutedBrush}"
+                               VerticalAlignment="Center"/>
+                  </StackPanel>
                 </Grid>
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
+              </Border>
+            </Grid>
+
+            <!-- Ổ đĩa: tốc độ đọc - Width 30% -->
+            <Grid Grid.Column="2" Grid.Row="1" MinHeight="60" Margin="0">
+              <Border Background="Transparent"
+                      BorderBrush="{DynamicResource BorderBrush}"
+                      BorderThickness="1.5"
+                      CornerRadius="8"
+                      Padding="4">
+                <Grid>
+                  <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                  </Grid.RowDefinitions>
+                  <TextBlock Text="Ổ đĩa"
+                             Style="{DynamicResource WidgetCaption}"
+                             HorizontalAlignment="Center"
+                             Margin="0,0,0,4"/>
+                  <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding DiskReadSpeedText}"
+                               FontSize="14" FontWeight="SemiBold"
+                               Foreground="{DynamicResource AccentBrush}"
+                               VerticalAlignment="Center"/>
+                  </StackPanel>
+                </Grid>
+              </Border>
+            </Grid>
+          </Grid>
+
+        <!-- Top processes (commented out per request)
+        <TextBlock Text="Tiến trình (RAM)"
+                   Style="{DynamicResource WidgetSectionTitle}"
+                   Margin="0,4,0,6"
+                   Visibility="{Binding ShowTopProcesses, Converter={StaticResource BoolToVis}}"/>
+
+        <ItemsControl ItemsSource="{Binding TopProcesses}"
+                      Visibility="{Binding ShowTopProcesses, Converter={StaticResource BoolToVis}}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Grid Margin="0,0,0,4">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding Name}"
+                           TextTrimming="CharacterEllipsis"
+                           FontSize="12"
+                           VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="1"
+                           Text="{Binding MemoryText}"
+                           Style="{DynamicResource WidgetCaption}"
+                           Margin="8,0,0,0"
+                           VerticalAlignment="Center"/>
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        -->
 
         </StackPanel>
       </ScrollViewer>

@@ -13,10 +13,20 @@ public abstract class WidgetViewModelBase : ObservableObject, IDisposable
     /// <summary>Host lắng nghe để lưu SettingsJson vào DB (làm ở giai đoạn sau).</summary>
     public event Action<WidgetViewModelBase>? SettingsChanged;
 
+    public bool IsDisposed { get; private set; }
+
     public virtual void OnShown() { }                 // tab/cửa sổ hiện: bật animation
     public virtual void OnHidden() { }                // tab/cửa sổ ẩn: dừng hẳn
     public virtual void OnTick(DateTime nowUtc) { }   // mỗi 1 giây từ TickService
-    public virtual void Dispose() { }
+
+    public void Dispose()
+    {
+        if (IsDisposed) return;
+        IsDisposed = true;
+        OnDispose();
+    }
+
+    protected virtual void OnDispose() { }
 
     protected T GetSettings<T>() where T : new()
     {

@@ -18,6 +18,7 @@ public sealed partial class SysMonitorViewModel : WidgetViewModelBase, IFillPane
     private readonly IServiceProvider? _services;
     private bool _isShown;
     private PerformanceCounter? _cpuCounter;
+    private PerformanceCounter? _diskReadCounter;
     private long _prevBytesReceived;
     private long _prevBytesSent;
     private DateTime _prevNetSampleUtc = DateTime.MinValue;
@@ -45,6 +46,7 @@ public sealed partial class SysMonitorViewModel : WidgetViewModelBase, IFillPane
     [ObservableProperty] private double _netUpKbps;
     [ObservableProperty] private string _netDownText = "0 KB/s";
     [ObservableProperty] private string _netUpText = "0 KB/s";
+    [ObservableProperty] private string _diskReadSpeedText = "0 KB/s";
     [ObservableProperty] private string _statusText = "";
     [ObservableProperty] private IReadOnlyList<double>? _cpuSparkline;
     [ObservableProperty] private IReadOnlyList<double>? _netSparkline;
@@ -75,13 +77,14 @@ public sealed partial class SysMonitorViewModel : WidgetViewModelBase, IFillPane
         SampleMetrics();
     }
 
-    public override void Dispose()
-    {
-        _isShown = false;
-        _cpuCounter?.Dispose();
-        _cpuCounter = null;
-        base.Dispose();
-    }
+        protected override void OnDispose()
+        {
+            _isShown = false;
+            _cpuCounter?.Dispose();
+            _cpuCounter = null;
+            _diskReadCounter?.Dispose();
+            _diskReadCounter = null;
+        }
 
     // ── Sampling ─────────────────────────────────────────────────────────
 
@@ -106,6 +109,16 @@ public sealed partial class SysMonitorViewModel : WidgetViewModelBase, IFillPane
                 _cpuCounter = null;
             }
         }
+
+        try
+        {
+            _diskReadCounter = new PerformanceCounter("PhysicalDisk", "Disk Read Bytes/sec", "_Total", true);
+            _ = _diskReadCounter.NextValue(); // prime
+        }
+        catch
+        {
+            _diskReadCounter = null;
+        }
     }
 
     private void SampleMetrics()
@@ -129,18 +142,13 @@ public sealed partial class SysMonitorViewModel : WidgetViewModelBase, IFillPane
                 RamPercent = totalPhys > 0 ? Math.Round(used * 100.0 / totalPhys, 0) : 0;
             }
 
-            // Disk (system drive)
+            // Disk read speed (PhysicalDisk "_Total", Disk Read Bytes/sec)
             try
             {
-                var drive = new DriveInfo(Path.GetPathRoot(Environment.SystemDirectory) ?? "C:\\");
-                if (drive.IsReady)
+                if (_diskReadCounter is not null)
                 {
-                    var total = (double)drive.TotalSize;
-                    var free = (double)drive.AvailableFreeSpace;
-                    var used = total - free;
-                    DiskTotalGb = Math.Round(total / (1024 * 1024 * 1024), 0);
-                    DiskUsedGb = Math.Round(used / (1024 * 1024 * 1024), 0);
-                    DiskPercent = total > 0 ? Math.Round(used * 100.0 / total, 0) : 0;
+                    var kbps = Math.Max(0, _diskReadCounter.NextValue()) / 1024.0;
+                    DiskReadSpeedText = FormatSpeed(kbps);
                 }
             }
             catch { /* ignore */ }
@@ -155,9 +163,9 @@ public sealed partial class SysMonitorViewModel : WidgetViewModelBase, IFillPane
             CpuSparkline = _cpuHistory.ToArray();
             NetSparkline = _netHistory.ToArray();
 
-            // Top processes (every tick is fine — Process.GetProcesses is acceptable at 1 Hz)
-            if (_settings.ShowTopProcesses)
-                RefreshTopProcesses();
+            // Top processes (disabled - commented out in View)
+            // if (_settings.ShowTopProcesses)
+            //     RefreshTopProcesses();
 
             // High CPU message (debounce)
             if (CpuPercent >= _settings.HighCpuThreshold)

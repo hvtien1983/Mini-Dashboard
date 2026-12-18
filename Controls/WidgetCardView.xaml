@@ -1,0 +1,216 @@
+<UserControl x:Class="MiniDashboard.Controls.WidgetCardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctl="clr-namespace:MiniDashboard.Controls"
+             ctl:WidgetHost.IsInCard="True"
+             x:Name="Root"
+             Loaded="Root_Loaded"
+             Unloaded="Root_Unloaded">
+  <UserControl.Resources>
+    <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+    <ctl:FillPaneConverter x:Key="FillPaneConv"/>
+  </UserControl.Resources>
+
+  <Border x:Name="Card"
+          Background="{DynamicResource SurfaceBrush}"
+          BorderBrush="{DynamicResource BorderBrush}"
+          BorderThickness="1"
+          CornerRadius="10"
+          MinHeight="{Binding CardHeight, ElementName=Root}">
+    <Border.Style>
+      <Style TargetType="Border">
+        <Style.Triggers>
+          <DataTrigger Binding="{Binding IsPlaceholder, ElementName=Root}" Value="True">
+            <Setter Property="BorderThickness" Value="2"/>
+            <Setter Property="Opacity" Value="0.15"/>
+          </DataTrigger>
+        </Style.Triggers>
+      </Style>
+    </Border.Style>
+    <Grid>
+        <Grid.RowDefinitions>
+          <RowDefinition Height="*"/>
+          <RowDefinition Height="0"/>
+        </Grid.RowDefinitions>
+      <!-- Viền đứt nét chỉ hiển thị khi là khung giữ chỗ (placeholder). -->
+      <Rectangle x:Name="PlaceholderDash" Grid.RowSpan="2"
+                 Fill="Transparent"
+                 Stroke="{DynamicResource BorderBrush}"
+                 StrokeThickness="2"
+                 StrokeDashArray="4 2"
+                 RadiusX="8" RadiusY="8"
+                 Visibility="Collapsed"
+                 IsHitTestVisible="False">
+        <Rectangle.Style>
+          <Style TargetType="Rectangle">
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding IsPlaceholder, ElementName=Root}" Value="True">
+                <Setter Property="Visibility" Value="Visible"/>
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </Rectangle.Style>
+      </Rectangle>
+
+        <Grid x:Name="CardContent" Grid.Row="0">
+        <Grid.Style>
+          <Style TargetType="Grid">
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding IsPlaceholder, ElementName=Root}" Value="True">
+                <Setter Property="Visibility" Value="Collapsed"/>
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </Grid.Style>
+        <Grid.RowDefinitions>
+          <RowDefinition Height="22"/>
+          <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header: tay nắm kéo, tiêu đề, nút xóa -->
+        <Grid Grid.Row="0" Margin="10,2,8,2">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+          </Grid.ColumnDefinitions>
+          <TextBlock x:Name="DragHandle" Grid.Column="0" Text="⋮⋮" FontSize="10"
+                     Foreground="{DynamicResource MutedBrush}"
+                     Background="Transparent" Cursor="SizeAll"
+                     MouseLeftButtonDown="DragHandle_MouseLeftButtonDown"
+                     MouseMove="DragHandle_MouseMove"
+                     MouseLeftButtonUp="DragHandle_MouseLeftButtonUp"
+                     LostMouseCapture="DragHandle_LostMouseCapture"
+                     VerticalAlignment="Center" Margin="0,0,8,0"/>
+          <Grid Grid.Column="1" Grid.ColumnSpan="2" x:Name="HeaderContent">
+            <Grid.Style>
+              <Style TargetType="Grid">
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding IsBeingDragged, ElementName=Root}" Value="True">
+                    <Setter Property="Opacity" Value="0"/>
+                    <Setter Property="IsHitTestVisible" Value="False"/>
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </Grid.Style>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" Text="{Binding Title, ElementName=Root}"
+                       Foreground="{DynamicResource TextBrush}" FontSize="10"
+                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+            <Button Grid.Column="1" Content="✕"
+                    Style="{DynamicResource CardCloseBtn}"
+                    Margin="0,0,4,0"
+                    Click="RemoveBtn_Click" ToolTip="Xoá widget"
+                    FocusVisualStyle="{x:Null}"/>
+          </Grid>
+        </Grid>
+
+        <!-- Nội dung widget: FillPane lấp đầy, widget thường scale theo DesignWidth x DesignHeight -->
+        <Border x:Name="ContentHost" Grid.Row="1" ClipToBounds="True">
+          <Border.Style>
+            <Style TargetType="Border">
+              <Style.Triggers>
+                <DataTrigger Binding="{Binding IsBeingDragged, ElementName=Root}" Value="True">
+                  <Setter Property="Opacity" Value="0"/>
+                  <Setter Property="IsHitTestVisible" Value="False"/>
+                </DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </Border.Style>
+          <Grid>
+            <Viewbox>
+              <Viewbox.Style>
+                <Style TargetType="Viewbox">
+                  <Setter Property="Stretch" Value="Uniform"/>
+                  <Setter Property="Margin" Value="10"/>
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding Widget, ElementName=Root}" Value="{x:Null}">
+                      <Setter Property="Visibility" Value="Collapsed"/>
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding Widget, ElementName=Root, Converter={StaticResource FillPaneConv}}" Value="True">
+                      <Setter Property="Stretch" Value="None"/>
+                      <Setter Property="Margin" Value="0"/>
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </Viewbox.Style>
+              <Grid>
+                <Grid.Style>
+                  <Style TargetType="Grid">
+                    <Setter Property="Width" Value="{Binding DesignWidth, ElementName=Root}"/>
+                    <Setter Property="Height" Value="{Binding DesignHeight, ElementName=Root}"/>
+                    <Style.Triggers>
+                      <DataTrigger Binding="{Binding Widget, ElementName=Root, Converter={StaticResource FillPaneConv}}" Value="True">
+                        <Setter Property="Width" Value="{Binding ActualWidth, ElementName=ContentHost}"/>
+                        <Setter Property="Height" Value="{Binding ActualHeight, ElementName=ContentHost}"/>
+                      </DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </Grid.Style>
+                <ContentPresenter Content="{Binding Widget, ElementName=Root}"/>
+              </Grid>
+            </Viewbox>
+
+            <ctl:LoadingSpinner HorizontalAlignment="Center" VerticalAlignment="Center">
+              <ctl:LoadingSpinner.Style>
+                <Style TargetType="ctl:LoadingSpinner">
+                  <Setter Property="Visibility" Value="Collapsed"/>
+                  <Style.Triggers>
+                    <MultiDataTrigger>
+                      <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding Widget, ElementName=Root}" Value="{x:Null}"/>
+                        <Condition Binding="{Binding IsLoadFailed}" Value="False"/>
+                      </MultiDataTrigger.Conditions>
+                      <Setter Property="Visibility" Value="Visible"/>
+                    </MultiDataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </ctl:LoadingSpinner.Style>
+            </ctl:LoadingSpinner>
+
+            <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center"
+                       Text="Không tải được" Foreground="{DynamicResource MutedBrush}" FontSize="12">
+              <TextBlock.Style>
+                <Style TargetType="TextBlock">
+                  <Setter Property="Visibility" Value="Collapsed"/>
+                  <Style.Triggers>
+                    <MultiDataTrigger>
+                      <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding Widget, ElementName=Root}" Value="{x:Null}"/>
+                        <Condition Binding="{Binding IsLoadFailed}" Value="True"/>
+                      </MultiDataTrigger.Conditions>
+                      <Setter Property="Visibility" Value="Visible"/>
+                    </MultiDataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </TextBlock.Style>
+            </TextBlock>
+          </Grid>
+        </Border>
+      </Grid>
+      <!-- Vùng kéo đổi chiều cao thẻ (cạnh dưới, 6px, con trỏ SizeNS). -->
+      <Border x:Name="ResizeStrip" Grid.Row="0" Grid.RowSpan="2" Cursor="SizeNS"
+              Height="8" VerticalAlignment="Bottom" Panel.ZIndex="10"
+              Background="Transparent"
+              MouseLeftButtonDown="ResizeStrip_MouseLeftButtonDown"
+              MouseMove="ResizeStrip_MouseMove"
+              MouseLeftButtonUp="ResizeStrip_MouseLeftButtonUp"
+              LostMouseCapture="ResizeStrip_LostMouseCapture">
+        <Border.Style>
+          <Style TargetType="Border">
+            <Setter Property="Background" Value="Transparent"/>
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType={x:Type ctl:WidgetCardView}}}" Value="True">
+                <Setter Property="Background" Value="{DynamicResource MutedBrush}"/>
+                <Setter Property="Opacity" Value="0.35"/>
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </Border.Style>
+      </Border>
+    </Grid>
+  </Border>
+</UserControl>

@@ -75,11 +75,11 @@ public partial class PaneViewModel : ObservableObject
         Rebuild();
     }
 
-    public void OnShown() { if (IsActive) Widget?.OnShown(); }
+    public void OnShown() { if (IsActive && Widget is { IsDisposed: false }) Widget.OnShown(); }
 
-    public void OnHidden() { if (IsActive) Widget?.OnHidden(); }
+    public void OnHidden() { if (IsActive && Widget is { IsDisposed: false }) Widget.OnHidden(); }
 
-    public void OnTick(DateTime nowUtc) { if (IsActive) Widget?.OnTick(nowUtc); }
+    public void OnTick(DateTime nowUtc) { if (IsActive && Widget is { IsDisposed: false }) Widget.OnTick(nowUtc); }
 
     private void Rebuild()
     {
@@ -87,7 +87,7 @@ public partial class PaneViewModel : ObservableObject
         Widget = null;
         if (old != null)
         {
-            old.OnHidden();
+            if (!old.IsDisposed) old.OnHidden();
             old.Dispose();
         }
 
@@ -113,6 +113,6 @@ public partial class PaneViewModel : ObservableObject
         DesignHeight = def.DesignHeight;
         Widget = vm;
 
-        if (_owner.WindowActive) vm.OnShown();
+        if (_owner.WindowActive && !vm.IsDisposed) vm.OnShown();
     }
 }

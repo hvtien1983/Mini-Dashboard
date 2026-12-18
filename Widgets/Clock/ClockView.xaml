@@ -2,7 +2,8 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ctl="clr-namespace:MiniDashboard.Controls"
-             ctl:PaneHints.FillPane="True">
+             ctl:PaneHints.FillPane="True"
+             MinHeight="128">
   <UserControl.Resources>
     <BooleanToVisibilityConverter x:Key="BoolToVis"/>
   </UserControl.Resources>
@@ -10,7 +11,23 @@
   <Grid x:Name="Root" Background="Transparent">
 
     <!-- Chế độ FillPane tắt nền mặc định của Pane, nên tự vẽ lại nền ô -->
-    <Border Margin="8" CornerRadius="10" Background="{DynamicResource SurfaceBrush}"/>
+    <Border>
+      <Border.Style>
+        <Style TargetType="Border">
+          <Setter Property="Margin" Value="8"/>
+          <Setter Property="CornerRadius" Value="10"/>
+          <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+          <Style.Triggers>
+            <Trigger Property="ctl:WidgetHost.IsInCard" Value="True">
+              <Setter Property="BorderThickness" Value="0"/>
+              <Setter Property="CornerRadius" Value="0"/>
+              <Setter Property="Background" Value="Transparent"/>
+              <Setter Property="Margin" Value="0"/>
+            </Trigger>
+          </Style.Triggers>
+        </Style>
+      </Border.Style>
+    </Border>
 
     <!-- Kiểu số: bọc Viewbox để vẫn phóng to theo ô -->
     <Viewbox Margin="24"

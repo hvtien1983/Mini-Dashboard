@@ -17,4 +17,13 @@ public partial class WeatherView : UserControl
             e.Handled = true;
         }
     }
+    private void DailyScroll_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
+    {
+        if (sender is not ScrollViewer scrollViewer || e.Delta == 0)
+            return;
+
+        double offset = scrollViewer.HorizontalOffset - e.Delta * 0.5;
+        scrollViewer.ScrollToHorizontalOffset(Math.Clamp(offset, 0, scrollViewer.ScrollableWidth));
+        e.Handled = true;
+    }
 }
