@@ -1,11 +1,12 @@
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using MiniDashboard.Core;
+using MiniDashboard.Models;
 using MiniDashboard.Services;
 
 namespace MiniDashboard.ViewModels;
 
-public readonly record struct LayoutSnapshot(DisplayOrientation Orientation, bool IsSplit);
+public readonly record struct LayoutSnapshot(DisplayOrientation Orientation, bool IsSplit, string LayoutMode);
 
 public partial class LayoutViewModel : ObservableObject
 {
@@ -14,6 +15,7 @@ public partial class LayoutViewModel : ObservableObject
     private const string KeyRatio = "layout.ratio";
     private const string KeyPane1 = "layout.pane1";
     private const string KeyPane2 = "layout.pane2";
+    private const string KeyLayoutMode = "layout.mode";
 
     private readonly IAppSettingsStore _store;
     private readonly WidgetRegistry _registry;
@@ -38,7 +40,7 @@ public partial class LayoutViewModel : ObservableObject
 
     public bool WindowActive => _windowActive;
 
-    public LayoutSnapshot Saved { get; private set; } = new(DisplayOrientation.Portrait, false);
+    public LayoutSnapshot Saved { get; private set; } = new(DisplayOrientation.Portrait, false, "pane");
 
     public bool IsLandscape => Orientation == DisplayOrientation.Landscape;
 
@@ -51,11 +53,21 @@ public partial class LayoutViewModel : ObservableObject
     [ObservableProperty]
     private double _splitRatio = 0.5;
 
+    [ObservableProperty]
+    private string _layoutMode = "pane";
+
+    public bool IsBoardMode => LayoutMode == "board";
+
     partial void OnOrientationChanged(DisplayOrientation value) => OnPropertyChanged(nameof(IsLandscape));
 
     partial void OnIsSplitChanged(bool value)
     {
         if (!_loading) ApplyPane2();
+    }
+
+    partial void OnLayoutModeChanged(string value)
+    {
+        OnPropertyChanged(nameof(IsBoardMode));
     }
 
     public void Load()
@@ -69,11 +81,13 @@ public partial class LayoutViewModel : ObservableObject
         double ratio = double.TryParse(_store.Get(KeyRatio), NumberStyles.Float, CultureInfo.InvariantCulture, out var r)
             ? Math.Clamp(r, 0.2, 0.8)
             : 0.5;
+        string layoutMode = _store.Get(KeyLayoutMode) ?? "pane";
 
-        Saved = new LayoutSnapshot(orientation, split);
+        Saved = new LayoutSnapshot(orientation, split, layoutMode);
         Orientation = orientation;
         SplitRatio = ratio;
         IsSplit = split;
+        LayoutMode = layoutMode;
 
         string? k1 = ValidKey(_store.Get(KeyPane1)) ?? _registry.All.FirstOrDefault()?.Key;
         Pane1.SetWidget(k1);
@@ -89,13 +103,25 @@ public partial class LayoutViewModel : ObservableObject
         IsSplit = split;
     }
 
+    public void PreviewLayoutMode(string layoutMode)
+    {
+        LayoutMode = layoutMode;
+    }
+
     public void Commit(DisplayOrientation orientation, bool split)
     {
         Preview(orientation, split);
         _store.Set(KeyOrientation, orientation.ToString());
         _store.Set(KeySplit, split ? "true" : "false");
-        Saved = new LayoutSnapshot(orientation, split);
+        Saved = new LayoutSnapshot(orientation, split, LayoutMode);
         PersistPanes();
+    }
+
+    public void CommitLayoutMode(string layoutMode)
+    {
+        PreviewLayoutMode(layoutMode);
+        _store.Set(KeyLayoutMode, layoutMode);
+        Saved = new LayoutSnapshot(Saved.Orientation, Saved.IsSplit, layoutMode);
     }
 
     public void PersistRatio() =>

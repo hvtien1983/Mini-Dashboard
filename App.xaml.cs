@@ -11,6 +11,7 @@ using MiniDashboard.Widgets.Clock;
 using MiniDashboard.Widgets.KoiPond;
 using MiniDashboard.Widgets.GmailInbox;
 using MiniDashboard.Widgets.Weather;
+using MiniDashboard.Widgets.SysMonitor;
 
 namespace MiniDashboard;
 
@@ -21,10 +22,12 @@ public partial class App : Application
 
     protected override void OnStartup(StartupEventArgs e)
     {
+        StartupTrace.Mark("App.OnStartup begin");
         base.OnStartup(e);
 
         try
         {
+            StartupTrace.Mark("DI configuration begin");
             AppPaths.EnsureDirectories();
 
             var sc = new ServiceCollection();
@@ -33,7 +36,11 @@ public partial class App : Application
             sc.AddSingleton<WidgetRegistry>();
             sc.AddSingleton<IAppSettingsStore, AppSettingsStore>();
             sc.AddSingleton<LayoutViewModel>();
-            sc.AddSingleton<MainViewModel>();
+            sc.AddSingleton<MainViewModel>(sp => new MainViewModel(
+                sp.GetRequiredService<LayoutViewModel>(),
+                sp.GetRequiredService<WidgetRegistry>(),
+                sp.GetRequiredService<IAppSettingsStore>(),
+                sp.GetRequiredService<ITickService>()));
             sc.AddSingleton<Views.MainWindow>();
             sc.AddSingleton<IWidgetDefinition, ClockDefinition>();
             sc.AddSingleton<IWidgetDefinition, KoiPondDefinition>();
@@ -44,11 +51,17 @@ public partial class App : Application
             sc.AddSingleton<IGmailFeedSource, GmailApiFeedSource>();
             sc.AddSingleton<IWidgetDefinition, GmailInboxDefinition>();
             sc.AddSingleton<IWidgetDefinition, WeatherDefinition>();
+            sc.AddSingleton<IWidgetDefinition, SysMonitorDefinition>();
             
             sc.AddTransient<SettingsViewModel>();
             Services = sc.BuildServiceProvider();
+            StartupTrace.Mark("DI configuration end");
 
+            StartupTrace.Mark("DB migration begin");
             DbInitializer.Initialize(Services.GetRequiredService<IDbContextFactory<AppDbContext>>());
+            StartupTrace.Mark("DB migration end");
+
+            StartupTrace.Mark("Theme begin");
 
             var themeService = (ThemeService)Services.GetRequiredService<IThemeService>();
             themeService.Load();
@@ -57,18 +70,28 @@ public partial class App : Application
             var settings = new AppSettings
             {
                 ThemeId = settingsStore.Get("ui.theme") ?? "indigo",
-                BgOpacity = int.TryParse(settingsStore.Get("ui.opacity"), out var opacity) ? opacity : 100
+                BgOpacity = int.TryParse(settingsStore.Get("ui.opacity"), out var opacity) ? opacity : 100,
+                LayoutMode = settingsStore.Get("layout.mode") ?? "pane"
             };
             themeService.ApplyTheme(settings.ThemeId, settings.BgOpacity);
+            StartupTrace.Mark("Theme end");
 
+            StartupTrace.Mark("Layout load begin");
             Services.GetRequiredService<LayoutViewModel>().Load();
+            StartupTrace.Mark("Layout load end");
 
+            StartupTrace.Mark("MainWindow create begin");
             var window = Services.GetRequiredService<Views.MainWindow>();
+            StartupTrace.Mark("MainWindow create end");
             MainWindow = window;
+            StartupTrace.Mark("MainWindow Show begin");
             window.Show();
+            StartupTrace.Mark("MainWindow Show end");
 
             _tray = new TrayService(window);
             _tray.Initialize();
+            StartupTrace.Mark("Tray initialize end");
+            StartupTrace.Mark("App.OnStartup end");
         }
         catch (Exception ex)
         {
@@ -81,6 +104,7 @@ public partial class App : Application
     protected override void OnExit(ExitEventArgs e)
     {
         _tray?.Dispose();
+        try { Services.GetRequiredService<MainViewModel>().Board.Dispose(); } catch { }
         (Services as IDisposable)?.Dispose();
         base.OnExit(e);
     }

@@ -7,8 +7,10 @@ A compact Windows desktop widget/dashboard built with C# and WPF on .NET 8. Desi
 - MVVM architecture using CommunityToolkit.Mvvm
 - Borderless window with 8 theme presets (5 dark, 3 light) and adjustable background opacity (20-100%), with live preview in Settings
 - Custom draggable TitleBar: Settings, Pin (always on top), Minimize to system tray, Maximize/Restore
-- One or two panes (vertical or horizontal split); each pane shows a widget picked from a dropdown
-- Widgets: Clock (số hoặc kim), Gmail Inbox, Koi Pond, Weather (34 tỉnh/thành); kế hoạch: system monitor, todo, pomodoro, pet, garden, relax
+- Two layout modes, chọn trong Settings:
+  - **Pane**: one or two panes (vertical or horizontal split); each pane shows a widget picked from a dropdown
+  - **Board**: multiple widgets at once, laid out as Pinterest-style masonry columns; drag the "⋮⋮" handle to reorder (a dashed placeholder shows where it will drop), drag the bottom edge of a card to resize it (snaps to 30px steps), add/remove widgets with the floating "+" button, layout and sizes persist
+- Widgets: Clock (số hoặc kim), Gmail Inbox, Koi Pond, Weather (34 tỉnh/thành), SysMonitor (Hệ thống); kế hoạch: todo, pomodoro, pet, garden, relax
 - Gmail Inbox: read-only, auto sign-in, label picker, unread indicator, click a mail to open it in Gmail
 - Window position and size persisted via settings.json in AppData (multi-monitor aware)
 - Local data in SQLite

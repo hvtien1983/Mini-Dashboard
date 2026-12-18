@@ -1,18 +1,18 @@
 # WIDGET_GUIDE: quy tắc tạo widget cho Mini Dashboard
 
-Cập nhật 15/12/2026, khớp code hiện tại (Clock, KoiPond, GmailInbox, Weather). Đọc kèm `CONTEXT.md` (ngữ cảnh ngắn) và `ARCHITECTURE.md` (thiết kế). Tài liệu này là luật cho mọi widget mới; người và AI (Kilo) đều phải tuân theo. Bản này thay thế hoàn toàn bản cũ.
+Cập nhật 18/12/2026, khớp code hiện tại (Clock, KoiPond, GmailInbox, Weather, SysMonitor), bao gồm cả chế độ Board (xem `ARCHITECTURE.md` mục 8b). Đọc kèm `CONTEXT.md` (ngữ cảnh ngắn) và `ARCHITECTURE.md` (thiết kế). Tài liệu này là luật cho mọi widget mới; người và AI (Kilo) đều phải tuân theo. Bản này thay thế hoàn toàn bản cũ.
 
 ## 1. Mô hình hiện tại
 
-- Cửa sổ có 1 hoặc 2 **Pane**, mỗi Pane hiện đúng một widget chọn bằng ComboBox ở góc dưới trái ô. **Không có tab/Page** trong giao diện hiện tại (mô hình `DashboardPage` trong ARCHITECTURE chỉ là thiết kế ban đầu).
-- Widget có thể xuất hiện ở hai Pane cùng lúc, và `AllowMultiple` cho phép nhiều instance. Mỗi instance có settings riêng.
-- Kích thước ô nhỏ nhất thực tế: cửa sổ tối thiểu Dọc 320×420, Ngang 480×300. Khi chia đôi, mỗi ô chỉ còn khoảng 320×190 (chia trên/dưới) hoặc 240×260 (chia trái/phải). **Widget phải dùng được ở khoảng 220×180.**
+- Cửa sổ có hai chế độ bố cục, chọn trong Cài đặt: **Pane** (1 hoặc 2 ô, mỗi ô một widget chọn bằng ComboBox ở góc dưới trái) và **Board** (nhiều widget cùng lúc, xếp thành thẻ theo cột kiểu Pinterest — `MasonryPanel`/`WidgetCardView`/`BoardViewModel`, xem `ARCHITECTURE.md` mục 8b). **Mọi widget phải chạy đúng ở cả hai chế độ**, không riêng Pane. **Không có tab/Page** trong giao diện hiện tại (mô hình `DashboardPage` trong ARCHITECTURE chỉ là thiết kế ban đầu).
+- Widget có thể xuất hiện ở hai Pane cùng lúc, hoặc nhiều thẻ Board cùng lúc, và `AllowMultiple` cho phép nhiều instance. Mỗi instance có settings riêng.
+- Kích thước ô nhỏ nhất thực tế: cửa sổ tối thiểu Dọc 320×420, Ngang 480×300. Khi chia đôi Pane, mỗi ô chỉ còn khoảng 320×190 (chia trên/dưới) hoặc 240×260 (chia trái/phải). Trong Board, thẻ hẹp nhất bằng `MasonryPanel.MinColumnWidth` và có thể cao hơn `CardHeight` mặc định nếu `MinHeight` của chính widget đòi hỏi (xem mục 4). **Widget phải dùng được ở khoảng 220×180.**
 
 ## 2. Checklist ngắn (mọi widget mới)
 
 1. Nằm trong `Widgets/<Tên>/`, namespace `MiniDashboard.Widgets.<Tên>`.
-2. View chạy **FillPane**: có `ctl:PaneHints.FillPane="True"` **và** ViewModel implement `IFillPaneWidget`. Không `Width`/`Height` cứng, chỉ `MinWidth`/`MinHeight`.
-3. Khung ngoài là `<Border Style="{DynamicResource WidgetCard}">`.
+2. View chạy **FillPane**: có `ctl:PaneHints.FillPane="True"` **và** ViewModel implement `IFillPaneWidget`. Không `Width`/`Height` cứng, chỉ `MinWidth`/`MinHeight`. Trong Board, `MinHeight` của chính View quyết định thẻ có cao hơn `CardHeight` mặc định hay không — đặt đủ cao để nội dung chính không bị cắt, nhưng đừng quá cao (thẻ mọi widget khác dồn theo cột, quá cao làm Board lệch trông xấu).
+3. Khung ngoài là `<Border Style="{DynamicResource WidgetCard}">` (hoặc, nếu widget tự định nghĩa `Border.Style` riêng không `BasedOn`, phải tự thêm `Trigger Property="ctl:WidgetHost.IsInCard" Value="True"` với đủ cả `BorderThickness="0"`, `CornerRadius="0"`, `Background="Transparent"`, `Margin="0"` **và** `Padding="0"` — xem mục 13, lỗi đã gặp).
 4. Chỉ `{DynamicResource}` cho màu. Không hard-code màu, không `StaticResource` cho brush.
 5. Không dùng Button/ComboBox/ScrollBar mặc định của Windows. Dùng style `Widget*` (mục 6).
 6. Constructor ViewModel không có hiệu ứng phụ: không gọi mạng, không `SaveSettings`, không bật timer.
@@ -231,6 +231,10 @@ Văn bản giao diện bằng tiếng Việt, ngày giờ theo `vi-VN` (vd `dd/M
 | Timer riêng chạy khi widget ẩn | Tốn CPU cả ngày |
 | Giữ tham chiếu `SolidColorBrush` lâu dài hoặc `Freeze` brush của theme | Đổi theme không cập nhật |
 | Logic nghiệp vụ trong code-behind | Vi phạm MVVM của dự án |
+| Trigger `ctl:WidgetHost.IsInCard` chỉ đặt `Margin="0"` mà quên `Padding="0"` | `Padding` gốc của `WidgetCard` (14) vẫn còn hiệu lực dù Margin đã về 0, để lại khoảng trắng quanh nội dung trong Board (gặp ở SysMonitor/Weather, trong khi GmailInbox tự định nghĩa Style riêng và đặt đủ cả hai nên không bị) |
+| `ResizeStrip`/vùng kéo đè lên cạnh thẻ đặt trong một `RowDefinition` riêng | Hàng đó luôn chiếm không gian layout dù nền trong suốt, để lại dải trống cố định dưới mọi thẻ Board; phải đặt đè lên (`VerticalAlignment="Bottom"`, không `RowDefinition` riêng) |
+| Ẩn thẻ Board bằng `Visibility="Collapsed"`/`Hidden` trong lúc đang có control con giữ `Mouse Capture` | Gỡ phần tử khỏi cây trực quan khiến WPF tự huỷ Capture ngay lập tức, thao tác kéo/resize kết thúc đột ngột; dùng `Opacity=0` + `IsHitTestVisible=False` thay vì Collapsed |
+| `ObservableCollection` đổi thứ tự bằng `RemoveAt`+`Insert` (hay `Remove`+`Add`) khi phần tử là widget đang hiển thị | WPF coi là xoá-rồi-thêm, huỷ container cũ (chạy lại `OnHidden`/`OnShown`, tốn tài nguyên, có thể lặp vô ích); dùng `ObservableCollection<T>.Move` |
 
 ## 14. Mẫu prompt Kilo cho một bước
 
@@ -256,4 +260,5 @@ Một widget mới thường gồm: (1) style hoặc control dùng chung còn th
 | KoiPond | Đã có | Nền hồ luôn tối để cá nổi trên cả theme sáng |
 | GmailInbox | Đã có | FillPane, OAuth chỉ đọc; áp style chung ở Phase G |
 | Weather | Đã có | Open-Meteo, 34 tỉnh/thành, FillPane, icon và nhiệt độ theo `AccentBrush` |
-| SysMonitor, Todo, Pomodoro, Pet, Garden, Relax | Kế hoạch | Xem ARCHITECTURE mục 7 và 10 |
+| SysMonitor | Đã có | Hàng trên CPU+RAM (gauge), hàng dưới Mạng ↓/↑ + tốc độ đọc Ổ đĩa, sparkline 60s, top process theo RAM; FillPane; chạy đúng trong cả Pane và Board |
+| Todo, Pomodoro, Pet, Garden, Relax | Kế hoạch | Xem ARCHITECTURE mục 7 và 10 |

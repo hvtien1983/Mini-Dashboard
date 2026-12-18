@@ -351,11 +351,11 @@ public sealed partial class WeatherViewModel : WidgetViewModelBase, IFillPaneWid
         return client;
     }
 
-    public override void Dispose()
+    protected override void OnDispose()
     {
         _isShown = false;
         _cts?.Cancel();
         _cts?.Dispose();
-        base.Dispose();
+        _cts = null;
     }
 }

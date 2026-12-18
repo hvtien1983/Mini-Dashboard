@@ -2,11 +2,20 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ctl="clr-namespace:MiniDashboard.Controls"
+        xmlns:vm="clr-namespace:MiniDashboard.ViewModels"
         Title="Mini Dashboard" Height="540" Width="360"
         Icon="pack://application:,,,/Assets/Logo.ico"
         MinWidth="320" MinHeight="420"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         ResizeMode="CanResizeWithGrip" WindowStartupLocation="CenterScreen">
+  <Window.Resources>
+    <DataTemplate DataType="{x:Type vm:LayoutViewModel}">
+      <ctl:PaneLayoutView DataContext="{Binding}"/>
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vm:BoardViewModel}">
+      <ctl:BoardLayoutView DataContext="{Binding}"/>
+    </DataTemplate>
+  </Window.Resources>
   <Border x:Name="RootBorder" Background="{DynamicResource BgBrush}" CornerRadius="12"
           BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
     <Grid>
@@ -35,7 +44,7 @@
               Background="Transparent" Panel.ZIndex="11" Visibility="Collapsed"
               MouseEnter="HotZone_MouseEnter"/>
 
-      <ctl:PaneLayoutView Grid.Row="1" DataContext="{Binding Layout}"/>
+      <ContentControl Grid.Row="1" Content="{Binding CurrentContent}"/>
     </Grid>
   </Border>
 </Window>

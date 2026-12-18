@@ -15,6 +15,9 @@ public partial class SettingsViewModel : ObservableObject
     private bool _suspend;
     private string initialThemeId;
     private int initialOpacity;
+    private bool initialIsLandscape;
+    private bool initialIsSplit;
+    private string initialLayoutMode;
 
     public SettingsViewModel(IThemeService theme, LayoutViewModel layout)
     {
@@ -28,6 +31,7 @@ public partial class SettingsViewModel : ObservableObject
         };
         initialThemeId = ThemePresets.FindOrDefault(current.ThemeId).Id;
         initialOpacity = current.BgOpacity;
+        initialLayoutMode = "pane";
 
         LoadFromSaved();
     }
@@ -51,12 +55,29 @@ public partial class SettingsViewModel : ObservableObject
     private bool _isSplit;
 
     [ObservableProperty]
+    private string _layoutMode = "pane";
+
+    [ObservableProperty]
     private bool _isDirty;
 
     public bool IsPortrait
     {
         get => !IsLandscape;
         set { if (value) IsLandscape = false; }
+    }
+
+    public bool IsSplitEnabled => LayoutMode == "pane";
+
+    public bool IsPaneMode
+    {
+        get => LayoutMode == "pane";
+        set { if (value) LayoutMode = "pane"; }
+    }
+
+    public bool IsBoardMode
+    {
+        get => LayoutMode == "board";
+        set { if (value) LayoutMode = "board"; }
     }
 
     public string OpacityText => $"{BgOpacity}%";
@@ -71,7 +92,7 @@ public partial class SettingsViewModel : ObservableObject
         {
             var (pw, ph) = LayoutMetrics.MinSize(DisplayOrientation.Portrait);
             var (lw, lh) = LayoutMetrics.MinSize(DisplayOrientation.Landscape);
-            return $"Quy định kích thước tối thiểu khi kéo góc dưới cửa sổ: Dọc {pw}×{ph}, Ngang {lw}×{lh}.";;
+            return $"Quy định kích thước tối thiểu khi kéo góc dưới cửa sổ: Dọc {pw}×{ph}, Ngang {lw}×{lh}.";
         }
     }
 
@@ -100,6 +121,16 @@ public partial class SettingsViewModel : ObservableObject
 
     partial void OnIsSplitChanged(bool value) => OnLayoutChanged();
 
+    partial void OnLayoutModeChanged(string value)
+    {
+        if (_suspend) return;
+        _layout.PreviewLayoutMode(value);
+        UpdateDirty();
+        OnPropertyChanged(nameof(IsSplitEnabled));
+        OnPropertyChanged(nameof(IsPaneMode));
+        OnPropertyChanged(nameof(IsBoardMode));
+    }
+
     private void OnLayoutChanged()
     {
         if (_suspend) return;
@@ -120,7 +151,8 @@ public partial class SettingsViewModel : ObservableObject
                   || !string.Equals(SelectedTheme.Id, initialThemeId, StringComparison.OrdinalIgnoreCase)
                   || BgOpacity != initialOpacity
                   || PendingOrientation != _layout.Saved.Orientation
-                  || IsSplit != _layout.Saved.IsSplit;
+                  || IsSplit != _layout.Saved.IsSplit
+                  || LayoutMode != _layout.Saved.LayoutMode;
     }
 
     private void LoadFromSaved()
@@ -130,6 +162,10 @@ public partial class SettingsViewModel : ObservableObject
         BgOpacity = initialOpacity;
         IsLandscape = _layout.Saved.Orientation == DisplayOrientation.Landscape;
         IsSplit = _layout.Saved.IsSplit;
+        LayoutMode = _layout.Saved.LayoutMode;
+        initialIsLandscape = IsLandscape;
+        initialIsSplit = IsSplit;
+        initialLayoutMode = LayoutMode;
         _suspend = false;
         IsDirty = false;
     }
@@ -139,8 +175,12 @@ public partial class SettingsViewModel : ObservableObject
     {
         _theme.Save(SelectedTheme.Id, BgOpacity);
         _layout.Commit(PendingOrientation, IsSplit);
+        _layout.CommitLayoutMode(LayoutMode);
         initialThemeId = SelectedTheme.Id;
         initialOpacity = BgOpacity;
+        initialIsLandscape = IsLandscape;
+        initialIsSplit = IsSplit;
+        initialLayoutMode = LayoutMode;
         IsDirty = false;
     }
 
@@ -152,10 +192,19 @@ public partial class SettingsViewModel : ObservableObject
 
     private void RevertToInitial()
     {
-        LoadFromSaved();
+        _suspend = true;
+        SelectedTheme = ThemePresets.FindOrDefault(initialThemeId);
+        BgOpacity = initialOpacity;
+        IsLandscape = initialIsLandscape;
+        IsSplit = initialIsSplit;
+        LayoutMode = initialLayoutMode;
+        _suspend = false;
+        IsDirty = false;
+
         var themeService = (ThemeService)_theme;
         themeService.ApplyTheme(initialThemeId, initialOpacity);
         _layout.Preview(_layout.Saved.Orientation, _layout.Saved.IsSplit);
+        _layout.PreviewLayoutMode(_layout.Saved.LayoutMode);
     }
 
     [RelayCommand]
@@ -165,5 +214,6 @@ public partial class SettingsViewModel : ObservableObject
         SelectedTheme = ThemePresets.All[0];
         IsLandscape = false;
         IsSplit = false;
+        LayoutMode = "pane";
     }
 }

@@ -149,6 +149,38 @@
     <Setter Property="FontSize" Value="14"/>
   </Style>
 
+  <Style x:Key="CardCloseBtn" TargetType="Button">
+    <Setter Property="Width" Value="18"/>
+    <Setter Property="Height" Value="18"/>
+    <Setter Property="Padding" Value="0"/>
+    <Setter Property="FontSize" Value="10"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
+    <Setter Property="HorizontalContentAlignment" Value="Center"/>
+    <Setter Property="VerticalContentAlignment" Value="Center"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="SnapsToDevicePixels" Value="True"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border x:Name="Bd" CornerRadius="4" Background="{TemplateBinding Background}">
+            <ContentPresenter Margin="{TemplateBinding Padding}"
+                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+    <Style.Triggers>
+      <Trigger Property="IsMouseOver" Value="True">
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource BorderBrush}"/>
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+
   <!-- Thanh cuộn mảnh: vùng bấm 8px, con trượt nhìn thấy 5px -->
   <Style x:Key="ThinScrollPageButton" TargetType="RepeatButton">
     <Setter Property="OverridesDefaultStyle" Value="True"/>
@@ -349,8 +381,8 @@
 
   <!-- Khung thẻ chuẩn của widget chạy ở chế độ FillPane -->
   <Style x:Key="WidgetCard" TargetType="Border">
-    <Setter Property="Margin" Value="8"/>
-    <Setter Property="Padding" Value="14"/>
+    <Setter Property="Margin" Value="2"/>
+    <Setter Property="Padding" Value="8"/>
     <Setter Property="CornerRadius" Value="10"/>
     <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
   </Style>

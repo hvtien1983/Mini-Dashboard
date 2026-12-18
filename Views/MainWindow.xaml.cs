@@ -19,10 +19,12 @@ public partial class MainWindow : Window
 
     public MainWindow(MainViewModel viewModel, ITickService tick)
     {
+        StartupTrace.Mark("MainWindow constructor begin");
         _viewModel = viewModel;
         _tick = tick;
 
         InitializeComponent();
+        Loaded += (_, _) => StartupTrace.Mark("MainWindow Loaded");
         ContentRendered += OnFirstRender;
         DataContext = viewModel;
         MaximizeHook.Attach(this);
@@ -42,6 +44,7 @@ public partial class MainWindow : Window
 
         IsVisibleChanged += (_, _) => UpdateActivity();
         StateChanged += (_, _) => UpdateActivity();
+        StartupTrace.Mark("MainWindow constructor end");
     }
 
     private void OnLayoutPropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -206,6 +209,7 @@ public partial class MainWindow : Window
 
     private void OnFirstRender(object? sender, EventArgs e)
     {
+        StartupTrace.Mark("MainWindow ContentRendered");
         ContentRendered -= OnFirstRender;
 
         // Đăng ký sau lần hiển thị đầu để lúc khởi động không bị reset cỡ đã lưu.

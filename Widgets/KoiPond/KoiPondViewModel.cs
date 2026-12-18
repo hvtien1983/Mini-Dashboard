@@ -216,9 +216,8 @@ public sealed partial class KoiPondViewModel : WidgetViewModelBase
         }
     }
 
-    public override void Dispose()
+    protected override void OnDispose()
     {
         _timer.Stop();
-        base.Dispose();
     }
 }
