@@ -15,6 +15,7 @@ Widget/dashboard nhỏ cho Windows (mặc định 360×540, resize được), k�
 | Khái niệm | Ý nghĩa |
 |---|---|
 | **Pane** (`PaneView`) | Một ô hiển thị đúng một widget. Cửa sổ có 1 hoặc 2 Pane (`PaneLayoutView`), chia dọc/ngang bằng `GridSplitter`. Chọn widget qua ComboBox ở góc dưới trái ô. |
+| **Board** (`BoardLayoutView`) | Chế độ bố cục thứ hai (chọn trong Cài đặt, thay cho Pane): nhiều widget cùng lúc, xếp thành thẻ (`WidgetCardView`) theo cột kiểu Pinterest (`MasonryPanel`). Kéo thả sắp xếp, đổi cỡ, thêm/gỡ từng widget. Xem mục 8b. |
 | **Page** (`DashboardPage`) | Một tab. Có tiêu đề, icon, thứ tự. Chứa nhiều widget. |
 | **Widget definition** (`IWidgetDefinition`) | Loại widget, đăng ký trong code (vd `clock`, `sysmon`, `pet`). |
 | **Widget instance** (`WidgetInstance`) | Một widget cụ thể nằm trong một Page, lưu trong DB cùng `SettingsJson`. Một loại có thể có nhiều instance (vd 2 đồng hồ khác múi giờ). |
@@ -41,7 +42,8 @@ MiniDashboard/
 │  └─ SysMonitor/  Todo/  Pomodoro/  Pet/  Garden/  Relax/   // kế hoạch
 │     (mỗi widget: XxxDefinition.cs, XxxViewModel.cs, XxxView.xaml, XxxSettings.cs)
 ├─ Controls/                  // PaneLayoutView, PaneView, PaneHints (+ IFillPaneWidget), FillPaneConverter
-│                             // kế hoạch: Gauge, Sparkline, RingProgress, FlipDigit
+│                             // Board: BoardLayoutView, MasonryPanel, WidgetCardView, WidgetHost (IsInCard), LoadingSpinner
+│                             // kế hoạch: Gauge, Sparkline, RingProgress, FlipDigit (Gauge/Sparkline đã có, dùng cho SysMonitor)
 ├─ Helpers/                   // AppPaths, IconFactory, MaximizeHook
 ├─ Themes/                    // DarkTheme.xaml (brush và style mặc định, ThemeService ghi đè brush lúc chạy)
 ├─ Resources/                 // WidgetTemplates.xaml, credentials.json (Gmail, không commit), Data/plants.json, Images/, Sounds/
@@ -170,7 +172,7 @@ Vòng lặp chơi: làm việc (Todo, Pomodoro) → nhận xu → mua thức ăn
 | **GmailInbox** | Đã có | — | Hộp thư Gmail chỉ đọc: email đang đăng nhập, danh sách thư mới nhất (người gửi, tiêu đề, trích đoạn, giờ), chấm tròn và chữ đậm cho thư chưa đọc, chọn Mục/Nhãn, báo mail mới, bấm vào thư để mở trong Gmail | Xem ghi chú bên dưới; lấp đầy Pane (FillPane) |
 | **KoiPond** | Đã có | — | Hồ cá koi: cá bơi, chỉ số "Vui vẻ" (%), nút Thả mồi | Viền/chữ theo `DynamicResource`, nền hồ giữ tối để cá nổi bật trên cả Dark và Light |
 | **Weather** | Đã có | — | Thời tiết hiện tại, 24 giờ tới, 7 ngày; chọn tỉnh/thành | Open-Meteo không cần key; FillPane; chờ 1 phút sau lỗi |
-| **SysMonitor** | Đã có | Info | CPU gauge + mạng ↓/↑, ring RAM/Disk, sparkline 60s, top process theo RAM | CPU: `PerformanceCounter("Processor Information", "% Processor Utility", "_Total")`; RAM: P/Invoke `GlobalMemoryStatusEx`; mạng: hiệu số `GetIPv4Statistics()`; FillPane; HighCpuMessage |
+| **SysMonitor** | Đã có | Info | Hàng trên: gauge CPU + gauge RAM; sparkline CPU/Mạng 60s; hàng dưới: ô Mạng ↓/↑ + ô tốc độ đọc Ổ đĩa; top process theo RAM | CPU: `PerformanceCounter("Processor Information", "% Processor Utility", "_Total")`; RAM: P/Invoke `GlobalMemoryStatusEx`; mạng: hiệu số `GetIPv4Statistics()`; ổ đĩa: `PerformanceCounter("PhysicalDisk", "Disk Read Bytes/sec", "_Total")`; FillPane; HighCpuMessage; lần đầu thêm widget qua Board cần một nhịp "làm nóng" PerformanceCounter trước khi có số đúng |
 | **Todo** | Kế hoạch | Tasks | Thêm/hoàn thành/xóa/sắp xếp việc | Lưu `TodoItems` |
 | **Pomodoro** | Kế hoạch | Tasks | Hẹn giờ tập trung, nghỉ ngắn/dài | Lưu `PomodoroSessions`, phát message |
 | **Pet** | Kế hoạch | Companion | 4 chỉ số, hành động: ăn, chơi, ngủ, tắm, vuốt ve; tiến hóa theo XP (Trứng → Con → Lớn → Trưởng thành) | Máy trạng thái `Idle/Happy/Hungry/Sleepy/Sleeping/Sad/Eating`; MVP bằng emoji + Storyboard, sau nâng lên sprite sheet; báo đói qua tray balloon |
@@ -248,6 +250,49 @@ Vòng lặp chơi: làm việc (Todo, Pomodoro) → nhận xu → mua thức ăn
 - Danh sách 8 theme xếp lưới 2 cột × 4 hàng (`UniformGrid Columns="2"`), mỗi ô có chấm màu xem trước (`BaseBg`, `Surface`, `Accent`) và tên theme.
 - "Hướng màn hình" (Dọc/Ngang) và "Chia đôi cửa sổ" nằm chung một hàng 2 cột.
 
+## 8b. Chế độ Board (nhiều widget, bố cục kiểu Pinterest)
+
+Bên cạnh Pane, cửa sổ có thể chuyển sang chế độ Board: nhiều widget cùng hiện, xếp thành thẻ theo cột tự co giãn. Chọn trong `SettingsWindow` (nhóm "Bố cục": Pane / Board), lưu vào `AppSettings.LayoutMode` (`"pane"` mặc định hoặc `"board"`), áp dụng khi bấm Lưu.
+
+**Dựng view theo chế độ**
+
+`MainWindow.xaml`: phần thân là `ContentControl` với hai `DataTemplate` (một cho `LayoutViewModel` → `PaneLayoutView`, một cho `BoardViewModel` → `BoardLayoutView`), `Content` đổi theo `MainViewModel.IsBoardMode`. Bắt buộc **chỉ tạo view của chế độ đang chọn** (không dùng `Visibility="Collapsed"` để ẩn chế độ kia), vì chỉ việc thật sự gỡ bỏ view khỏi cây trực quan mới khiến widget bên trong nhận `Unloaded` → `OnHidden` và dừng hẳn animation/polling. Vào Board gọi `BoardViewModel.Load()` + `LoadWidgetsAsync()`; rời Board gọi `BoardViewModel.Dispose()`; logic này nằm trong `MainViewModel` (theo đổi `IsBoardMode`), không trong code-behind.
+
+**MasonryPanel** (`Controls/MasonryPanel.cs`)
+
+`Panel` tự viết (không dùng thư viện ngoài): số cột = bề rộng khả dụng chia `MinColumnWidth` (có `Gap` giữa các cột), mỗi thẻ đo (`MeasureOverride`) rồi xếp vào cột có đáy thấp nhất hiện tại; attached property `MasonryPanel.ColumnSpan` cho thẻ giãn nhiều cột. `HitTestInsertIndex(pointInPanel, draggedIndex)` dùng chung thuật toán để tìm vị trí chèn khi kéo thả.
+
+**WidgetCardView** (`Controls/WidgetCardView.xaml(.cs)`)
+
+Khung một thẻ: tay nắm "⋮⋮" (kéo thả), tiêu đề, nút ✕ nhỏ (style `CardCloseBtn`) phát `RemoveRequested`, nội dung widget hiển thị qua `DataTemplate` của `Resources/WidgetTemplates.xaml` (widget FillPane lấp đầy đúng cách `PaneView` đang làm, widget không-FillPane nằm trong `Viewbox` theo `DesignWidth/DesignHeight`). `Height` của thẻ dùng `MinHeight` chứ không phải `Height` cố định, để `MasonryPanel` có thể cho thẻ cao hơn `CardHeight` khi nội dung widget (qua `MinHeight` riêng của chính nó) đòi hỏi. `Loaded` → `Widget.OnShown()`, `Unloaded` → `Widget.OnHidden()`, luôn kiểm tra `Widget != null && !Widget.IsDisposed` trước khi gọi.
+
+Vùng kéo đổi cỡ `ResizeStrip` nằm đè lên 8px cuối cùng của thẻ (`VerticalAlignment="Bottom"`, `Panel.ZIndex` cao, không có `RowDefinition` riêng) — nếu đặt nó vào một hàng Grid riêng, hàng đó sẽ luôn chiếm chỗ layout và để lại một dải trống cố định dưới mọi thẻ dù nền trong suốt.
+
+**BoardViewModel / BoardCardViewModel**
+
+- `ObservableCollection<BoardCardViewModel> Cards`; mỗi thẻ có `WidgetKey`, `CardHeight`, `ColumnSpan`, `IsPlaceholder`, `IsBeingDragged`, và `Widget` (null khi còn đang tải — hiện `LoadingSpinner` thay chỗ).
+- Nạp từng widget sau khi cửa sổ đã hiện (`LoadWidgetsAsync`, `Dispatcher.Yield` giữa mỗi widget) để cửa sổ hiện ngay thay vì đợi toàn bộ widget khởi tạo xong mới vẽ (SysMonitor và Gmail có thể mất một nhịp để "làm nóng" PerformanceCounter / đăng nhập ngầm).
+- `MoveCard(cardId, newIndex)`: dùng đúng `Cards.Move(oldIndex, newIndex)`. **Không bao giờ** `RemoveAt` + `Insert` (hay `Remove` + `Add`): WPF coi đó là xoá-rồi-thêm, huỷ `ContentPresenter` cũ (chạy lại `OnHidden`/`OnShown` của widget, tốn tài nguyên, có thể làm widget bị tạo lại liên tục nếu gọi nhiều lần).
+- `AddWidget(def)` / `RemoveCard(card)`: thêm/gỡ đúng một thẻ, cập nhật `AvailableWidgets` (danh sách định nghĩa chưa có mặt trên Board, trừ khi `AllowMultiple=true`).
+- Lưu bố cục: danh sách `BoardLayoutItem(Id, WidgetKey, CardHeight, ColumnSpan)` dạng JSON trong một khoá `AppSettings` (`BoardLayout`), ghi debounce ~500ms, ghi ngay lúc `Dispose()` nếu còn thay đổi chưa lưu. Đọc lại lúc `Load()`; khoá widget không còn đăng ký thì bỏ qua mục đó, không tự thêm gì ngoài danh sách đã lưu.
+
+**Kéo thả sắp xếp**
+
+Mô hình "chỉ xếp lại lúc thả" (không live-reorder): trong lúc giữ chuột kéo tay nắm, các thẻ khác đứng yên hoàn toàn; chỉ một bản sao mờ (ghost) theo chuột và một khung placeholder viền đứt (một `BoardCardViewModel` giả, `IsPlaceholder=true`, không phải widget thật, nên không tốn công tạo/huỷ) cho biết trước vị trí sẽ chèn, đẩy các thẻ khác dồn chỗ ngay trong lúc kéo. Thả chuột (`DragEnded`) mới tính vị trí chèn cuối cùng và gọi `MoveCard` đúng một lần; placeholder bị gỡ, thẻ thật trở lại bình thường.
+
+Hai điểm dễ sai khi tự viết kiểu kéo thả này (đã gặp thật, ghi lại để không lặp lại):
+- Tay nắm giữ `Mouse Capture` trong suốt quá trình kéo (`CaptureMouse()` phải gọi **ngay** trong `MouseLeftButtonDown`, không đợi tới khi vượt ngưỡng kéo — nếu không `MouseMove` rời tay nắm trước khi ngưỡng đạt được, kéo không bao giờ bắt đầu).
+- Muốn ẩn thẻ thật đang bị kéo đi (nhường chỗ cho ghost + placeholder): dùng `Opacity=0` + `IsHitTestVisible=False`, **tuyệt đối không** `Visibility=Collapsed`/`Hidden` — tay nắm đang giữ Capture nằm bên trong chính thẻ đó, Collapsed sẽ gỡ nó khỏi cây trực quan và WPF tự động huỷ Mouse Capture ngay lập tức, khiến thao tác kéo kết thúc đột ngột.
+- Tính toạ độ chuột để tìm vị trí chèn (`HitTestInsertIndex`) phải luôn lấy theo `Mouse.GetPosition(masonryPanel)` với `masonryPanel` là tham chiếu cố định (cache sẵn, không tìm lại bằng `VisualTreeHelper` mỗi lần) — tính theo phần tử đang bị kéo/capture sẽ trôi hệ quy chiếu khi phần tử đó đổi `Opacity`/`RenderTransform`.
+
+**Đổi cỡ thẻ**
+
+Kéo `ResizeStrip` ở cạnh dưới: chiều cao nhảy theo nấc 30px (`Math.Round(delta / 30.0) * 30`), ghi thẳng vào `CardHeight` của đúng thẻ đó trong lúc kéo (an toàn vì không đụng tới `Cards`/thứ tự, không giống kéo-thả-sắp-xếp), lưu lại khi thả chuột.
+
+**Lớp phủ IsInCard**
+
+Style `WidgetCard` (`Themes/PaneStyles.xaml`) có `Trigger Property="ctl:WidgetHost.IsInCard" Value="True"` (đặt bởi `WidgetCardView` trên phần tử gốc, thừa kế xuống mọi widget bên trong) để bỏ viền/bo góc/nền khi widget nằm trong thẻ Board thay vì trong Pane. Trigger này phải đặt cả `BorderThickness="0"`, `CornerRadius="0"`, `Background="Transparent"`, `Margin="0"` **và** `Padding="0"`. Thiếu dòng `Padding` sẽ để lại khoảng trắng quanh nội dung dù Margin đã về 0 — widget nào tự định nghĩa `Border.Style` riêng (không `BasedOn="{StaticResource WidgetCard}"`, như GmailInbox) phải tự khai báo đủ cả năm Setter này trong Trigger của chính nó.
+
 ## 9. Quy ước code
 
 - C# 12, `Nullable` bật, file-scoped namespace, namespace = `MiniDashboard.<Thư mục>`.
@@ -269,8 +314,9 @@ Vòng lặp chơi: làm việc (Todo, Pomodoro) → nhận xu → mua thức ăn
 | 1c | Bố cục Pane (1–2 ô, chia dọc/ngang, chọn widget bằng ComboBox), `SettingsWindow` đầy đủ, widget KoiPond | — | [x] |
 | 1d | Widget GmailInbox: OAuth chỉ đọc, tự đăng nhập, nhãn thật, bấm mở thư, chấm thư chưa đọc, lấp đầy Pane | — | [x] |
 | 1e | Widget Weather, Clock kiểu kim, bộ style dùng chung (`WidgetBtn`, `WidgetComboBox`, `ThinScrollBar`, `WidgetCard`) | — | [x] |
-| 2 | SysMonitor + `Gauge`/`Sparkline` + `SystemMetricsService` | chưa viết | [ ] |
-| 3 | Todo + Pomodoro + `RewardService` + sổ xu | chưa viết | [ ] |
-| 4 | Pet (MVP emoji) | chưa viết | [ ] |
-| 5 | Garden | chưa viết | [ ] |
-| 6 | Relax, backup DB, autostart, single-instance | chưa viết | [ ] |
+| 1f | Widget SysMonitor + `Gauge`/`Sparkline` + `SystemMetricsService`; bố cục CPU+RAM hàng trên, Mạng+tốc độ đọc Ổ đĩa hàng dưới | — | [x] |
+| 1g | Chế độ Board: `LayoutMode` (pane/board) trong Cài đặt, `MasonryPanel`, `WidgetCardView`, `BoardLayoutView`/`BoardViewModel`; nạp widget tuần tự (loading spinner); thêm/gỡ widget (nút "+" nổi); kéo thả sắp xếp (mô hình chỉ xếp lại lúc thả, placeholder viền đứt); đổi cỡ thẻ (kéo cạnh dưới, nấc 30px); lưu bố cục trong `AppSettings.BoardLayout`. Xem mục 8b | B-1 đến B-7 (không có file KILO_PHASE riêng, từng bước gửi trực tiếp) | [x] |
+| 2 | Todo + Pomodoro + `RewardService` + sổ xu | chưa viết | [ ] |
+| 3 | Pet (MVP emoji) | chưa viết | [ ] |
+| 4 | Garden | chưa viết | [ ] |
+| 5 | Relax, backup DB, autostart, single-instance | chưa viết | [ ] |
