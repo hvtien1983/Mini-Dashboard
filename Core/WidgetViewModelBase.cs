@@ -10,7 +10,7 @@ public abstract class WidgetViewModelBase : ObservableObject, IDisposable
 
     public WidgetInstance Instance { get; }
 
-    /// <summary>Host lắng nghe để lưu SettingsJson vào DB (làm ở giai đoạn sau).</summary>
+    /// <summary>Host (BoardViewModel) lắng nghe để lưu SettingsJson của từng thẻ.</summary>
     public event Action<WidgetViewModelBase>? SettingsChanged;
 
     public bool IsDisposed { get; private set; }

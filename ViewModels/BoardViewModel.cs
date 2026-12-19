@@ -30,6 +30,8 @@ public partial class BoardViewModel : ObservableObject, IDisposable
     private bool _loaded;
     private Guid? _dragPreviewId;
     private bool _previewActive;
+    private const string WidgetSettingsKey = "board.widgetSettings";
+    private Dictionary<Guid, string> _widgetSettings = new();
 
     public BoardViewModel(WidgetRegistry registry, IAppSettingsStore store, ITickService tick)
     {
@@ -77,6 +79,8 @@ public partial class BoardViewModel : ObservableObject, IDisposable
         }
         if (items is null || items.Count == 0) items = CreateDefaultLayout();
 
+        _widgetSettings = LoadWidgetSettings();
+
         foreach (var item in items)
         {
             var def = _registry.Find(item.WidgetKey);
@@ -103,12 +107,7 @@ public partial class BoardViewModel : ObservableObject, IDisposable
 
                 try
                 {
-                    var instance = new WidgetInstance
-                    {
-                        WidgetKey = card.WidgetKey,
-                        Size = _registry.Find(card.WidgetKey)?.DefaultSize ?? WidgetSize.Normal,
-                        SettingsJson = "{}"
-                    };
+                    var instance = NewInstance(card);
                     var vm = _registry.Create(instance);
                     if (token.IsCancellationRequested || _disposed)
                     {
@@ -123,7 +122,7 @@ public partial class BoardViewModel : ObservableObject, IDisposable
                         continue;
                     }
                     if (vm is null) card.IsLoadFailed = true;
-                    else card.Widget = vm;
+                    else AttachWidget(card, vm);
                 }
                 catch (Exception ex)
                 {
@@ -225,6 +224,7 @@ public partial class BoardViewModel : ObservableObject, IDisposable
     {
         card.Widget?.Dispose();
         Cards.Remove(card);
+        _widgetSettings.Remove(card.Id);
         ScheduleSave();
     }
 
@@ -237,15 +237,10 @@ public partial class BoardViewModel : ObservableObject, IDisposable
 
         try
         {
-            var instance = new WidgetInstance
-            {
-                WidgetKey = def.Key,
-                Size = def.DefaultSize,
-                SettingsJson = "{}"
-            };
+            var instance = NewInstance(card);
             var vm = _registry.Create(instance);
             if (vm is null) card.IsLoadFailed = true;
-            else card.Widget = vm;
+            else AttachWidget(card, vm);
         }
         catch (Exception ex)
         {
@@ -282,9 +277,51 @@ public partial class BoardViewModel : ObservableObject, IDisposable
     {
         if (_previewActive) return;
         if (!_dirty) return;
+
         var items = Cards.Select(c => new BoardLayoutItem(c.Id, c.WidgetKey, c.CardHeight, c.ColumnSpan)).ToList();
         _store.Set("board.layout", JsonSerializer.Serialize(items));
+
+        // Chỉ giữ settings của các thẻ còn trên Board (thẻ đã gỡ thì bỏ).
+        var alive = Cards.Select(c => c.Id).ToHashSet();
+        foreach (var id in _widgetSettings.Keys.Where(k => !alive.Contains(k)).ToList())
+            _widgetSettings.Remove(id);
+        _store.Set(WidgetSettingsKey, JsonSerializer.Serialize(_widgetSettings));
+
         _dirty = false;
+    }
+
+    private Dictionary<Guid, string> LoadWidgetSettings()
+    {
+        var json = _store.Get(WidgetSettingsKey);
+        if (string.IsNullOrWhiteSpace(json)) return new Dictionary<Guid, string>();
+        try { return JsonSerializer.Deserialize<Dictionary<Guid, string>>(json) ?? new Dictionary<Guid, string>(); }
+        catch { return new Dictionary<Guid, string>(); }
+    }
+
+    private WidgetInstance NewInstance(BoardCardViewModel card) => new()
+    {
+        WidgetKey = card.WidgetKey,
+        Size = _registry.Find(card.WidgetKey)?.DefaultSize ?? WidgetSize.Normal,
+        SettingsJson = _widgetSettings.TryGetValue(card.Id, out var json) && !string.IsNullOrWhiteSpace(json)
+            ? json
+            : "{}"
+    };
+
+    private void AttachWidget(BoardCardViewModel card, WidgetViewModelBase vm)
+    {
+        card.Widget = vm;
+        vm.SettingsChanged += w => OnWidgetSettingsChanged(card.Id, w);
+    }
+
+    private void OnWidgetSettingsChanged(Guid cardId, WidgetViewModelBase widget)
+    {
+        // Bỏ qua tín hiệu muộn từ widget đã hủy hoặc thẻ đã gỡ.
+        if (_disposed || widget.IsDisposed) return;
+        if (!Cards.Any(c => c.Id == cardId && !c.IsPlaceholder)) return;
+
+        _widgetSettings[cardId] = widget.Instance.SettingsJson;
+        _dirty = true;     // đặt thủ công: nếu đang kéo thả thì ScheduleSave không đặt cờ này
+        ScheduleSave();    // gom 500ms; khi đang kéo thả, việc ghi hoãn tới lần lưu kế tiếp hoặc khi Dispose
     }
 
     private void OnTick(DateTime nowUtc)

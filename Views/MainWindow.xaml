@@ -8,6 +8,13 @@
         MinWidth="320" MinHeight="420"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         ResizeMode="CanResizeWithGrip" WindowStartupLocation="CenterScreen">
+  <!-- <WindowChrome.WindowChrome>
+    <WindowChrome ResizeBorderThickness="6"
+                  CaptionHeight="0"
+                  GlassFrameThickness="0"
+                  CornerRadius="0"
+                  UseAeroCaptionButtons="False"/>
+  </WindowChrome.WindowChrome> -->
   <Window.Resources>
     <DataTemplate DataType="{x:Type vm:LayoutViewModel}">
       <ctl:PaneLayoutView DataContext="{Binding}"/>

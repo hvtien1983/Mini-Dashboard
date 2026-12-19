@@ -4,7 +4,7 @@ using Google.Apis.Gmail.v1;
 using Google.Apis.Services;
 using Google.Apis.Util.Store;
 using Google.Apis.Auth.OAuth2.Responses;
-
+using MiniDashboard.Helpers;
 namespace MiniDashboard.Widgets.GmailInbox;
 
 public sealed class GmailOAuthService : IGmailAuthService
@@ -16,14 +16,10 @@ public sealed class GmailOAuthService : IGmailAuthService
 
     public GmailOAuthService(string? credentialsJsonPath = null, string? tokenStorePath = null)
     {
-        string appLocalDir = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "MiniDashboard");
-
         _credentialsJsonPath = credentialsJsonPath
             ?? Path.Combine(AppContext.BaseDirectory, "Resources", "credentials.json");
         _tokenStorePath = tokenStorePath
-            ?? Path.Combine(appLocalDir, "gmail-token");
+            ?? AppPaths.GmailTokenDir;
     }
 
     public bool IsSignedIn => _credential is not null;
