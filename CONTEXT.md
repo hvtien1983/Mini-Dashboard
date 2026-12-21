@@ -4,7 +4,7 @@
 Mini-dashboard/widget for Windows, draggable to a secondary monitor, daily use.
 
 ## Architecture
-- .NET 8 WPF, MVVM with CommunityToolkit.Mvvm; local data in SQLite + EF Core (`Data/`)
+- .NET 10 WPF, MVVM with CommunityToolkit.Mvvm; local data in SQLite + EF Core (`Data/`)
 - Folders: Core, Data, Models, ViewModels, Views, Services, Controls, Widgets, Helpers, Themes, Resources
 - DPI-aware PerMonitorV2 via app.manifest
 - A widget = `IWidgetDefinition` + `WidgetViewModelBase` + View (ViewModel-first `DataTemplate` in `Resources/WidgetTemplates.xaml`)
@@ -73,7 +73,7 @@ Planned: Todo, Pomodoro, Pet, Garden, Relax (see `ARCHITECTURE.md`, section 7 an
 
 ## Conventions
 - Colors/brushes come from `DynamicResource` keys: `BgBrush`, `SurfaceBrush`, `HeaderBrush`, `SolidBgBrush`, `AccentBrush`, `TextBrush`, `MutedBrush`, `BorderBrush`; no hard-coded colors
-- C# 12, `Nullable` on, file-scoped namespaces, namespace = `MiniDashboard.<Folder>`
+- C# 14, `Nullable` on, file-scoped namespaces, namespace = `MiniDashboard.<Folder>`
 - No business logic in code-behind
 - Quy tắc tạo widget và danh sách style/control dùng chung: xem `WIDGET_GUIDE.md`
 

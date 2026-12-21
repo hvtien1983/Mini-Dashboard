@@ -6,7 +6,7 @@
 
 Widget/dashboard nhỏ cho Windows (mặc định 360×540, resize được), kéo sang màn hình phụ, chạy cả ngày.
 
-- Nền tảng: .NET 8 WPF, MVVM với CommunityToolkit.Mvvm, DPI PerMonitorV2, 8 theme preset (Dark/Light) kèm độ trong suốt nền chỉnh được.
+- Nền tảng: .NET 10 WPF, MVVM với CommunityToolkit.Mvvm, DPI PerMonitorV2, 8 theme preset (Dark/Light) kèm độ trong suốt nền chỉnh được.
 - Mục tiêu vận hành: nhẹ khi rảnh (CPU gần 0%), mở nhanh, dữ liệu lưu local.
 - Ngoài phạm vi hiện tại: tài khoản người dùng của app, cloud, đồng bộ. Đăng nhập Google chỉ phục vụ widget Gmail và chỉ có quyền đọc.
 
@@ -90,7 +90,7 @@ Service dùng chung:
 - **TrayService** — icon khay hệ thống: Hiện/Ẩn, Thoát.
 - **ThemeService** — áp theme preset và độ trong suốt lúc chạy (xem mục 8).
 
-## 5. Cơ sở dữ liệu local (SQLite + EF Core 8)
+## 5. Cơ sở dữ liệu local (SQLite + EF Core 10)
 
 **Vị trí và chế độ**
 
@@ -295,7 +295,7 @@ Style `WidgetCard` (`Themes/PaneStyles.xaml`) có `Trigger Property="ctl:WidgetH
 
 ## 9. Quy ước code
 
-- C# 12, `Nullable` bật, file-scoped namespace, namespace = `MiniDashboard.<Thư mục>`.
+- C# 14, `Nullable` bật, file-scoped namespace, namespace = `MiniDashboard.<Thư mục>`.
 - MVVM: `ObservableObject`, `[ObservableProperty]`, `[RelayCommand]`; không đặt logic nghiệp vụ trong code-behind.
 - Màu/brush lấy từ `DynamicResource` (khóa `BgBrush`, `SurfaceBrush`, `HeaderBrush`, `SolidBgBrush`, `AccentBrush`, `TextBrush`, `MutedBrush`, `BorderBrush`; định nghĩa mặc định ở `Themes/DarkTheme.xaml`, `ThemeService` ghi đè lúc chạy), không hard-code.
 - Widget muốn lấp đầy Pane: dùng `PaneHints.FillPane` hoặc `IFillPaneWidget`, và không đặt `Width`/`Height` cứng ở View (mục 8).
