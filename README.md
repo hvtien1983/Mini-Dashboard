@@ -1,6 +1,6 @@
 # Mini Dashboard
 
-A compact Windows desktop widget/dashboard built with C# and WPF on .NET 8. Designed to be dragged to a secondary monitor and used daily.
+A compact Windows desktop widget/dashboard built with C# and WPF on .NET 10. Designed to be dragged to a secondary monitor and used daily.
 
 ## Features
 

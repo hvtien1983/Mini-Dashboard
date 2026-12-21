@@ -12,6 +12,7 @@ using MiniDashboard.Widgets.KoiPond;
 using MiniDashboard.Widgets.GmailInbox;
 using MiniDashboard.Widgets.Weather;
 using MiniDashboard.Widgets.SysMonitor;
+using MiniDashboard.Widgets.YouTubeAudio;
 
 namespace MiniDashboard;
 
@@ -52,6 +53,7 @@ public partial class App : Application
             sc.AddSingleton<IWidgetDefinition, GmailInboxDefinition>();
             sc.AddSingleton<IWidgetDefinition, WeatherDefinition>();
             sc.AddSingleton<IWidgetDefinition, SysMonitorDefinition>();
+            sc.AddSingleton<IWidgetDefinition, YouTubeAudioDefinition>();
             
             sc.AddTransient<SettingsViewModel>();
             Services = sc.BuildServiceProvider();
