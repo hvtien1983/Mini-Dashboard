@@ -1,5 +1,7 @@
 using System.Collections.ObjectModel;
 using System.IO;
+using System.Net;
+using System.Net.Http;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Windows.Threading;
@@ -26,11 +28,11 @@ public partial class TrackItem : ObservableObject
     private bool _isCurrent;
 }
 
-public partial class YouTubeAudioViewModel : WidgetViewModelBase, IFillPaneWidget
+public partial class YouTubeAudioViewModel : WidgetViewModelBase
 {
     private static readonly string StorePath = Path.Combine(AppPaths.DataDir, "youtube-audio.json");
 
-    private readonly YoutubeClient _youtube = new();
+    private YoutubeClient _youtube = new();
     private readonly YouTubeAudioPlayer _player = new();
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(500) };
     private CancellationTokenSource? _loading;
@@ -113,7 +115,7 @@ public partial class YouTubeAudioViewModel : WidgetViewModelBase, IFillPaneWidge
         Status = "Đang tải âm thanh...";
         try
         {
-            var manifest = await _youtube.Videos.Streams.GetManifestAsync(track.Id, cts.Token);
+            var manifest = await GetManifestAsync(track.Id, cts.Token);
             // Chỉ luồng âm thanh MP4/AAC, ưu tiên tiếng gốc rồi tới bitrate cao
             var stream = manifest.GetAudioOnlyStreams()
                 .Where(s => s.Container == Container.Mp4)
@@ -127,9 +129,28 @@ public partial class YouTubeAudioViewModel : WidgetViewModelBase, IFillPaneWidge
             _timer.Start();
         }
         catch (OperationCanceledException) when (cts.IsCancellationRequested) { }
+        catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.Forbidden)
+        {
+            if (!cts.IsCancellationRequested) Status = "YouTube đang từ chối yêu cầu (403). Thử lại sau ít phút.";
+        }
         catch (Exception ex)
         {
             if (!cts.IsCancellationRequested) Status = "Không phát được: " + ex.Message;
+        }
+    }
+
+    // YouTube đôi khi từ chối "visitor" mà YoutubeExplode giữ trong client, làm mọi video đều 403
+    // cho tới khi khởi động lại app. Gặp 403 thì bỏ client cũ, tạo client mới rồi thử lại.
+    private async Task<StreamManifest> GetManifestAsync(VideoId id, CancellationToken ct)
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            try { return await _youtube.Videos.Streams.GetManifestAsync(id, ct); }
+            catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.Forbidden && attempt < 3)
+            {
+                Status = $"YouTube từ chối (403), thử lại lần {attempt}...";
+                _youtube = new YoutubeClient();
+            }
         }
     }
 
@@ -220,5 +241,14 @@ public partial class YouTubeAudioViewModel : WidgetViewModelBase, IFillPaneWidge
         _timer.Stop();
         _loading?.Cancel();
         _player.Dispose();
+    }
+    // Tin "đang xử lý" hiện chữ phụ thường, mọi tin khác coi là lỗi (WarnBrush)
+    private static bool IsInfo(string s) => s.StartsWith("Đang") || s.Contains("thử lại lần");
+    public string InfoText => IsInfo(Status) ? Status : "";
+    public string ErrorText => IsInfo(Status) ? "" : Status;
+    partial void OnStatusChanged(string value)
+    {
+        OnPropertyChanged(nameof(InfoText));
+        OnPropertyChanged(nameof(ErrorText));
     }
 }
