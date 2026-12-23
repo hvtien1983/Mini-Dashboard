@@ -36,7 +36,7 @@ public sealed class DesktopHostService : IDisposable
         if (_windows.ContainsKey(card.Id)) return;
         var widget = card.Widget;
         if (widget is null || widget.IsDisposed) return;
-
+        
         widget.OnShown();
         var window = new DesktopWidgetWindow(widget, card);
         _offsetIndex++;
@@ -90,8 +90,8 @@ public sealed class DesktopHostService : IDisposable
         };
         _windows[card.Id] = window;
         card.IsOnDesktop = true;
-        ScheduleSave();
-        UpdateKeepAlive();
+        ScheduleSave();UpdateKeepAlive();
+        GlassBackdrop.Attach(window, card.Id);
         window.Show();
     }
 
