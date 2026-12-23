@@ -67,8 +67,10 @@ public partial class BoardViewModel : ObservableObject, IDisposable
         if (_loadTask is { IsCompleted: true }) _loadCts?.Dispose();
         _loadCts = new CancellationTokenSource();
 
-        foreach (var existing in Cards.ToList()) existing.Widget?.Dispose();
-        Cards.Clear();
+var desktop = App.Services?.GetService(typeof(Services.DesktopHostService)) as Services.DesktopHostService;
+desktop?.ReturnAll(Cards);
+foreach (var existing in Cards.ToList()) existing.Widget?.Dispose();
+Cards.Clear();
 
         var json = _store.Get("board.layout");
         List<BoardLayoutItem>? items = null;
@@ -342,7 +344,9 @@ public partial class BoardViewModel : ObservableObject, IDisposable
         _loadCts?.Cancel();
         _debounce.Stop();
         if (_dirty) Flush();
-        foreach (var c in Cards) c.Widget?.Dispose();
+        var desktop = App.Services?.GetService(typeof(Services.DesktopHostService)) as Services.DesktopHostService;
+desktop?.ReturnAll(Cards);
+foreach (var c in Cards) c.Widget?.Dispose();
         Cards.Clear();
     }
 }

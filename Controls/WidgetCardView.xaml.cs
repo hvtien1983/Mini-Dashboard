@@ -116,11 +116,24 @@ public partial class WidgetCardView : UserControl
     private double _resizeStartY;
     private double _resizeStartHeight;
 
-    public WidgetCardView()
+public WidgetCardView()
+{
+    InitializeComponent();
+    ContentHost.Margin = BoardMetrics.CardContentPadding;
+
+    var menu = new ContextMenu();
+    var toDesktop = new MenuItem { Header = "Đến Desktop" };
+    toDesktop.Click += (_, _) =>
     {
-        InitializeComponent();
-        ContentHost.Margin = BoardMetrics.CardContentPadding;
-    }
+        if (DataContext is BoardCardViewModel card)
+        {
+            var desktop = App.Services?.GetService(typeof(Services.DesktopHostService)) as Services.DesktopHostService;
+            desktop?.SendToDesktop(card);
+        }
+    };
+    menu.Items.Add(toDesktop);
+    ContextMenu = menu;
+}
 
     private void RemoveBtn_Click(object sender, RoutedEventArgs e)
     {
@@ -294,8 +307,9 @@ public partial class WidgetCardView : UserControl
         if (Widget is { IsDisposed: false }) ShowWidget(Widget);
     }
 
-    private void Root_Unloaded(object sender, RoutedEventArgs e)
-    {
-        if (Widget is { IsDisposed: false }) Widget.OnHidden();
-    }
+private void Root_Unloaded(object sender, RoutedEventArgs e)
+{
+    if (Widget is { IsDisposed: false } && (DataContext is not BoardCardViewModel b || !b.IsOnDesktop))
+        Widget.OnHidden();
+}
 }

@@ -74,11 +74,21 @@
           </ItemsControl.ItemsPanel>
           <ItemsControl.ItemTemplate>
             <DataTemplate>
-              <ctl:WidgetCardView DataContext="{Binding}" Widget="{Binding Widget}" Title="{Binding Title}"
-                               IsPlaceholder="{Binding IsPlaceholder}"
-                               IsBeingDragged="{Binding IsBeingDragged}"
-                               CardHeight="{Binding CardHeight}"
-                               DesignWidth="{Binding DesignWidth}" DesignHeight="{Binding DesignHeight}"/>
+<ctl:WidgetCardView DataContext="{Binding}" Widget="{Binding Widget}" Title="{Binding Title}"
+                                IsPlaceholder="{Binding IsPlaceholder}"
+                                IsBeingDragged="{Binding IsBeingDragged}"
+                                CardHeight="{Binding CardHeight}"
+                                DesignWidth="{Binding DesignWidth}" DesignHeight="{Binding DesignHeight}">
+                    <ctl:WidgetCardView.Style>
+                        <Style TargetType="ctl:WidgetCardView">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsOnDesktop}" Value="True">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ctl:WidgetCardView.Style>
+                </ctl:WidgetCardView>
             </DataTemplate>
           </ItemsControl.ItemTemplate>
           <ItemsControl.ItemContainerStyle>

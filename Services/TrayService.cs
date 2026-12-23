@@ -25,14 +25,10 @@ public sealed class TrayService : IDisposable
         var toggle = new MenuItem { Header = "Hiện / Ẩn" };
         toggle.Click += (_, _) => Toggle();
 
-        var desktopClock = new MenuItem { Header = "Ðồng hồ trên Desktop" };
-        desktopClock.Click += (_, _) => _desktop.ToggleClock();
-
         var exit = new MenuItem { Header = "Thoát" };
         exit.Click += (_, _) => _window.Close();
 
         menu.Items.Add(toggle);
-        menu.Items.Add(desktopClock);
         menu.Items.Add(new Separator());
         menu.Items.Add(exit);
 

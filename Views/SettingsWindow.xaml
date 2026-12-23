@@ -147,18 +147,18 @@
           </ListBox.ItemTemplate>
         </ListBox>
 
-         <TextBlock Text="Bố cục" FontWeight="SemiBold" Margin="0,20,0,0"/>
-         <StackPanel Margin="0,8,0,0" Orientation="Horizontal">
-           <RadioButton Content="Pane (1-2 ô)" Margin="0,0,28,0"
-                        Foreground="{DynamicResource TextBrush}"
-                        IsChecked="{Binding IsPaneMode, Mode=TwoWay}"/>
-           <RadioButton Content="Board (nhiều thẻ)"
-                        Foreground="{DynamicResource TextBrush}"
-                        IsChecked="{Binding IsBoardMode, Mode=TwoWay}"/>
-         </StackPanel>
-         <TextBlock Text="Pane: một hoặc hai ô widget, có thể chia dọc/ngang. Board: nhiều thẻ widget xếp lưới, cuộn dọc."
-                    FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0"
-                    Foreground="{DynamicResource MutedBrush}"/>
+          <TextBlock Text="Bố cục" FontWeight="SemiBold" Margin="0,20,0,0" Visibility="Collapsed"/>
+          <StackPanel Margin="0,8,0,0" Orientation="Horizontal" Visibility="Collapsed">
+            <RadioButton Content="Pane (1-2 ô)" Margin="0,0,28,0"
+                         Foreground="{DynamicResource TextBrush}"
+                         IsChecked="{Binding IsPaneMode, Mode=TwoWay}"/>
+            <RadioButton Content="Board (nhiều thẻ)"
+                         Foreground="{DynamicResource TextBrush}"
+                         IsChecked="{Binding IsBoardMode, Mode=TwoWay}"/>
+          </StackPanel>
+          <TextBlock Text="Pane: một hoặc hai ô widget, có thể chia dọc/ngang. Board: nhiều thẻ widget xếp lưới, cuộn dọc."
+                     FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0"
+                     Foreground="{DynamicResource MutedBrush}" Visibility="Collapsed"/>
 
          <Grid Margin="0,20,0,0">
            <Grid.ColumnDefinitions>
@@ -179,15 +179,15 @@
              <TextBlock Text="{Binding OrientationHint}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0"
                         Foreground="{DynamicResource MutedBrush}"/>
            </StackPanel>
-           <StackPanel Grid.Column="2">
-             <TextBlock Text="Chia đôi cửa sổ" FontWeight="SemiBold"/>
-             <CheckBox Content="Chia cửa sổ làm hai phần" Margin="0,8,0,0"
-                       Foreground="{DynamicResource TextBrush}"
-                       IsChecked="{Binding IsSplit, Mode=TwoWay}"
-                       IsEnabled="{Binding IsSplitEnabled}"/>
-             <TextBlock Text="{Binding SplitHint}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0"
-                        Foreground="{DynamicResource MutedBrush}"/>
-           </StackPanel>
+            <StackPanel Grid.Column="2" Visibility="Collapsed">
+              <TextBlock Text="Chia đôi cửa sổ" FontWeight="SemiBold"/>
+              <CheckBox Content="Chia cửa sổ làm hai phần" Margin="0,8,0,0"
+                        Foreground="{DynamicResource TextBrush}"
+                        IsChecked="{Binding IsSplit, Mode=TwoWay}"
+                        IsEnabled="{Binding IsSplitEnabled}"/>
+              <TextBlock Text="{Binding SplitHint}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0"
+                         Foreground="{DynamicResource MutedBrush}"/>
+            </StackPanel>
          </Grid>
 
       </StackPanel>

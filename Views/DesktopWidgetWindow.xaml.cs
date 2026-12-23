@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using MiniDashboard.Core;
 using MiniDashboard.Helpers;
+using MiniDashboard.Services;
 using MiniDashboard.ViewModels;
 
 namespace MiniDashboard.Views;
@@ -9,21 +10,23 @@ namespace MiniDashboard.Views;
 public partial class DesktopWidgetWindow : Window
 {
     public WidgetViewModelBase? Widget { get; }
+    public Guid CardId { get; }
+    private readonly DesktopHostService _desktop;
 
-    public DesktopWidgetWindow(WidgetViewModelBase widget)
+    public DesktopWidgetWindow(WidgetViewModelBase widget, BoardCardViewModel card)
     {
         InitializeComponent();
         Widget = widget;
+        CardId = card.Id;
         DataContext = this;
         DesktopPin.Attach(this);
-        var area = SystemParameters.WorkArea;
-        Left = area.Right - Width - 20;
-        Top = area.Top + 20;
+        var desktop = App.Services?.GetService(typeof(DesktopHostService)) as DesktopHostService;
+        _desktop = desktop!;
         MouseLeftButtonDown += (_, _) => DragMove();
         var menu = new ContextMenu();
-        var close = new MenuItem { Header = "Ðóng" };
-        close.Click += (_, _) => Close();
-        menu.Items.Add(close);
+        var back = new MenuItem { Header = "Vá» Dashboard" };
+        back.Click += (_, _) => _desktop.ReturnToDashboard(CardId);
+        menu.Items.Add(back);
         ContextMenu = menu;
     }
 }

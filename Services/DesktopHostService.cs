@@ -1,64 +1,74 @@
+using System.Windows;
 using MiniDashboard.Core;
-using MiniDashboard.Models;
-using MiniDashboard.Services;
+using MiniDashboard.Helpers;
 using MiniDashboard.ViewModels;
 using MiniDashboard.Views;
-using MiniDashboard.Widgets.Clock;
 
 namespace MiniDashboard.Services;
 
-public sealed class DesktopHostService
+public sealed class DesktopHostService : IDisposable
 {
-    private readonly WidgetRegistry _registry;
-    private readonly ITickService _tick;
-    private DesktopWidgetWindow? _window;
-    private WidgetViewModelBase? _widget;
+    private readonly Dictionary<Guid, DesktopWidgetWindow> _windows = new();
+    private int _offsetIndex;
 
-    public DesktopHostService(WidgetRegistry registry, ITickService tick)
+    public bool IsOnDesktop(Guid cardId) => _windows.ContainsKey(cardId);
+
+    private void UpdateKeepAlive()
     {
-        _registry = registry;
-        _tick = tick;
+        var tick = App.Services?.GetService(typeof(ITickService)) as ITickService;
+        if (tick is not null)
+            tick.KeepAlive = _windows.Count > 0;
     }
 
-    public void ToggleClock()
+    public void SendToDesktop(BoardCardViewModel card)
     {
-        if (_window is not null)
-        {
-            Close();
-            return;
-        }
-        var def = _registry.Find("clock");
-        if (def is null) return;
-        var instance = new WidgetInstance { WidgetKey = "clock", Size = def.DefaultSize, SettingsJson = "{}" };
-        var vm = _registry.Create(instance);
-        if (vm is null) return;
-        _widget = vm;
-        _widget.OnShown();
-        _tick.Tick += OnTick;
-        _window = new DesktopWidgetWindow(vm);
-        _window.Closed += (_, _) => Close();
-        _window.Show();
+        if (_windows.ContainsKey(card.Id)) return;
+        var widget = card.Widget;
+        if (widget is null || widget.IsDisposed) return;
+
+        widget.OnShown();
+        var window = new DesktopWidgetWindow(widget, card);
+        _offsetIndex++;
+        int idx = _offsetIndex;
+        var area = SystemParameters.WorkArea;
+        window.Left = area.Left + 20 + (idx % 5) * 40;
+        window.Top = area.Top + 20 + (idx % 5) * 40;
+        window.Width = Math.Max(220, card.DesignWidth);
+        window.Height = Math.Max(180, card.CardHeight);
+        window.Closed += (_, _) => ReturnToDashboard(card.Id);
+        _windows[card.Id] = window;
+        card.IsOnDesktop = true;
+        UpdateKeepAlive();
+        window.Show();
     }
 
-    private void OnTick(DateTime nowUtc)
-    {
-        if (_widget is { IsDisposed: false }) _widget.OnTick(nowUtc);
-    }
-
-    public void Close()
-    {
-        if (_window is null) return;
-        _tick.Tick -= OnTick;
-        if (_widget is not null)
-        {
-            _widget.OnHidden();
-            _widget.Dispose();
-            _widget = null;
-        }
-        var w = _window;
-        _window = null;
-        w.Closed -= (_, _) => { };
-        w.Close();
-    }
+public void ReturnToDashboard(Guid cardId)
+{
+    if (!_windows.TryGetValue(cardId, out var window)) return;
+    _windows.Remove(cardId);
+    window.Closed -= (_, _) => { };
+    try { window.Close(); } catch { }
+    var board = App.Services?.GetService(typeof(ViewModels.MainViewModel)) as ViewModels.MainViewModel;
+    var card = board?.Board?.Cards.FirstOrDefault(c => c.Id == cardId);
+    if (card is not null) card.IsOnDesktop = false;
+    UpdateKeepAlive();
 }
 
+    public void ReturnAll(IEnumerable<BoardCardViewModel> cards)
+    {
+        foreach (var c in cards.ToList()) ReturnToDashboard(c.Id);
+        foreach (var c in cards) c.IsOnDesktop = false;
+    }
+
+    public void CloseAll()
+    {
+        foreach (var w in _windows.Values.ToList())
+        {
+            try { w.Close(); } catch { }
+        }
+        _windows.Clear();
+        UpdateKeepAlive();
+    }
+
+    public void Dispose() => CloseAll();
+}

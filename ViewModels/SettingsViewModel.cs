@@ -31,7 +31,7 @@ public partial class SettingsViewModel : ObservableObject
         };
         initialThemeId = ThemePresets.FindOrDefault(current.ThemeId).Id;
         initialOpacity = current.BgOpacity;
-        initialLayoutMode = "pane";
+        initialLayoutMode = "board";
 
         LoadFromSaved();
     }
@@ -55,7 +55,7 @@ public partial class SettingsViewModel : ObservableObject
     private bool _isSplit;
 
     [ObservableProperty]
-    private string _layoutMode = "pane";
+    private string _layoutMode = "board";
 
     [ObservableProperty]
     private bool _isDirty;
@@ -214,6 +214,6 @@ public partial class SettingsViewModel : ObservableObject
         SelectedTheme = ThemePresets.All[0];
         IsLandscape = false;
         IsSplit = false;
-        LayoutMode = "pane";
+        LayoutMode = "board";
     }
 }

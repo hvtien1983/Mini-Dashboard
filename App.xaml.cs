@@ -107,7 +107,7 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
-        try { Services.GetRequiredService<DesktopHostService>().Close(); } catch { }
+        try { Services.GetRequiredService<DesktopHostService>().CloseAll(); } catch { }
         _tray?.Dispose();
         try { Services.GetRequiredService<MainViewModel>().Board.Dispose(); } catch { }
         (Services as IDisposable)?.Dispose();

@@ -17,7 +17,7 @@ public partial class BoardCardViewModel : ObservableObject
     [ObservableProperty] private int _columnSpan = 1;
     [ObservableProperty] private bool _isPlaceholder;
     [ObservableProperty] private bool _isBeingDragged;
-
+[ObservableProperty] private bool _isOnDesktop;
     public bool IsLoading => Widget is null && !IsLoadFailed;
 
     public BoardCardViewModel(Guid id, string title, string widgetKey, double designWidth, double designHeight, double cardHeight, int columnSpan)
