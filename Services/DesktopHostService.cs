@@ -10,14 +10,25 @@ public sealed class DesktopHostService : IDisposable
 {
     private readonly Dictionary<Guid, DesktopWidgetWindow> _windows = new();
     private int _offsetIndex;
+    private bool _closingAll;
+    private bool _shuttingDown;
+    public void PrepareShutdown() => _shuttingDown = true;
+    private BoardViewModel? _board;
 
     public bool IsOnDesktop(Guid cardId) => _windows.ContainsKey(cardId);
+
+    public void SetBoardViewModel(BoardViewModel board) => _board = board;
 
     private void UpdateKeepAlive()
     {
         var tick = App.Services?.GetService(typeof(ITickService)) as ITickService;
         if (tick is not null)
             tick.KeepAlive = _windows.Count > 0;
+    }
+
+    private void ScheduleSave()
+    {
+        _board?.ScheduleSave();
     }
 
     public void SendToDesktop(BoardCardViewModel card)
@@ -30,44 +41,97 @@ public sealed class DesktopHostService : IDisposable
         var window = new DesktopWidgetWindow(widget, card);
         _offsetIndex++;
         int idx = _offsetIndex;
-        var area = SystemParameters.WorkArea;
-        window.Left = area.Left + 20 + (idx % 5) * 40;
-        window.Top = area.Top + 20 + (idx % 5) * 40;
-        window.Width = Math.Max(220, card.DesignWidth);
-        window.Height = Math.Max(180, card.CardHeight);
-        window.Closed += (_, _) => ReturnToDashboard(card.Id);
+
+        double w = card.DesktopWidth > 0 ? card.DesktopWidth : Math.Max(220, card.DesignWidth);
+        double h = card.DesktopHeight > 0 ? card.DesktopHeight : Math.Max(180, card.CardHeight);
+        window.Width = w;
+        window.Height = h;
+
+        if (card.DesktopLeft != 0 || card.DesktopTop != 0)
+        {
+            var rect = new Rect(card.DesktopLeft, card.DesktopTop, w, h);
+            if (ScreenBounds.IsVisible(rect))
+            {
+                window.Left = card.DesktopLeft;
+                window.Top = card.DesktopTop;
+            }
+            else
+            {
+                ScreenBounds.CenterOnPrimary(window);
+            }
+        }
+        else
+        {
+            var area = SystemParameters.WorkArea;
+            window.Left = area.Left + 20 + (idx % 5) * 40;
+            window.Top = area.Top + 20 + (idx % 5) * 40;
+        }
+
+        void Persist()
+        {
+            card.DesktopLeft = window.Left;
+            card.DesktopTop = window.Top;
+            card.DesktopWidth = window.Width;
+            card.DesktopHeight = window.Height;
+            ScheduleSave();
+        }
+        window.LocationChanged += (_, _) => Persist();
+        window.SizeChanged += (_, _) => Persist();
+
+        window.Closed += (_, _) =>
+        {
+            if (_closingAll)
+            {
+                _windows.Remove(card.Id);
+                UpdateKeepAlive();
+                return;
+            }
+            ReturnToDashboard(card.Id);
+        };
         _windows[card.Id] = window;
         card.IsOnDesktop = true;
+        ScheduleSave();
         UpdateKeepAlive();
         window.Show();
     }
 
-public void ReturnToDashboard(Guid cardId)
-{
-    if (!_windows.TryGetValue(cardId, out var window)) return;
-    _windows.Remove(cardId);
-    window.Closed -= (_, _) => { };
-    try { window.Close(); } catch { }
-    var board = App.Services?.GetService(typeof(ViewModels.MainViewModel)) as ViewModels.MainViewModel;
-    var card = board?.Board?.Cards.FirstOrDefault(c => c.Id == cardId);
-    if (card is not null) card.IsOnDesktop = false;
-    UpdateKeepAlive();
-}
+    public void ReturnToDashboard(Guid cardId)
+    {
+        if (_shuttingDown) return;
+        if (!_windows.TryGetValue(cardId, out var window)) return;
+        _windows.Remove(cardId);
+        window.Closed -= (_, _) => { };
+        try { window.Close(); } catch { }
+        var card = _board?.Cards.FirstOrDefault(c => c.Id == cardId);
+        if (card is not null)
+        {
+            card.IsOnDesktop = false;
+            ScheduleSave();
+        }
+        UpdateKeepAlive();
+    }
 
     public void ReturnAll(IEnumerable<BoardCardViewModel> cards)
     {
-        foreach (var c in cards.ToList()) ReturnToDashboard(c.Id);
-        foreach (var c in cards) c.IsOnDesktop = false;
+        if (_shuttingDown || _windows.Count == 0) return;
+        foreach (var c in cards.ToList())
+        {
+            if (_windows.ContainsKey(c.Id)) ReturnToDashboard(c.Id);
+            else c.IsOnDesktop = false;
+        }
+        ScheduleSave();
     }
 
     public void CloseAll()
     {
+        _closingAll = true;
         foreach (var w in _windows.Values.ToList())
         {
             try { w.Close(); } catch { }
         }
         _windows.Clear();
         UpdateKeepAlive();
+        _closingAll = false;
     }
 
     public void Dispose() => CloseAll();

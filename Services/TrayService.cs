@@ -28,7 +28,16 @@ public sealed class TrayService : IDisposable
         var exit = new MenuItem { Header = "Thoát" };
         exit.Click += (_, _) => _window.Close();
 
+        var returnAll = new MenuItem { Header = "Đưa tất cả về Dashboard" };
+        returnAll.Click += (_, _) =>
+        {
+            var board = App.Services?.GetService(typeof(MiniDashboard.ViewModels.MainViewModel)) as MiniDashboard.ViewModels.MainViewModel;
+            if (board?.Board is not null)
+                _desktop.ReturnAll(board.Board.Cards);
+        };
+
         menu.Items.Add(toggle);
+        menu.Items.Add(returnAll);
         menu.Items.Add(new Separator());
         menu.Items.Add(exit);
 

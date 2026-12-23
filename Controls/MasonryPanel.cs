@@ -1,4 +1,4 @@
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Controls;
 
 namespace MiniDashboard.Controls;
@@ -44,6 +44,7 @@ public class MasonryPanel : Panel
         for (int i = 0; i < Children.Count; i++)
         {
             if (i == draggedIndex) continue;
+            if (Children[i].Visibility == Visibility.Collapsed) continue;
             Rect rect = _rects[i];
             if (rect.Right <= colLeft || rect.Left >= colRight) continue;
             double midY = rect.Y + rect.Height / 2;
@@ -69,6 +70,12 @@ public class MasonryPanel : Panel
         var bottoms = new double[cols];
         foreach (UIElement child in Children)
         {
+            if (child.Visibility == Visibility.Collapsed)
+            {
+                _rects.Add(default);
+                continue;
+            }
+
             int span = Math.Min(GetColumnSpan(child), cols);
             int best = 0;
             double bestBottom = double.MaxValue;
@@ -96,8 +103,9 @@ public class MasonryPanel : Panel
 
     protected override Size ArrangeOverride(Size finalSize)
     {
-        for (int i = 0; i < Children.Count; i++)
+        for (int i = 0; i < Children.Count && i < _rects.Count; i++)
         {
+            if (Children[i].Visibility == Visibility.Collapsed) continue;
             Children[i].Arrange(_rects[i]);
         }
         return finalSize;

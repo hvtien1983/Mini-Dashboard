@@ -32,6 +32,7 @@ public partial class BoardViewModel : ObservableObject, IDisposable
     private bool _previewActive;
     private const string WidgetSettingsKey = "board.widgetSettings";
     private Dictionary<Guid, string> _widgetSettings = new();
+    private readonly DesktopHostService? _desktop;
 
     public BoardViewModel(WidgetRegistry registry, IAppSettingsStore store, ITickService tick)
     {
@@ -43,6 +44,8 @@ public partial class BoardViewModel : ObservableObject, IDisposable
         Cards.CollectionChanged += OnCardsChanged;
         _tick.Tick += OnTick;
         RefreshAvailableWidgets();
+        _desktop = App.Services?.GetService(typeof(DesktopHostService)) as DesktopHostService;
+        _desktop?.SetBoardViewModel(this);
     }
 
     public List<BoardLayoutItem> CreateDefaultLayout()
@@ -67,8 +70,7 @@ public partial class BoardViewModel : ObservableObject, IDisposable
         if (_loadTask is { IsCompleted: true }) _loadCts?.Dispose();
         _loadCts = new CancellationTokenSource();
 
-var desktop = App.Services?.GetService(typeof(Services.DesktopHostService)) as Services.DesktopHostService;
-desktop?.ReturnAll(Cards);
+        _desktop?.ReturnAll(Cards);
 foreach (var existing in Cards.ToList()) existing.Widget?.Dispose();
 Cards.Clear();
 
@@ -87,7 +89,7 @@ Cards.Clear();
         {
             var def = _registry.Find(item.WidgetKey);
             if (def is null) continue;
-            Cards.Add(new BoardCardViewModel(item.Id, def.DisplayName, item.WidgetKey, def.DesignWidth, def.DesignHeight, item.CardHeight, item.ColumnSpan));
+            Cards.Add(new BoardCardViewModel(item.Id, def.DisplayName, item.WidgetKey, def.DesignWidth, def.DesignHeight, item.CardHeight, item.ColumnSpan, item.IsOnDesktop, item.DesktopLeft, item.DesktopTop, item.DesktopWidth, item.DesktopHeight));
         }
 
         RefreshAvailableWidgets();
@@ -124,7 +126,14 @@ Cards.Clear();
                         continue;
                     }
                     if (vm is null) card.IsLoadFailed = true;
-                    else AttachWidget(card, vm);
+                    else
+                    {
+                        AttachWidget(card, vm);
+                        if (card.IsOnDesktop)
+                        {
+                            _desktop?.SendToDesktop(card);
+                        }
+                    }
                 }
                 catch (Exception ex)
                 {
@@ -280,7 +289,7 @@ Cards.Clear();
         if (_previewActive) return;
         if (!_dirty) return;
 
-        var items = Cards.Select(c => new BoardLayoutItem(c.Id, c.WidgetKey, c.CardHeight, c.ColumnSpan)).ToList();
+        var items = Cards.Select(c => new BoardLayoutItem(c.Id, c.WidgetKey, c.CardHeight, c.ColumnSpan, c.IsOnDesktop, c.DesktopLeft, c.DesktopTop, c.DesktopWidth, c.DesktopHeight)).ToList();
         _store.Set("board.layout", JsonSerializer.Serialize(items));
 
         // Chỉ giữ settings của các thẻ còn trên Board (thẻ đã gỡ thì bỏ).
@@ -344,8 +353,7 @@ Cards.Clear();
         _loadCts?.Cancel();
         _debounce.Stop();
         if (_dirty) Flush();
-        var desktop = App.Services?.GetService(typeof(Services.DesktopHostService)) as Services.DesktopHostService;
-desktop?.ReturnAll(Cards);
+_desktop?.ReturnAll(Cards);
 foreach (var c in Cards) c.Widget?.Dispose();
         Cards.Clear();
     }

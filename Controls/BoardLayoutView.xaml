@@ -1,4 +1,4 @@
-<UserControl x:Class="MiniDashboard.Controls.BoardLayoutView"
+﻿<UserControl x:Class="MiniDashboard.Controls.BoardLayoutView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ctl="clr-namespace:MiniDashboard.Controls">
@@ -79,21 +79,17 @@
                                 IsBeingDragged="{Binding IsBeingDragged}"
                                 CardHeight="{Binding CardHeight}"
                                 DesignWidth="{Binding DesignWidth}" DesignHeight="{Binding DesignHeight}">
-                    <ctl:WidgetCardView.Style>
-                        <Style TargetType="ctl:WidgetCardView">
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding IsOnDesktop}" Value="True">
-                                    <Setter Property="Visibility" Value="Collapsed"/>
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </ctl:WidgetCardView.Style>
-                </ctl:WidgetCardView>
+                    </ctl:WidgetCardView>
             </DataTemplate>
           </ItemsControl.ItemTemplate>
           <ItemsControl.ItemContainerStyle>
             <Style TargetType="ContentPresenter">
               <Setter Property="ctl:MasonryPanel.ColumnSpan" Value="{Binding ColumnSpan}"/>
+              <Style.Triggers>
+                <DataTrigger Binding="{Binding IsOnDesktop}" Value="True">
+                  <Setter Property="Visibility" Value="Collapsed"/>
+                </DataTrigger>
+              </Style.Triggers>
             </Style>
           </ItemsControl.ItemContainerStyle>
         </ItemsControl>

@@ -22,7 +22,8 @@ public partial class App : Application
     private TrayService? _tray;
 
     protected override void OnStartup(StartupEventArgs e)
-    {ShutdownMode = ShutdownMode.OnMainWindowClose;
+    {
+        ShutdownMode = ShutdownMode.OnMainWindowClose;
         StartupTrace.Mark("App.OnStartup begin");
         base.OnStartup(e);
 
@@ -88,6 +89,13 @@ public partial class App : Application
             var window = Services.GetRequiredService<Views.MainWindow>();
             StartupTrace.Mark("MainWindow create end");
             MainWindow = window;
+
+            var desktop = Services.GetRequiredService<DesktopHostService>();
+            window.Closing += (_, args) =>
+            {
+                if (!args.Cancel) desktop.PrepareShutdown();
+            };
+
             StartupTrace.Mark("MainWindow Show begin");
             window.Show();
             StartupTrace.Mark("MainWindow Show end");
