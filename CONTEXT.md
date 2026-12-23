@@ -41,6 +41,7 @@ Mini-dashboard/widget for Windows, draggable to a secondary monitor, daily use.
 - `Models/ThemePreset.cs`: `ThemePreset(Id, Name, IsDark, BaseBg, Surface, Header, SolidBg, Accent, Text, Muted, Border)` and `ThemePresets.All` (8 presets: 5 Dark + 3 Light)
   - Dark: indigo (default), catppuccin, nord, matcha, amber. Light: paper, milk, latte
 - `AppSettings` stores `ThemeId` (default `indigo`) and `BgOpacity` (20..100); `App.xaml.cs` reloads both at startup
+- Độ trong suốt đang tạm tắt (opacity luôn 100%), UI thanh trượt ẩn.
 - `Services/ThemeService.ApplyTheme(themeId, opacityPercent)` creates new `SolidColorBrush` objects (avoids frozen brushes) and sets them in `Application.Current.Resources`:
   - `BgBrush`, `SurfaceBrush`: alpha follows opacity
   - `HeaderBrush`, `SolidBgBrush`: always opaque

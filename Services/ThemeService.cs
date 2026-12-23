@@ -64,7 +64,8 @@ public sealed class ThemeService : IThemeService
 
     public void ApplyTheme(string? themeId, int opacityPercent)
     {
-        opacityPercent = ClampOpacity(opacityPercent);
+        // tạm tắt độ trong suốt
+        opacityPercent = 100;
         var preset = FindOrDefault(themeId);
 
         byte alpha = (byte)Math.Round(opacityPercent / 100.0 * 255);

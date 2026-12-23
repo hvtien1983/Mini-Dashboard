@@ -22,7 +22,7 @@ public partial class App : Application
     private TrayService? _tray;
 
     protected override void OnStartup(StartupEventArgs e)
-    {
+    {ShutdownMode = ShutdownMode.OnMainWindowClose;
         StartupTrace.Mark("App.OnStartup begin");
         base.OnStartup(e);
 
@@ -54,7 +54,9 @@ public partial class App : Application
             sc.AddSingleton<IWidgetDefinition, WeatherDefinition>();
             sc.AddSingleton<IWidgetDefinition, SysMonitorDefinition>();
             sc.AddSingleton<IWidgetDefinition, YouTubeAudioDefinition>();
-            
+
+            sc.AddSingleton<MiniDashboard.Services.DesktopHostService>();
+
             sc.AddTransient<SettingsViewModel>();
             Services = sc.BuildServiceProvider();
             StartupTrace.Mark("DI configuration end");
@@ -90,7 +92,7 @@ public partial class App : Application
             window.Show();
             StartupTrace.Mark("MainWindow Show end");
 
-            _tray = new TrayService(window);
+            _tray = new TrayService(window, Services.GetRequiredService<DesktopHostService>());
             _tray.Initialize();
             StartupTrace.Mark("Tray initialize end");
             StartupTrace.Mark("App.OnStartup end");
@@ -105,9 +107,13 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
+        try { Services.GetRequiredService<DesktopHostService>().Close(); } catch { }
         _tray?.Dispose();
         try { Services.GetRequiredService<MainViewModel>().Board.Dispose(); } catch { }
         (Services as IDisposable)?.Dispose();
         base.OnExit(e);
     }
 }
+
+
+

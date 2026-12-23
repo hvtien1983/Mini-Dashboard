@@ -6,7 +6,7 @@
              HorizontalAlignment="Stretch"
              VerticalAlignment="Stretch"
             MinWidth="160"
-            MinHeight="340"
+            MinHeight="240"
              Foreground="{DynamicResource TextBrush}">
     <Border>
         <Border.Style>

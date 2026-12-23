@@ -1,16 +1,22 @@
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Controls;
 using Hardcodet.Wpf.TaskbarNotification;
 using MiniDashboard.Helpers;
+using MiniDashboard.Services;
 
 namespace MiniDashboard.Services;
 
 public sealed class TrayService : IDisposable
 {
     private readonly Window _window;
+    private readonly DesktopHostService _desktop;
     private TaskbarIcon? _icon;
 
-    public TrayService(Window window) => _window = window;
+    public TrayService(Window window, DesktopHostService desktop)
+    {
+        _window = window;
+        _desktop = desktop;
+    }
 
     public void Initialize()
     {
@@ -19,10 +25,14 @@ public sealed class TrayService : IDisposable
         var toggle = new MenuItem { Header = "Hiện / Ẩn" };
         toggle.Click += (_, _) => Toggle();
 
+        var desktopClock = new MenuItem { Header = "Ðồng hồ trên Desktop" };
+        desktopClock.Click += (_, _) => _desktop.ToggleClock();
+
         var exit = new MenuItem { Header = "Thoát" };
         exit.Click += (_, _) => _window.Close();
 
         menu.Items.Add(toggle);
+        menu.Items.Add(desktopClock);
         menu.Items.Add(new Separator());
         menu.Items.Add(exit);
 
@@ -55,3 +65,4 @@ public sealed class TrayService : IDisposable
         _icon = null;
     }
 }
+

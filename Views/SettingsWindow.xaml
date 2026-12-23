@@ -101,8 +101,8 @@
     <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" Padding="0,0,8,0">
       <StackPanel>
 
-        <TextBlock Text="Độ trong suốt" FontWeight="SemiBold"/>
-        <DockPanel Margin="0,8,0,0">
+        <TextBlock Text="Độ trong suốt" FontWeight="SemiBold" Visibility="Collapsed"/>
+        <DockPanel Margin="0,8,0,0" Visibility="Collapsed">
           <TextBlock DockPanel.Dock="Right" Width="44" TextAlignment="Right" VerticalAlignment="Center"
                      Text="{Binding OpacityText}" Foreground="{DynamicResource MutedBrush}"/>
           <Slider Minimum="20" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True"
@@ -110,7 +110,7 @@
         </DockPanel>
         <TextBlock Text="Áp dụng cho nền cửa sổ và các khối; thanh tiêu đề luôn đặc."
                    FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0"
-                   Foreground="{DynamicResource MutedBrush}"/>
+                   Foreground="{DynamicResource MutedBrush}" Visibility="Collapsed"/>
 
         <TextBlock Text="Màu nền cửa sổ" FontWeight="SemiBold" Margin="0,20,0,0"/>
         <ListBox ItemsSource="{Binding Themes}"
