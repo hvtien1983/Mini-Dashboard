@@ -160,7 +160,7 @@
                      FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0"
                      Foreground="{DynamicResource MutedBrush}" Visibility="Collapsed"/>
 
-         <Grid Margin="0,20,0,0">
+         <Grid Margin="0,20,0,0" Visibility="Collapsed">
            <Grid.ColumnDefinitions>
              <ColumnDefinition Width="*"/>
              <ColumnDefinition Width="12"/>
@@ -189,7 +189,34 @@
                          Foreground="{DynamicResource MutedBrush}"/>
             </StackPanel>
          </Grid>
+          <StackPanel x:Name="DesktopSection" Margin="0,20,0,0">
+            <TextBlock Text="Widget trên desktop" FontWeight="SemiBold"/>
+            <CheckBox Content="Khởi động cùng Windows" Margin="0,8,0,0"
+                      Foreground="{DynamicResource TextBrush}" IsChecked="{Binding AutoStartEnabled}"/>
+            <CheckBox Content="Liquid Glass" Margin="0,8,0,0"
+                      Foreground="{DynamicResource TextBrush}" IsChecked="{Binding GlassEnabled}"/>
 
+            <StackPanel IsEnabled="{Binding GlassEnabled}">
+              <DockPanel Margin="0,10,0,0">
+                <TextBlock Text="Độ trong lớp kính" Width="150"/>
+                <TextBlock DockPanel.Dock="Right" Text="{Binding Clarity}" Width="28" TextAlignment="Right"/>
+                <Slider Minimum="1" Maximum="5" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding Clarity}"/>
+              </DockPanel>
+              <DockPanel Margin="0,8,0,0">
+                <TextBlock Text="Độ đậm nền nội dung" Width="150"/>
+                <TextBlock DockPanel.Dock="Right" Text="{Binding PanelLevel}" Width="28" TextAlignment="Right"/>
+                <Slider Minimum="1" Maximum="5" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding PanelLevel}"/>
+              </DockPanel>
+              <DockPanel Margin="0,8,0,0">
+                <TextBlock Text="Bề rộng viền kính" Width="150"/>
+                <TextBlock DockPanel.Dock="Right" Text="{Binding Frame}" Width="28" TextAlignment="Right"/>
+                <Slider Minimum="10" Maximum="30" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding Frame}"/>
+              </DockPanel>
+            </StackPanel>
+
+            <TextBlock Text="Các mục này áp dụng ngay, không cần bấm Lưu." FontSize="11" Margin="0,6,0,0"
+                      Foreground="{DynamicResource MutedBrush}"/>
+          </StackPanel>
       </StackPanel>
     </ScrollViewer>
 

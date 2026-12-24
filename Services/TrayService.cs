@@ -34,8 +34,8 @@ public sealed class TrayService : IDisposable
         var settings = new MenuItem { Header = "Cài đặt" };
         settings.Click += (_, _) => (_window as Views.MainWindow)?.ShowSettings();
 
-        var autoStart = new MenuItem { Header = "Khởi động cùng Windows", IsCheckable = true };
-        autoStart.Click += (_, _) => AutoStart.Set(autoStart.IsChecked);
+        // var autoStart = new MenuItem { Header = "Khởi động cùng Windows", IsCheckable = true };
+        // autoStart.Click += (_, _) => AutoStart.Set(autoStart.IsChecked);
 
         var exit = new MenuItem { Header = "Thoát" };
         exit.Click += (_, _) => _window.Close();
@@ -45,10 +45,10 @@ public sealed class TrayService : IDisposable
         menu.Items.Add(returnAll);
         menu.Items.Add(new Separator());
         menu.Items.Add(settings);
-        menu.Items.Add(autoStart);
+        // menu.Items.Add(autoStart);
         menu.Items.Add(new Separator());
         menu.Items.Add(exit);
-        menu.Opened += (_, _) => autoStart.IsChecked = AutoStart.IsEnabled;
+        // menu.Opened += (_, _) => autoStart.IsChecked = AutoStart.IsEnabled;
 
         _icon = new TaskbarIcon
         {
