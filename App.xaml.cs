@@ -20,12 +20,17 @@ public partial class App : Application
 {
     public static IServiceProvider Services { get; private set; } = null!;
     private TrayService? _tray;
-
+    private SingleInstance? _single;
     protected override void OnStartup(StartupEventArgs e)
     {
         ShutdownMode = ShutdownMode.OnMainWindowClose;
         StartupTrace.Mark("App.OnStartup begin");
         base.OnStartup(e);
+        _single = SingleInstance.TryAcquire();
+        if (_single is null) { Shutdown(); return; }
+
+        // khi Windows tự chạy app, thư mục hiện hành là System32
+        System.IO.Directory.SetCurrentDirectory(AppContext.BaseDirectory);
 
         try
         {
@@ -96,9 +101,18 @@ public partial class App : Application
                 if (!args.Cancel) desktop.PrepareShutdown();
             };
 
-            StartupTrace.Mark("MainWindow Show begin");
-            window.Show();
-            StartupTrace.Mark("MainWindow Show end");
+            //StartupTrace.Mark("MainWindow Show begin");
+            //window.Show();
+            // tạo sẵn cửa sổ nhưng không hiện: app nằm ở tray
+            new System.Windows.Interop.WindowInteropHelper(window).EnsureHandle();
+            _single.OnActivate(() => Dispatcher.BeginInvoke(() =>
+            {
+                window.Show();
+                window.WindowState = WindowState.Normal;
+                window.Activate();
+            }));
+
+            //StartupTrace.Mark("MainWindow Show end");
 
             _tray = new TrayService(window, Services.GetRequiredService<DesktopHostService>());
             _tray.Initialize();
@@ -119,6 +133,7 @@ public partial class App : Application
         _tray?.Dispose();
         try { Services.GetRequiredService<MainViewModel>().Board.Dispose(); } catch { }
         (Services as IDisposable)?.Dispose();
+        _single?.Dispose();
         base.OnExit(e);
     }
 }

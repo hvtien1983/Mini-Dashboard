@@ -15,7 +15,7 @@ using System.Windows.Documents;
 public sealed class GlassBackdrop
 {
     private const double K = 0.5;           // thu nhỏ ảnh để làm mờ nhanh
-    private const int BlurRadius = 2;        // tăng = mờ hơn
+    private const int BlurRadius = 3;        // tăng = mờ hơn
     private const double FillAnchorY = 0.5;  // nếu kiểu Fill bị lệch dọc, thử 0.333
     private string _signature = "";
     private const string OffKey = "desktop.glassOff";
@@ -32,8 +32,8 @@ public sealed class GlassBackdrop
     private readonly MenuItem _menuItem = new() { Header = "Liquid Glass", IsCheckable = true };
     private static readonly Dictionary<string, BitmapSource> Cache = new();
     private Border? _surface; 
-    private const double Frame = 24;          // bề rộng viền kính
-    private const double PanelOpacity = 0.3; // độ đậm tấm nền nội dung
+    private const double Frame = 18;          // bề rộng viền kính
+    private const double PanelOpacity = 0.4; // độ đậm tấm nền nội dung
     private readonly DispatcherTimer _themeWatch = new() { Interval = TimeSpan.FromSeconds(2) };
     private Color _accentSource;
     private readonly Border _panel = new();

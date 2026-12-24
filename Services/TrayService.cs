@@ -2,7 +2,7 @@
 using System.Windows.Controls;
 using Hardcodet.Wpf.TaskbarNotification;
 using MiniDashboard.Helpers;
-using MiniDashboard.Services;
+using MiniDashboard.ViewModels;
 
 namespace MiniDashboard.Services;
 
@@ -20,26 +20,35 @@ public sealed class TrayService : IDisposable
 
     public void Initialize()
     {
-        var menu = new ContextMenu();
-
         var toggle = new MenuItem { Header = "Hiện / Ẩn" };
         toggle.Click += (_, _) => Toggle();
-
-        var exit = new MenuItem { Header = "Thoát" };
-        exit.Click += (_, _) => _window.Close();
 
         var returnAll = new MenuItem { Header = "Đưa tất cả về Dashboard" };
         returnAll.Click += (_, _) =>
         {
-            var board = App.Services?.GetService(typeof(MiniDashboard.ViewModels.MainViewModel)) as MiniDashboard.ViewModels.MainViewModel;
-            if (board?.Board is not null)
-                _desktop.ReturnAll(board.Board.Cards);
+            var main = App.Services?.GetService(typeof(MainViewModel)) as MainViewModel;
+            if (main?.Board is not null)
+                _desktop.ReturnAll(main.Board.Cards);
         };
 
+        var settings = new MenuItem { Header = "Cài đặt" };
+        settings.Click += (_, _) => (_window as Views.MainWindow)?.ShowSettings();
+
+        var autoStart = new MenuItem { Header = "Khởi động cùng Windows", IsCheckable = true };
+        autoStart.Click += (_, _) => AutoStart.Set(autoStart.IsChecked);
+
+        var exit = new MenuItem { Header = "Thoát" };
+        exit.Click += (_, _) => _window.Close();
+
+        var menu = new ContextMenu();
         menu.Items.Add(toggle);
         menu.Items.Add(returnAll);
         menu.Items.Add(new Separator());
+        menu.Items.Add(settings);
+        menu.Items.Add(autoStart);
+        menu.Items.Add(new Separator());
         menu.Items.Add(exit);
+        menu.Opened += (_, _) => autoStart.IsChecked = AutoStart.IsEnabled;
 
         _icon = new TaskbarIcon
         {
@@ -70,4 +79,3 @@ public sealed class TrayService : IDisposable
         _icon = null;
     }
 }
-

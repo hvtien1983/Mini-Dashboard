@@ -187,14 +187,41 @@ public partial class MainWindow : Window
 
         if (WindowState == WindowState.Normal) DragMove();
     }
+    private SettingsWindow? _settings;
 
-    private void Settings_Click(object sender, RoutedEventArgs e)
+    private void Settings_Click(object sender, RoutedEventArgs e) => ShowSettings();
+
+    public void ShowSettings()
     {
+        // đang mở rồi thì chỉ đưa lên trước
+        if (_settings is not null) { _settings.Activate(); return; }
+
         var vm = App.Services.GetRequiredService<SettingsViewModel>();
-        var win = new SettingsWindow(vm) { Owner = this };
-        WindowPlacement.PlaceBeside(win, this);
-        win.ShowDialog();
+        var win = new SettingsWindow(vm);
+
+        if (IsVisible && WindowState != WindowState.Minimized)
+        {
+            win.Owner = this;
+            WindowPlacement.PlaceBeside(win, this);
+        }
+        else
+        {
+            win.WindowStartupLocation = WindowStartupLocation.CenterScreen;
+        }
+        win.Loaded += (_, _) => win.Activate();
+
+        _settings = win;
+        try { win.ShowDialog(); }
+        finally { _settings = null; }
     }
+
+    // private void Settings_Click(object sender, RoutedEventArgs e)
+    // {
+    //     var vm = App.Services.GetRequiredService<SettingsViewModel>();
+    //     var win = new SettingsWindow(vm) { Owner = this };
+    //     WindowPlacement.PlaceBeside(win, this);
+    //     win.ShowDialog();
+    // }
 
     private void Pin_Click(object sender, RoutedEventArgs e)
     {
