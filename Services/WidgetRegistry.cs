@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using MiniDashboard.Core;
+using MiniDashboard.Core.Settings;
 using MiniDashboard.Helpers;
 using MiniDashboard.Models;
 
@@ -32,6 +33,8 @@ public sealed class WidgetRegistry
             return null;
         }
 
+        instance.Inputs = definition.Inputs;
+        instance.SettingsJson = WidgetSettings.Migrate(instance.SettingsJson, definition.MigrateSettings);
         var widget = definition.Create(_services, instance);
         StartupTrace.Mark($"Create {instance.WidgetKey} end");
         return widget;

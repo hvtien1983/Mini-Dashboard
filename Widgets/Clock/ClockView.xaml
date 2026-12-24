@@ -41,7 +41,7 @@
     </Viewbox>
 
     <!-- Kiểu kim: control tự scale theo ô -->
-    <ctl:AnalogClockControl Margin="8"
+    <ctl:AnalogClockControl Margin="8" ShowSecondHand="{Binding ShowSeconds}"
           Visibility="{Binding IsAnalog, Converter={StaticResource BoolToVis}}"/>
 
     <!-- Nút đổi kiểu số / kim: góc trên phải, chỉ hiện khi rê chuột vào ô -->

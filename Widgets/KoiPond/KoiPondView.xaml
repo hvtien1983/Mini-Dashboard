@@ -58,7 +58,7 @@
 
             <!-- Pond Canvas -->
             <Border Grid.Row="1"
-                    Background="#0E2431"
+                    Background="{Binding PondColor}"
                     BorderBrush="{DynamicResource BorderBrush}"
                     BorderThickness="1"
                     CornerRadius="10"
@@ -110,21 +110,16 @@
                 </TextBlock>
 
                 <Button Grid.Column="1"
-                        Content="{Binding FishCount, StringFormat='Cá: {0}'}"
+                        Content="{Binding FishCount}"
+                        ContentStringFormat="Cá: {0}"
                         Command="{Binding CycleFishCountCommand}"
-                        Foreground="{DynamicResource TextBrush}"
-                        Background="{DynamicResource SurfaceBrush}"
-                        BorderBrush="{DynamicResource BorderBrush}"
-                        Padding="8,4"
+                        Style="{DynamicResource WidgetBtn}"
                         Margin="0,0,6,0" />
 
                 <Button Grid.Column="2"
                         Content="Thả mồi"
                         Command="{Binding FeedFishCommand}"
-                        Foreground="{DynamicResource AccentBrush}"
-                        Background="{DynamicResource SurfaceBrush}"
-                        BorderBrush="{DynamicResource AccentBrush}"
-                        Padding="10,4" />
+                        Style="{DynamicResource WidgetBtn}" />
             </Grid>
         </Grid>
     </Border>

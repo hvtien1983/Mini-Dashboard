@@ -10,6 +10,7 @@ public class AppDbContext : DbContext
     public DbSet<DashboardPage> Pages => Set<DashboardPage>();
     public DbSet<WidgetInstance> WidgetInstances => Set<WidgetInstance>();
     public DbSet<AppSetting> AppSettings => Set<AppSetting>();
+    public DbSet<PersonalDay> PersonalDays => Set<PersonalDay>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -31,6 +32,13 @@ public class AppDbContext : DbContext
             e.HasIndex(x => new { x.PageId, x.SortOrder });
             e.Property(x => x.WidgetKey).HasMaxLength(64).IsRequired();
             e.Property(x => x.SettingsJson).IsRequired();
+        });
+
+        b.Entity<PersonalDay>(e =>
+        {
+            e.ToTable("PersonalDays");
+            e.HasQueryFilter(x => x.DeletedAtUtc == null);
+            e.Property(x => x.Title).HasMaxLength(PersonalDay.MaxTitleLength).IsRequired();
         });
 
         b.Entity<AppSetting>(e =>
