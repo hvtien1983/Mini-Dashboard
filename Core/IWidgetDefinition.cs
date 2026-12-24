@@ -22,4 +22,8 @@ public interface IWidgetDefinition
     /// <summary>Kích thước "thiết kế" của widget. Khung Pane scale widget theo tỉ lệ này.</summary>
     double DesignWidth => 300;
     double DesignHeight => 200;
+
+    /// <summary>Cỡ cửa sổ nhỏ nhất khi widget ở desktop. Đặt đủ lớn để các nút chính luôn hiện đủ.</summary>
+    double MinDesktopWidth => 220;
+    double MinDesktopHeight => 140;
 }

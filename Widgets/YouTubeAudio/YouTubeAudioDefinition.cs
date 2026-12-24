@@ -13,6 +13,8 @@ public sealed class YouTubeAudioDefinition : IWidgetDefinition
 
     public double DesignWidth => 320;
     public double DesignHeight => 360;
+    public double MinDesktopWidth => 240;
+    public double MinDesktopHeight => 280;
 
     public WidgetViewModelBase Create(IServiceProvider services, WidgetInstance instance)
         => new YouTubeAudioViewModel(instance);

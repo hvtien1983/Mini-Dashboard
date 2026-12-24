@@ -13,6 +13,8 @@ public sealed class KoiPondDefinition : IWidgetDefinition
     public bool AllowMultiple => false;
     public double DesignWidth => 320;
     public double DesignHeight => 250;
+    public double MinDesktopWidth => 240;
+    public double MinDesktopHeight => 200;
 
     public const string FishCount = "fishcount";
     public const string SwimSpeed = "swimspeed";

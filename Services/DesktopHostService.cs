@@ -42,8 +42,16 @@ public sealed class DesktopHostService : IDisposable
         _offsetIndex++;
         int idx = _offsetIndex;
 
-        double w = card.DesktopWidth > 0 ? card.DesktopWidth : Math.Max(220, card.DesignWidth);
-        double h = card.DesktopHeight > 0 ? card.DesktopHeight : Math.Max(180, card.CardHeight);
+        var def = (App.Services?.GetService(typeof(WidgetRegistry)) as WidgetRegistry)?.Find(card.WidgetKey);
+        if (def is not null)
+        {
+            window.MinWidth = def.MinDesktopWidth;
+            window.MinHeight = def.MinDesktopHeight;
+        }
+
+        // Cỡ đã lưu từ trước có thể nhỏ hơn cỡ tối thiểu
+        double w = Math.Max(window.MinWidth, card.DesktopWidth > 0 ? card.DesktopWidth : card.DesignWidth);
+        double h = Math.Max(window.MinHeight, card.DesktopHeight > 0 ? card.DesktopHeight : Math.Max(180, card.CardHeight));
         window.Width = w;
         window.Height = h;
 
@@ -124,6 +132,8 @@ public sealed class DesktopHostService : IDisposable
 
     public void CloseAll()
     {
+        // Khi thoát, hàm này chạy lần hai từ Dispose, lúc App.Services đã bị huỷ
+        if (_windows.Count == 0) return;
         _closingAll = true;
         foreach (var w in _windows.Values.ToList())
         {
