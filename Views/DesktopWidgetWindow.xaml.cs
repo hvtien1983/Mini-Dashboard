@@ -34,15 +34,26 @@ public partial class DesktopWidgetWindow : Window
         ContextMenu = menu;
     }
 
-    // ScrollViewer cho nội dung cao vô hạn nên widget FillPane không biết chiều cao cửa sổ (mặt kim bị cắt).
-    // Giữ đúng chiều cao nhìn thấy; chỉ cuộn khi cửa sổ thấp hơn MinHeight của widget.
+    // ScrollViewer cho nội dung cao vô hạn nên widget không biết chiều cao cửa sổ (mặt kim, hồ cá bị cắt).
+    // FillPane: đúng bằng phần nhìn thấy, widget tự cuộn bên trong. Còn lại: thu phóng cả khung như trên Board.
     private void FitToWindow()
     {
         var presenter = VisualTreeHelper.GetChildrenCount(Host) > 0 ? VisualTreeHelper.GetChild(Host, 0) : null;
         var view = presenter is not null && VisualTreeHelper.GetChildrenCount(presenter) > 0
             ? VisualTreeHelper.GetChild(presenter, 0) as FrameworkElement
             : null;
-        if (view is null || (Widget is not IFillPaneWidget && !PaneHints.GetFillPane(view))) return;
-        Host.Height = Math.Max(Scroller.ActualHeight, view.MinHeight);
+        if (view is null || Scroller.ActualWidth <= 0 || Scroller.ActualHeight <= 0) return;
+
+        if (Widget is IFillPaneWidget || PaneHints.GetFillPane(view))
+        {
+            view.MinHeight = 0;   // MinHeight dành cho thẻ Board; giữ lại ở đây sẽ sinh hai thanh cuộn lồng nhau
+            Host.Height = Scroller.ActualHeight;
+        }
+        else if (view.Width > 0 && view.Height > 0)
+        {
+            double scale = Math.Min(Scroller.ActualWidth / view.Width, Scroller.ActualHeight / view.Height);
+            view.LayoutTransform = new ScaleTransform(scale, scale);
+            Host.Height = Scroller.ActualHeight;
+        }
     }
 }
