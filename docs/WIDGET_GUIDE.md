@@ -1,22 +1,23 @@
 # WIDGET_GUIDE: quy tắc tạo widget cho Mini Dashboard
 
-Cập nhật 22/12/2026, khớp code hiện tại (GmailInbox, SysMonitor, Weather, Clock, KoiPond, YouTubeAudio). Đọc kèm `CONTEXT.md` (ngữ cảnh ngắn) và `ARCHITECTURE.md` (thiết kế). Tài liệu này là luật cho mọi widget mới; người và AI (Kilo) đều phải tuân theo.
+Cập nhật 24/12/2026, khớp code hiện tại (GmailInbox, SysMonitor, Weather, Clock, KoiPond, YouTubeAudio). Đọc kèm `CONTEXT.md` (ngữ cảnh ngắn) và `ARCHITECTURE.md` (thiết kế). Tài liệu này là luật cho mọi widget mới; người và AI (Kilo) đều phải tuân theo.
 
 ## 1. Mô hình hiện tại
 
-- Cửa sổ có hai chế độ bố cục, chọn trong Cài đặt: **Pane** (1 hoặc 2 ô, mỗi ô một widget chọn bằng ComboBox ở góc dưới trái) và **Board** (nhiều widget cùng lúc, xếp thành thẻ theo cột kiểu Pinterest — `MasonryPanel`/`WidgetCardView`/`BoardViewModel`). **Mọi widget phải chạy đúng ở cả hai chế độ**, không riêng Pane.
-- Widget có thể xuất hiện ở nhiều ô/thẻ cùng lúc, và `AllowMultiple` cho phép nhiều instance. Mỗi instance có settings riêng (`Instance.SettingsJson`).
-- Kích thước ô nhỏ nhất thực tế: cửa sổ tối thiểu Dọc 320×420, Ngang 480×300. Khi chia đôi Pane, mỗi ô chỉ còn khoảng 320×190 (chia trên/dưới) hoặc 240×260 (chia trái/phải). Trong Board, thẻ hẹp nhất bằng `MasonryPanel.MinColumnWidth` và có thể cao hơn `CardHeight` mặc định nếu `MinHeight` của chính widget đòi hỏi. **Widget phải dùng được ở khoảng 220×180.**
+- Dashboard chỉ có bố cục **Board** (`MasonryPanel`/`WidgetCardView`/`BoardViewModel`). Pane đã tắt.
+- Mọi widget có thể được đưa **ra desktop** thành cửa sổ riêng, thường ở chế độ Liquid Glass. **Widget phải chạy đúng trên cả Board và Desktop.**
+- Mỗi instance có settings riêng (`Instance.SettingsJson`).
+- **Widget phải dùng được ở khoảng 220×180.** Trên desktop, viền kính còn lấy thêm 10 đến 30 mỗi phía.
 
 ## 2. Checklist ngắn (mọi widget mới)
 
 1. Nằm trong `Widgets/<Tên>/`, namespace `MiniDashboard.Widgets.<Tên>`.
 2. View chạy **FillPane**: có `ctl:PaneHints.FillPane="True"` **và** ViewModel implement `IFillPaneWidget`. Không `Width`/`Height` cứng, chỉ `MinWidth`/`MinHeight`.
 3. Khung ngoài là `<Border>` định nghĩa `Border.Style` inline (xem mẫu mục 6), **không** dùng `{DynamicResource WidgetCard}` trực tiếp vì trigger `IsInCard` của các widget thực tế phải đặt đủ `Padding="0"` (lỗi thiếu Padding đã gặp ở SysMonitor/Weather).
-4. Chỉ `{DynamicResource}` cho màu. Không hard-code màu, không `StaticResource` cho brush.
+4. Chỉ `{DynamicResource}` cho màu, kể cả chữ. Không hard-code, không `StaticResource` cho brush, không tự vẽ nền đặc (mục 6b).
 5. Không dùng Button/ComboBox/ScrollBar mặc định của Windows. Dùng style `Widget*` (mục 8).
 6. Constructor ViewModel không có hiệu ứng phụ: không gọi mạng, không `SaveSettings`, không bật timer.
-7. Chỉ làm việc khi đang hiện (`OnShown`/`OnHidden`). Ẩn thì dừng timer, huỷ tác vụ.
+7. Chỉ làm việc khi đang hiện (`OnShown`/`OnHidden`). Widget ở desktop luôn được coi là đang hiện.
 8. Mạng: có timeout, có huỷ, có thời gian chờ sau lỗi. Không thử lại mỗi giây.
 9. Dữ liệu người dùng đã lưu có thể lỗi thời: không `First()` trên danh sách, luôn có đường lùi (mẫu `WeatherCities.Resolve`).
 10. Không logic nghiệp vụ trong code-behind (chỉ xử lý giao diện thuần).
@@ -193,6 +194,16 @@ Quy ước dùng màu:
 - Trong code C#, không tạo `SolidColorBrush` cố định và không giữ tham chiếu brush lâu dài (brush bị thay object khi đổi theme). Dùng `SetResourceReference`.
 - `Opacity` chỉ dùng cho hiệu ứng (hover, nhấn, tắt), không dùng để tự pha màu.
 
+## 6b. Chạy đúng trên Desktop và Liquid Glass
+
+Ở chế độ kính, cửa sổ desktop ghi đè cục bộ các brush: chữ trắng, `AccentBrush` được làm sáng, `SurfaceBrush` trong suốt, `BgBrush` và `BorderBrush` trắng mờ, `SolidBgBrush` tối. Widget không cần biết mình đang ở đâu, miễn là:
+
+- Mọi màu đi qua `DynamicResource`. Màu cứng sẽ thành chữ đen chìm vào kính.
+- Nền lớn dùng `SurfaceBrush` hoặc `BgBrush`. Nền đặc tự vẽ sẽ che kính (ngoại lệ có chủ ý: hồ cá KoiPond).
+- Trigger `IsInCard` đầy đủ: cửa sổ desktop cũng đặt `IsInCard`.
+- Không dựa vào `Unloaded` để dừng việc lâu dài (vd phát nhạc): khi chuyển Board ↔ Desktop, View được gỡ và tạo lại, **ViewModel giữ nguyên**. Trạng thái cần giữ phải nằm ở ViewModel hoặc Service.
+- Không giả định widget nằm trong cửa sổ chính (`Application.Current.MainWindow`).
+
 ## 7. Style và control dùng chung (Themes/PaneStyles.xaml)
 
 | Style | Áp cho | Mô tả |
@@ -217,7 +228,7 @@ Cách dùng: `Style="{DynamicResource WidgetBtn}"`. Không đặt `Background`, 
 - `AnalogClockControl`: đồng hồ kim tự co giãn theo ô, DP `ShowSecondHand`, `SmoothSecond`. Tự dừng timer khi ẩn.
 - `GaugeControl`, `SparklineControl`: dùng trong SysMonitor (CPU/RAM gauge, sparkline 60s).
 - `PaneHints` và `IFillPaneWidget`: bật chế độ FillPane.
-- `WidgetHost.IsInCard`: attached property gán bởi `WidgetCardView` khi widget nằm trong Board, dùng để bỏ viền/bo góc/nền/padding.
+- `WidgetHost.IsInCard`: attached property gán bởi `WidgetCardView` và cửa sổ desktop, dùng để bỏ viền/bo góc/nền/padding.
 
 Khi viết control mới: đặt trong `Controls/`, namespace `MiniDashboard.Controls`, không phụ thuộc ViewModel của widget nào, cấu hình bằng DependencyProperty, tự co giãn (không `Width`/`Height` cứng), màu theo mục 6, dừng timer và animation khi `!IsVisible` hoặc `Unloaded`.
 
@@ -253,16 +264,15 @@ Văn bản giao diện bằng tiếng Việt, ngày giờ theo `vi-VN` (vd `dd/M
 
 ## 12. Kiểm thử thủ công trước khi coi là xong
 
-1. Chạy ở cả theme tối và theme sáng (ví dụ indigo và paper); độ trong suốt 100% và 20%.
-2. Cửa sổ nhỏ nhất ở Dọc và Ngang; bật chia đôi (cả chia trên/dưới và trái/phải): nội dung không vỡ, cuộn được.
-3. Phóng to cửa sổ: nội dung giãn hợp lý, không dồn một góc.
-4. Thu xuống tray: CPU về gần 0%, không còn gọi mạng hay chạy animation.
-5. Mở lại: dữ liệu hiện ngay, tự làm mới nếu đã cũ.
-6. Ngắt mạng: có thông báo lỗi, không gọi lại liên tục. Có mạng lại: bấm làm mới hoặc chờ là hồi phục.
-7. Thoát và mở lại app: lựa chọn của widget vẫn còn.
-8. Kéo sang màn hình phụ có DPI khác: chữ và nét vẫn nét, không lệch.
-9. Rê chuột lên mọi nút và ComboBox: hover, nhấn, không viền chấm focus.
-10. Thêm widget vào Board và kéo thả/resize: nội dung không bị cắt, thẻ không để lại khoảng trắng (kiểm tra `Padding="0"` trong trigger `IsInCard`).
+1. Theme tối và theme sáng (vd Carbon Ice và Glacier Blue).
+2. Thẻ Board hẹp và thấp: nội dung không vỡ, cuộn được.
+3. Đưa ra desktop: bật và tắt Liquid Glass, kéo góc đổi cỡ, không còn mảng nền đặc hay chữ đen.
+4. Đưa về Dashboard: trạng thái giữ nguyên, không tải lại.
+5. Thu Dashboard xuống tray: widget trên Board dừng, widget trên desktop vẫn chạy.
+6. Ngắt mạng: có thông báo lỗi, không gọi lại liên tục; có mạng thì hồi phục.
+7. Thoát và mở lại: lựa chọn, vị trí, cỡ vẫn còn.
+8. Màn hình phụ khác DPI: chữ nét, kính khớp hình nền.
+9. Hover mọi nút và ComboBox: không viền chấm focus.
 
 ## 13. Điều không được làm (lỗi đã gặp thật)
 
@@ -282,6 +292,7 @@ Văn bản giao diện bằng tiếng Việt, ngày giờ theo `vi-VN` (vd `dd/M
 | Trigger `ctl:WidgetHost.IsInCard` chỉ đặt `Margin="0"` mà quên `Padding="0"` | `Padding` gốc (8) vẫn còn hiệu lực dù Margin đã về 0, để lại khoảng trắng quanh nội dung trong Board (gặp ở SysMonitor/Weather, GmailInbox đặt đủ cả hai nên không bị) |
 | `ResizeStrip`/vùng kéo đè lên cạnh thẻ đặt trong một `RowDefinition` riêng | Hàng đó luôn chiếm không gian layout dù nền trong suốt, để lại dải trống cố định dưới mọi thẻ Board; phải đặt đè lên (`VerticalAlignment="Bottom"`, không `RowDefinition` riêng) |
 | Ẩn thẻ Board bằng `Visibility="Collapsed"`/`Hidden` trong lúc đang có control con giữ `Mouse Capture` | Gỡ phần tử khỏi cây trực quan khiến WPF tự huỷ Capture ngay lập tức, thao tác kéo/resize kết thúc đột ngột; dùng `Opacity=0` + `IsHitTestVisible=False` thay vì Collapsed |
+| Màu chữ hoặc nền cứng trong widget | Không đổi theo theme và kính trên desktop |
 | `ObservableCollection` đổi thứ tự bằng `RemoveAt`+`Insert` khi phần tử là widget đang hiển thị | WPF coi là xoá-rồi-thêm, huỷ container cũ (chạy lại `OnHidden`/`OnShown`); dùng `ObservableCollection<T>.Move` |
 
 ## 14. Mẫu prompt Kilo cho một bước
@@ -308,7 +319,7 @@ Một widget mới thường gồm: (1) style hoặc control dùng chung còn th
 | KoiPond | Đã có | Nền hồ luôn tối để cá nổi trên cả theme sáng |
 | GmailInbox | Đã có | FillPane, OAuth chỉ đọc; `Border.Style` inline đặt đủ `Padding="0"` trong trigger `IsInCard` |
 | Weather | Đã có | Open-Meteo, 34 tỉnh/thành, FillPane, icon và nhiệt độ theo `AccentBrush`, làm mới 15 phút |
-| SysMonitor | Đã có | CPU/RAM gauge, Mạng ↓/↑ + tốc độ đọc Ổ đĩa, sparkline 60s; FillPane; chạy đúng trong cả Pane và Board |
+| SysMonitor | Đã có | CPU/RAM gauge, Mạng ↓/↑ + tốc độ đọc Ổ đĩa, sparkline 60s; FillPane; chạy đúng trên Board và Desktop |
 | YouTubeAudio | Đã có | FillPane |
 | Todo, Pomodoro, Pet, Garden, Relax | Kế hoạch | Xem ARCHITECTURE mục 7 và 10 |
 
@@ -477,4 +488,4 @@ public partial class FooView : UserControl
 
 ### Bước 6: Build và kiểm thử
 
-Chạy `dotnet build -c Debug` và `dotnet build -c Release`, phải 0 error. Sau đó kiểm thử theo mục 12 (cả Pane lẫn Board, cả theme tối lẫn sáng, thu mở tray, ngắt mạng).
+Chạy `dotnet build -c Debug` và `dotnet build -c Release`, phải 0 error. Sau đó kiểm thử theo mục 12 (cả Board lẫn Desktop, cả theme tối lẫn sáng, thu mở tray, ngắt mạng).

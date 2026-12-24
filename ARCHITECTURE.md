@@ -6,7 +6,7 @@
 
 Widget/dashboard nhỏ cho Windows (mặc định 360×540, resize được), kéo sang màn hình phụ, chạy cả ngày.
 
-- Nền tảng: .NET 10 WPF, MVVM với CommunityToolkit.Mvvm, DPI PerMonitorV2, 8 theme preset (Dark/Light) kèm độ trong suốt nền chỉnh được.
+- Nền tảng: .NET 10 WPF, MVVM với CommunityToolkit.Mvvm, DPI PerMonitorV2, 10 theme preset (Dark/Light). Widget nằm trên Board hoặc ra desktop với giao diện Liquid Glass.
 - Mục tiêu vận hành: nhẹ khi rảnh (CPU gần 0%), mở nhanh, dữ liệu lưu local.
 - Ngoài phạm vi hiện tại: tài khoản người dùng của app, cloud, đồng bộ. Đăng nhập Google chỉ phục vụ widget Gmail và chỉ có quyền đọc.
 
@@ -14,14 +14,15 @@ Widget/dashboard nhỏ cho Windows (mặc định 360×540, resize được), k�
 
 | Khái niệm | Ý nghĩa |
 |---|---|
-| **Pane** (`PaneView`) | Một ô hiển thị đúng một widget. Cửa sổ có 1 hoặc 2 Pane (`PaneLayoutView`), chia dọc/ngang bằng `GridSplitter`. Chọn widget qua ComboBox ở góc dưới trái ô. |
-| **Board** (`BoardLayoutView`) | Chế độ bố cục thứ hai (chọn trong Cài đặt, thay cho Pane): nhiều widget cùng lúc, xếp thành thẻ (`WidgetCardView`) theo cột kiểu Pinterest (`MasonryPanel`). Kéo thả sắp xếp, đổi cỡ, thêm/gỡ từng widget. Xem mục 8b. |
+| **Pane** (`PaneView`) | **Đã tắt** (code còn giữ). Bố cục 1 hoặc 2 ô trước đây. |
+| **Board** (`BoardLayoutView`) | Bố cục duy nhất của Dashboard: các thẻ widget (`WidgetCardView`) xếp theo cột (`MasonryPanel`). Xem mục 8b. |
+| **Widget trên Desktop** | Thẻ Board được đưa ra cửa sổ riêng. Xem mục 8c, 8d. |
 | **Page** (`DashboardPage`) | Một tab. Có tiêu đề, icon, thứ tự. Chứa nhiều widget. |
 | **Widget definition** (`IWidgetDefinition`) | Loại widget, đăng ký trong code (vd `clock`, `sysmon`, `pet`). |
 | **Widget instance** (`WidgetInstance`) | Một widget cụ thể nằm trong một Page, lưu trong DB cùng `SettingsJson`. Một loại có thể có nhiều instance (vd 2 đồng hồ khác múi giờ). |
 | **Service dùng chung** | Tick, số liệu hệ thống, thưởng/xu, tray, trạng thái cửa sổ, theme. |
 
-Giao diện hiện tại không có thanh tab: mỗi Pane chọn trực tiếp một widget (xem mục 8). Mô hình Page/tab ở trên là thiết kế ban đầu. Các Page mặc định theo thiết kế: **Info**, **Tasks**, **Companion** (thú cưng + vườn cây), **Relax**.
+Giao diện hiện tại không có thanh tab. Mô hình Page/tab ở trên là thiết kế ban đầu. Các Page mặc định theo thiết kế: **Info**, **Tasks**, **Companion** (thú cưng + vườn cây), **Relax**.
 
 ## 3. Cấu trúc thư mục
 
@@ -87,8 +88,9 @@ Service dùng chung:
 - **SystemMetricsService** — lấy mẫu CPU/RAM/Disk/Net mỗi giây một lần, chia sẻ cho mọi widget, có bộ đệm vòng 60 mẫu cho sparkline.
 - **RewardService** — nghe message, ghi sổ xu và XP.
 - **WindowStateService** — lưu vị trí/kích thước/Topmost vào `settings.json`.
-- **TrayService** — icon khay hệ thống: Hiện/Ẩn, Thoát.
-- **ThemeService** — áp theme preset và độ trong suốt lúc chạy (xem mục 8).
+- **TrayService** — menu khay: Hiện/Ẩn, Đưa tất cả về Dashboard, Cài đặt, Thoát; double-click mở Dashboard.
+- **DesktopHostService**, **WallpaperService** — xem mục 8c, 8d.
+- **ThemeService** — áp theme preset lúc chạy (độ trong suốt đang tạm tắt, xem mục 8).
 
 ## 5. Cơ sở dữ liệu local (SQLite + EF Core 10)
 
@@ -109,7 +111,7 @@ Service dùng chung:
 
 | Bảng | Mục đích | Cột chính |
 |---|---|---|
-| `AppSettings` | cài đặt khóa-giá trị: cờ seed, theme (`ThemeId`, mặc định `indigo`), độ trong suốt nền (`BgOpacity`, 20–100), tùy chọn bố cục (hướng màn hình, chia đôi cửa sổ). Chi tiết khóa: xem `Models/AppSettings.cs` | Key (PK), Value, UpdatedAtUtc |
+| `AppSettings` | cài đặt khóa-giá trị: theme, `board.layout`, `board.widgetSettings`, `desktop.*` (mục 8d). Khoá cũ của độ trong suốt và Pane còn giữ | Key (PK), Value, UpdatedAtUtc |
 | `Pages` | các tab | Title, Icon, SortOrder |
 | `WidgetInstances` | widget trong tab | PageId, WidgetKey, SortOrder, Size, SettingsJson |
 | `TodoItems` | việc cần làm | Title, Note, IsDone, DueAtUtc, Priority, SortOrder, CompletedAtUtc |
@@ -200,7 +202,8 @@ Vòng lặp chơi: làm việc (Todo, Pomodoro) → nhận xu → mua thức ăn
 - Chỉ widget đang hiển thị làm việc trong `OnTick` (cờ bật bởi `OnShown`, tắt bởi `OnHidden`); vd Gmail chỉ poll khi đang hiện.
 - Ghi DB debounce; không ghi mỗi giây.
 - Backup DB mỗi tuần, giữ 5 bản; có nút xuất JSON.
-- Chỉ chạy một bản (Mutex); tùy chọn tự khởi động cùng Windows (khóa Run trong registry).
+- Chỉ chạy một bản (`Helpers/SingleInstance`): mở lần hai thì bản đang chạy hiện Dashboard. Khởi động cùng Windows (`Helpers/AutoStart`, khoá Run) bật trong Cài đặt.
+- App khởi động nền ở tray, không hiện Dashboard (`EnsureHandle`).
 - Thu nhỏ = `Hide()` và luôn có tray icon để mở lại.
 
 **TitleBar** (cửa sổ `WindowStyle=None`, tự vẽ):
@@ -212,7 +215,7 @@ Vòng lặp chơi: làm việc (Todo, Pomodoro) → nhận xu → mua thức ăn
 - Double-click TitleBar để phóng to/khôi phục; đang phóng to thì không kéo cửa sổ.
 - `settings.json` luôn lưu cỡ và vị trí **thường** (qua `RestoreBounds`); app luôn khởi động ở cỡ thường.
 
-**Bố cục Pane** (`Controls/PaneLayoutView.xaml`, `Controls/PaneView.xaml`):
+**Bố cục Pane — đã tắt, giữ lại để tham khảo** (`Controls/PaneLayoutView.xaml`, `Controls/PaneView.xaml`):
 
 - `PaneLayoutView` gồm `PaneA`, `Splitter` (`GridSplitter`, style `PaneSplitter`, `ResizeBehavior=PreviousAndNext`) và `PaneB`. Splitter và `PaneB` chỉ hiện khi bật "Chia đôi cửa sổ"; chia dọc hay ngang theo cài đặt "Hướng màn hình".
 - `PaneView` gồm vùng hiển thị widget và ComboBox chọn widget (style `PaneComboBox`) đè lên góc dưới trái. ComboBox chỉ hiện khi rê chuột vào ô hoặc khi đang mở danh sách.
@@ -224,20 +227,10 @@ Vòng lặp chơi: làm việc (Todo, Pomodoro) → nhận xu → mua thức ăn
 
 **Theme** (`Models/ThemePreset.cs`, `Services/ThemeService.cs`):
 
-- `ThemePreset(Id, Name, IsDark, BaseBg, Surface, Header, SolidBg, Accent, Text, Muted, Border)` và danh sách `ThemePresets.All` gồm 8 preset (5 Dark + 3 Light):
+- `ThemePreset(Id, Name, IsDark, BaseBg, Surface, Header, SolidBg, Accent, Text, Muted, Border)` và `ThemePresets.All` gồm 10 preset: Carbon Ice, Deep Ocean, Pine Grove, Ember Roast, Plum Neon (tối); Glacier Blue, Jade Mist, Honey Linen, Rose Clay, Iris Veil (sáng). Id và mã màu: xem `Models/ThemePreset.cs`.
 
-| Id | Tên | Chế độ | Accent |
-|---|---|---|---|
-| `indigo` | Midnight Indigo (mặc định) | Dark | `#7C5CFC` |
-| `catppuccin` | Catppuccin Mocha | Dark | `#B7BDF8` |
-| `nord` | Nordic Frost | Dark | `#38BDF8` |
-| `matcha` | Matcha Moss | Dark | `#34D399` |
-| `amber` | Warm Amber Night | Dark | `#F59E0B` |
-| `paper` | Paper Cloud | Light | `#4F46E5` |
-| `milk` | Warm Milk | Light | `#D97706` |
-| `latte` | Latte Brown | Light | `#9A5B32` |
 
-- `AppSettings` lưu `ThemeId` (mặc định `indigo`) và `BgOpacity` (20–100). Lúc khởi động `App.xaml.cs` nạp lại cả hai.
+- `AppSettings` lưu `ThemeId` và `BgOpacity`; độ trong suốt đang tạm tắt, `ApplyTheme` luôn dùng 100%. Dashboard dùng theme chọn trong app, không theo theme Windows.
 - `ThemeService.ApplyTheme(themeId, opacityPercent)` tạo `SolidColorBrush` mới (tránh ghi đè brush đã bị `IsFrozen`) rồi gán vào `Application.Current.Resources`. Mọi cửa sổ dùng `{DynamicResource}` nên đổi ngay:
   - `BgBrush`, `SurfaceBrush`: kênh Alpha theo `opacityPercent`.
   - `HeaderBrush` (TitleBar), `SolidBgBrush` (cửa sổ phụ): luôn đặc.
@@ -245,14 +238,14 @@ Vòng lặp chơi: làm việc (Todo, Pomodoro) → nhận xu → mua thức ăn
 
 **SettingsWindow** (`Views/SettingsWindow.xaml`, `ViewModels/SettingsViewModel.cs`):
 
-- Xem trước trực tiếp: đổi theme hoặc kéo thanh độ trong suốt gọi ngay `ThemeService.ApplyTheme`. Chỉ ghi DB khi bấm **Lưu**; bấm **Hủy** hoặc đóng cửa sổ khi chưa lưu thì hoàn tác về theme và độ trong suốt ban đầu.
+- Theme: xem trước trực tiếp, chỉ ghi DB khi bấm **Lưu**. Mục "Widget trên desktop" (khởi động cùng Windows, Liquid Glass và 3 thanh chỉnh, `DesktopSettingsViewModel`) áp dụng ngay.
 - Khung giống `MainWindow`: `WindowStyle=None`, `AllowsTransparency=True`, `Background=Transparent`, nền/viền theo `{DynamicResource}`, TitleBar cao 36px dùng `HeaderBrush`, kéo bằng `DragMove()`, nút đóng ✕ dùng style `HeaderBtn`.
-- Danh sách 8 theme xếp lưới 2 cột × 4 hàng (`UniformGrid Columns="2"`), mỗi ô có chấm màu xem trước (`BaseBg`, `Surface`, `Accent`) và tên theme.
-- "Hướng màn hình" (Dọc/Ngang) và "Chia đôi cửa sổ" nằm chung một hàng 2 cột.
+- Danh sách theme xếp lưới 2 cột, mỗi ô có 3 chấm màu và tên.
+- Mục "Hướng màn hình", "Bố cục", "Chia đôi cửa sổ" và độ trong suốt đang ẩn. Giá trị hướng đã lưu vẫn quyết định cỡ tối thiểu của Dashboard.
 
-## 8b. Chế độ Board (nhiều widget, bố cục kiểu Pinterest)
+## 8b. Board (bố cục kiểu Pinterest)
 
-Bên cạnh Pane, cửa sổ có thể chuyển sang chế độ Board: nhiều widget cùng hiện, xếp thành thẻ theo cột tự co giãn. Chọn trong `SettingsWindow` (nhóm "Bố cục": Pane / Board), lưu vào `AppSettings.LayoutMode` (`"pane"` mặc định hoặc `"board"`), áp dụng khi bấm Lưu.
+Board là bố cục duy nhất: `LayoutMode` luôn hiểu là `board` (kể cả giá trị `pane` cũ trong DB).
 
 **Dựng view theo chế độ**
 
@@ -293,12 +286,53 @@ Kéo `ResizeStrip` ở cạnh dưới: chiều cao nhảy theo nấc 30px (`Math
 
 Style `WidgetCard` (`Themes/PaneStyles.xaml`) có `Trigger Property="ctl:WidgetHost.IsInCard" Value="True"` (đặt bởi `WidgetCardView` trên phần tử gốc, thừa kế xuống mọi widget bên trong) để bỏ viền/bo góc/nền khi widget nằm trong thẻ Board thay vì trong Pane. Trigger này phải đặt cả `BorderThickness="0"`, `CornerRadius="0"`, `Background="Transparent"`, `Margin="0"` **và** `Padding="0"`. Thiếu dòng `Padding` sẽ để lại khoảng trắng quanh nội dung dù Margin đã về 0 — widget nào tự định nghĩa `Border.Style` riêng (không `BasedOn="{StaticResource WidgetCard}"`, như GmailInbox) phải tự khai báo đủ cả năm Setter này trong Trigger của chính nó.
 
+## 8c. Widget trên Desktop
+
+Mỗi widget trên Board có thể ra desktop thành cửa sổ riêng (chuột phải tiêu đề thẻ → **Đến Desktop**) và quay về (chuột phải cửa sổ → **Về Dashboard**, Alt+F4, hoặc tray **Đưa tất cả về Dashboard**).
+
+| Thành phần | Vai trò |
+|---|---|
+| `Services/DesktopHostService` | Mở/đóng cửa sổ, lưu vị trí và cỡ, giữ tick khi còn widget ở desktop (`TickService.KeepAlive`) |
+| `Views/DesktopWidgetWindow` | Cửa sổ không viền chứa một widget |
+| `Helpers/DesktopPin` | Ghim cửa sổ xuống đáy (`HWND_BOTTOM`), ẩn khỏi Alt+Tab |
+| `Helpers/ScreenBounds` | Vị trí đã lưu nằm ngoài mọi màn hình thì đưa về màn hình chính |
+
+Luật vòng đời:
+
+- **Dùng lại đúng ViewModel đang chạy**, không tạo mới, không Dispose khi chuyển chỗ.
+- Thẻ không bị xoá khỏi `Cards`: cờ `IsOnDesktop` làm thẻ ẩn, `MasonryPanel` bỏ qua hoàn toàn.
+- `IsOnDesktop`, `DesktopLeft/Top/Width/Height` nằm trong `BoardLayoutItem` (khoá `board.layout`).
+- Thoát app không được coi là "Về Dashboard": `PrepareShutdown()` chạy khi cửa sổ chính bắt đầu đóng (WPF đóng mọi cửa sổ **trước** `OnExit`).
+- `DesktopHostService` không xin `MainViewModel` từ DI khi đang khởi động (từng gây đệ quy vô hạn); `BoardViewModel` tự truyền tham chiếu vào.
+- Resize chỉ ở góc dưới phải, tay nắm trong suốt. Dashboard vẫn resize từ mọi cạnh.
+- Win+D ẩn widget cùng các app khác (hành vi hiện tại).
+
+## 8d. Liquid Glass
+
+Chỉ áp dụng cho widget trên desktop. Kính được **giả lập từ hình nền**: không thấy icon hay cửa sổ khác phía sau, không khớp với hình nền động.
+
+| Thành phần | Vai trò |
+|---|---|
+| `Helpers/WallpaperService` | Đọc hình nền (`IDesktopWallpaper`), làm mờ, dùng chung cho mọi cửa sổ; kiểm tra thay đổi mỗi 2 giây khi có widget bật kính |
+| `Helpers/GlassLens` | Khúc xạ ở mép, tách màu, viền bắt sáng (tính bằng C#, không shader); bán kính góc `OuterRadius` |
+| `Helpers/GlassBackdrop` | Ghép các lớp kính vào cửa sổ, ghi đè brush cục bộ (chữ trắng + màu nhấn theme) |
+
+Lớp từ dưới lên: ảnh khúc xạ → lớp phủ → tấm nền tối đỡ nội dung → viền sáng → nội dung widget.
+
+| Khoá `AppSettings` | Ý nghĩa | Mặc định |
+|---|---|---|
+| `desktop.glass` | Công tắc chung (`0` là tắt) | bật |
+| `desktop.glassOff` | Id các widget tắt riêng | rỗng |
+| `desktop.glassClarity` | Độ trong lớp kính, 1 đến 5 | 3 |
+| `desktop.glassPanel` | Độ đậm nền nội dung, 1 đến 5 | 3 |
+| `desktop.glassFrame` | Bề rộng viền kính, 10 đến 30 | 16 |
+
 ## 9. Quy ước code
 
 - C# 14, `Nullable` bật, file-scoped namespace, namespace = `MiniDashboard.<Thư mục>`.
 - MVVM: `ObservableObject`, `[ObservableProperty]`, `[RelayCommand]`; không đặt logic nghiệp vụ trong code-behind.
 - Màu/brush lấy từ `DynamicResource` (khóa `BgBrush`, `SurfaceBrush`, `HeaderBrush`, `SolidBgBrush`, `AccentBrush`, `TextBrush`, `MutedBrush`, `BorderBrush`; định nghĩa mặc định ở `Themes/DarkTheme.xaml`, `ThemeService` ghi đè lúc chạy), không hard-code.
-- Widget muốn lấp đầy Pane: dùng `PaneHints.FillPane` hoặc `IFillPaneWidget`, và không đặt `Width`/`Height` cứng ở View (mục 8).
+- Widget lấp đầy thẻ: dùng `PaneHints.FillPane` và `IFillPaneWidget`, không đặt `Width`/`Height` cứng. Luật để chạy đúng trên desktop: `WIDGET_GUIDE.md` mục 6b.
 - Không commit thông tin bí mật: `Resources/credentials.json`, token Gmail.
 - Entity kế thừa `EntityBase`; giờ lưu DB là UTC.
 - Tên `DashboardPage` (không dùng `Page`, trùng `System.Windows.Controls.Page`).
@@ -316,7 +350,10 @@ Style `WidgetCard` (`Themes/PaneStyles.xaml`) có `Trigger Property="ctl:WidgetH
 | 1e | Widget Weather, Clock kiểu kim, bộ style dùng chung (`WidgetBtn`, `WidgetComboBox`, `ThinScrollBar`, `WidgetCard`) | — | [x] |
 | 1f | Widget SysMonitor + `Gauge`/`Sparkline` + `SystemMetricsService`; bố cục CPU+RAM hàng trên, Mạng+tốc độ đọc Ổ đĩa hàng dưới | — | [x] |
 | 1g | Chế độ Board: `LayoutMode` (pane/board) trong Cài đặt, `MasonryPanel`, `WidgetCardView`, `BoardLayoutView`/`BoardViewModel`; nạp widget tuần tự (loading spinner); thêm/gỡ widget (nút "+" nổi); kéo thả sắp xếp (mô hình chỉ xếp lại lúc thả, placeholder viền đứt); đổi cỡ thẻ (kéo cạnh dưới, nấc 30px); lưu bố cục trong `AppSettings.BoardLayout`. Xem mục 8b | B-1 đến B-7 (không có file KILO_PHASE riêng, từng bước gửi trực tiếp) | [x] |
+| 1h | Bỏ Pane, chỉ còn Board; tạm tắt độ trong suốt | T-1, T-2 | [x] |
+| 1i | Widget trên Desktop: chuyển qua lại, lưu vị trí/cỡ | D-1 đến D-4 | [x] |
+| 1j | Liquid Glass, khởi động nền ở tray, một bản duy nhất, tự khởi động, mục Cài đặt mới | D-5 trở đi | [x] |
 | 2 | Todo + Pomodoro + `RewardService` + sổ xu | chưa viết | [ ] |
 | 3 | Pet (MVP emoji) | chưa viết | [ ] |
 | 4 | Garden | chưa viết | [ ] |
-| 5 | Relax, backup DB, autostart, single-instance | chưa viết | [ ] |
+| 5 | Relax, backup DB | chưa viết | [ ] |
