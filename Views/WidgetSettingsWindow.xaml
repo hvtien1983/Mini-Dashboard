@@ -45,8 +45,17 @@
         <TextBlock Text="{Binding Desc}" Style="{StaticResource InputDesc}"/>
         <TextBox Grid.Column="1" Width="64" Text="{Binding Text}" TextAlignment="Right"
                  Style="{DynamicResource WidgetTextBox}"/>
-        <TextBlock Grid.Column="2" Text="{Binding Unit}" MinWidth="28" Margin="6,0,0,0" VerticalAlignment="Center"
-                   Style="{DynamicResource WidgetCaption}"/>
+        <TextBlock Grid.Column="2" Text="{Binding Unit}" MinWidth="28" Margin="6,0,0,0" VerticalAlignment="Center">
+          <TextBlock.Style>
+            <Style TargetType="TextBlock" BasedOn="{StaticResource WidgetCaption}">
+              <Style.Triggers>
+                <DataTrigger Binding="{Binding Unit}" Value="">
+                  <Setter Property="Visibility" Value="Collapsed"/>
+                </DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </TextBlock.Style>
+        </TextBlock>
         <Slider Grid.Row="1" Grid.ColumnSpan="3" Margin="0,6,0,0"
                 Minimum="{Binding Min, Mode=OneWay}" Maximum="{Binding Max, Mode=OneWay}"
                 TickFrequency="{Binding Step, Mode=OneWay}" IsSnapToTickEnabled="True"
