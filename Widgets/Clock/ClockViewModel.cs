@@ -10,7 +10,6 @@ namespace MiniDashboard.Widgets.Clock;
 public partial class ClockViewModel : WidgetViewModelBase, IFillPaneWidget
 {
     private static readonly CultureInfo Vi = CultureInfo.GetCultureInfo("vi-VN");
-    private readonly ClockSettings _settings;
 
     [ObservableProperty]
     private string _timeText = "";
@@ -20,8 +19,6 @@ public partial class ClockViewModel : WidgetViewModelBase, IFillPaneWidget
 
     public ClockViewModel(WidgetInstance instance) : base(instance)
     {
-        IsAnalog = GetSettings<ClockSettings>().UseAnalog;
-        _settings = GetSettings<ClockSettings>();
         Update(DateTime.UtcNow);
     }
 
@@ -32,24 +29,25 @@ public partial class ClockViewModel : WidgetViewModelBase, IFillPaneWidget
     private void Update(DateTime nowUtc)
     {
         var local = nowUtc.ToLocalTime();
-        string fmt = _settings.Use24Hour
-            ? (_settings.ShowSeconds ? "HH:mm:ss" : "HH:mm")
-            : (_settings.ShowSeconds ? "h:mm:ss tt" : "h:mm tt");
+        string fmt = Settings.GetText(ClockDefinition.TimeType) == "24"
+            ? (ShowSeconds ? "HH:mm:ss" : "HH:mm")
+            : (ShowSeconds ? "h:mm:ss tt" : "h:mm tt");
         TimeText = local.ToString(fmt, CultureInfo.InvariantCulture);
         DateText = local.ToString("dddd, dd/MM/yyyy", Vi);
     }
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsDigital))]
-    private bool _isAnalog;
 
+    public bool IsAnalog => Settings.GetText(ClockDefinition.Face) == "analog";
     public bool IsDigital => !IsAnalog;
+    public bool ShowSeconds => Settings.GetText(ClockDefinition.TimeFormat) == "hh:mm:ss";
+
+    protected override void OnSettingChanged(string name)
+    {
+        OnPropertyChanged(nameof(IsAnalog));
+        OnPropertyChanged(nameof(IsDigital));
+        OnPropertyChanged(nameof(ShowSeconds));
+        Update(DateTime.UtcNow);
+    }
 
     [RelayCommand]
-    private void ToggleAnalog()
-    {
-        IsAnalog = !IsAnalog;
-        var s = GetSettings<ClockSettings>();
-        s.UseAnalog = IsAnalog;
-        SaveSettings(s);
-    }
+    private void ToggleAnalog() => Settings.Set(ClockDefinition.Face, IsAnalog ? "digital" : "analog");
 }

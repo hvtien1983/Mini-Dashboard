@@ -14,7 +14,6 @@ namespace MiniDashboard.Widgets.SysMonitor;
 
 public sealed partial class SysMonitorViewModel : WidgetViewModelBase, IFillPaneWidget
 {
-    private readonly SysMonitorSettings _settings;
     private readonly IServiceProvider? _services;
     private bool _isShown;
     private PerformanceCounter? _cpuCounter;
@@ -29,8 +28,6 @@ public sealed partial class SysMonitorViewModel : WidgetViewModelBase, IFillPane
     public SysMonitorViewModel(WidgetInstance instance, IServiceProvider? services = null) : base(instance)
     {
         _services = services;
-        _settings = GetSettings<SysMonitorSettings>();
-        // Chỉ đọc settings — không gán property, không timer, không SaveSettings.
     }
 
     // ── Bindable properties ──────────────────────────────────────────────
@@ -53,7 +50,7 @@ public sealed partial class SysMonitorViewModel : WidgetViewModelBase, IFillPane
 
     public ObservableCollection<ProcessInfoItem> TopProcesses { get; } = new();
 
-    public bool ShowTopProcesses => _settings.ShowTopProcesses;
+    public bool ShowTopProcesses => Settings.GetBool(SysMonitorDefinition.ShowTopProcesses);
 
     // ── Lifecycle ────────────────────────────────────────────────────────
 
@@ -164,11 +161,11 @@ public sealed partial class SysMonitorViewModel : WidgetViewModelBase, IFillPane
             NetSparkline = _netHistory.ToArray();
 
             // Top processes (disabled - commented out in View)
-            // if (_settings.ShowTopProcesses)
+            // if (ShowTopProcesses)
             //     RefreshTopProcesses();
 
             // High CPU message (debounce)
-            if (CpuPercent >= _settings.HighCpuThreshold)
+            if (CpuPercent >= Settings.GetNumber(SysMonitorDefinition.HighCpuThreshold))
             {
                 if (!_highCpuSent)
                 {
@@ -243,7 +240,7 @@ public sealed partial class SysMonitorViewModel : WidgetViewModelBase, IFillPane
     {
         try
         {
-            var count = Math.Clamp(_settings.TopProcessCount, 3, 8);
+            var count = Settings.GetInt(SysMonitorDefinition.TopProcessCount);
             var list = Process.GetProcesses()
                 .Where(p =>
                 {

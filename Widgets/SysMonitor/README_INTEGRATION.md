@@ -12,7 +12,6 @@ Widgets/SysMonitor/
   SysMonitorDefinition.cs
   SysMonitorViewModel.cs
   SysMonitorView.xaml(+.cs)
-  SysMonitorSettings.cs
   SysMonitorModels.cs
 ```
 

@@ -9,6 +9,7 @@ A compact Windows desktop widget/dashboard built with C# and WPF on .NET 10. Des
 - Board layout: masonry columns, drag to reorder, resize cards, add/remove widgets
 - Desktop widgets: send any card to the desktop (right-click its title), drag, resize from the bottom-right corner, position and size are remembered
 - Liquid Glass for desktop widgets, simulated from your wallpaper, with adjustable clarity, panel strength and frame width
+- Per-widget settings window (⚙ on the card, or right-click)
 - Starts in the system tray, single instance, optional start with Windows
 - Widgets: Clock, Gmail Inbox, Koi Pond, Weather, System Monitor, YouTube Audio (planned: todo, pomodoro, pet, garden, relax)
 - Local data in SQLite, DPI-aware (PerMonitorV2)

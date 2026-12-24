@@ -6,6 +6,7 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="Themes/DarkTheme.xaml"/>
                 <ResourceDictionary Source="Themes/PaneStyles.xaml"/>
+                <ResourceDictionary Source="Themes/InputStyles.xaml"/>
                 <ResourceDictionary Source="Resources/WidgetTemplates.xaml"/>
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>

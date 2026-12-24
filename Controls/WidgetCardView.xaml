@@ -100,11 +100,24 @@
             <TextBlock Grid.Column="0" Text="{Binding Title, ElementName=Root}"
                        Foreground="{DynamicResource TextBrush}" FontSize="10"
                        VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-            <Button Grid.Column="1" Content="✕"
-                    Style="{DynamicResource CardCloseBtn}"
-                    Margin="0,0,4,0"
-                    Click="RemoveBtn_Click" ToolTip="Xoá widget"
-                    FocusVisualStyle="{x:Null}"/>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="0,0,4,0">
+              <Button Content="⚙" Click="SettingsBtn_Click" ToolTip="Cài đặt widget" Margin="0,0,2,0">
+                <Button.Style>
+                  <Style TargetType="Button" BasedOn="{StaticResource CardCloseBtn}">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                    <Style.Triggers>
+                      <DataTrigger Binding="{Binding Widget.HasSettings, ElementName=Root}" Value="True">
+                        <Setter Property="Visibility" Value="Visible"/>
+                      </DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </Button.Style>
+              </Button>
+              <Button Content="✕"
+                      Style="{DynamicResource CardCloseBtn}"
+                      Click="RemoveBtn_Click" ToolTip="Xoá widget"
+                      FocusVisualStyle="{x:Null}"/>
+            </StackPanel>
           </Grid>
         </Grid>
 

@@ -32,6 +32,15 @@ public static class WindowPlacement
         child.Top = top;
     }
 
+    /// <summary>Dành cho cửa sổ tự co theo nội dung: gọi khi đã Loaded, lúc chiều cao thật đã biết.</summary>
+    public static void KeepOnScreen(Window child, Window owner)
+    {
+        Rect work = GetWorkAreaDip(owner);
+        child.MaxHeight = work.Height;
+        double height = Math.Min(child.ActualHeight, work.Height);
+        child.Top = Math.Clamp(child.Top, work.Top, work.Bottom - height);
+    }
+
     private static Rect GetWorkAreaDip(Window owner)
     {
         var hwnd = new WindowInteropHelper(owner).Handle;

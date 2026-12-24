@@ -16,7 +16,7 @@ Cập nhật 24/12/2026, khớp code hiện tại (GmailInbox, SysMonitor, Weath
 3. Khung ngoài là `<Border>` định nghĩa `Border.Style` inline (xem mẫu mục 6), **không** dùng `{DynamicResource WidgetCard}` trực tiếp vì trigger `IsInCard` của các widget thực tế phải đặt đủ `Padding="0"` (lỗi thiếu Padding đã gặp ở SysMonitor/Weather).
 4. Chỉ `{DynamicResource}` cho màu, kể cả chữ. Không hard-code, không `StaticResource` cho brush, không tự vẽ nền đặc (mục 6b).
 5. Không dùng Button/ComboBox/ScrollBar mặc định của Windows. Dùng style `Widget*` (mục 8).
-6. Constructor ViewModel không có hiệu ứng phụ: không gọi mạng, không `SaveSettings`, không bật timer.
+6. Constructor ViewModel không có hiệu ứng phụ: không gọi mạng, không `Settings.Set`, không bật timer.
 7. Chỉ làm việc khi đang hiện (`OnShown`/`OnHidden`). Widget ở desktop luôn được coi là đang hiện.
 8. Mạng: có timeout, có huỷ, có thời gian chờ sau lỗi. Không thử lại mỗi giây.
 9. Dữ liệu người dùng đã lưu có thể lỗi thời: không `First()` trên danh sách, luôn có đường lùi (mẫu `WeatherCities.Resolve`).
@@ -28,10 +28,9 @@ Cập nhật 24/12/2026, khớp code hiện tại (GmailInbox, SysMonitor, Weath
 
 ```
 Widgets/<Tên>/
-  <Tên>Definition.cs    IWidgetDefinition
+  <Tên>Definition.cs    IWidgetDefinition, đăng ký các input cài đặt (mục 4b)
   <Tên>ViewModel.cs     WidgetViewModelBase (+ IFillPaneWidget)
   <Tên>View.xaml(.cs)   UserControl, FillPane
-  <Tên>Settings.cs      class có giá trị mặc định, lưu vào Instance.SettingsJson
   <Tên>Models.cs        DTO và item hiển thị (nếu cần)
 ```
 
@@ -39,6 +38,7 @@ Widgets/<Tên>/
 
 ```csharp
 using MiniDashboard.Core;
+using MiniDashboard.Core.Settings;
 using MiniDashboard.Models;
 
 namespace MiniDashboard.Widgets.Foo;
@@ -54,6 +54,15 @@ public sealed class FooDefinition : IWidgetDefinition
     // Chỉ là kích thước dự phòng; widget FillPane không dùng khung thiết kế này.
     public double DesignWidth => 280;
     public double DesignHeight => 360;
+
+    public const string DemoText = "demotext";
+    public const string DemoNumber = "demonumber";
+
+    public IReadOnlyList<WidgetInput> Inputs { get; } =
+    [
+        WidgetInput.Text(DemoText, "Lời chào", "Xin chào"),
+        WidgetInput.Number(DemoNumber, "Số lượng", 5, min: 1, max: 10),
+    ];
 
     public WidgetViewModelBase Create(IServiceProvider services, WidgetInstance instance)
         => new FooViewModel(instance);
@@ -88,14 +97,12 @@ namespace MiniDashboard.Widgets.Foo;
 
 public sealed partial class FooViewModel : WidgetViewModelBase, IFillPaneWidget
 {
-    private readonly FooSettings _settings;
     private bool _isShown;
 
     public FooViewModel(WidgetInstance instance) : base(instance)
     {
-        _settings = GetSettings<FooSettings>();
-        // Chỉ đọc settings và gán FIELD (vd _selectedCity = x). Không gán property
-        // (sẽ kích hoạt OnXxxChanged), không gọi mạng, không SaveSettings.
+        // Chỉ đọc Settings và gán FIELD (vd _selectedCity = x). Không gán property
+        // (sẽ kích hoạt OnXxxChanged), không gọi mạng, không Settings.Set.
     }
 
     public override void OnShown()  { _isShown = true;  /* tải nếu dữ liệu cũ */ }
@@ -104,7 +111,7 @@ public sealed partial class FooViewModel : WidgetViewModelBase, IFillPaneWidget
     {
         if (!_isShown) return; // việc nhẹ, mỗi giây
     }
-    public override void Dispose()  { _isShown = false; base.Dispose(); }
+    protected override void OnDispose() { _isShown = false; }
 }
 ```
 
@@ -112,9 +119,57 @@ Quy tắc:
 
 - `OnTick` chạy mỗi giây cho mọi widget đang có. Phải rẻ: chỉ so sánh thời gian rồi quyết định có làm việc nặng hay không.
 - Thay đổi dữ liệu từ luồng nền phải qua `Dispatcher.InvokeAsync`. Kiểm tra `CancellationToken` trước khi áp kết quả.
-- Settings: `GetSettings<T>()` (class có `new()`), `SaveSettings(value)`. Ghi khi người dùng đổi lựa chọn hoặc khi có dữ liệu mới đáng lưu, **không ghi mỗi giây**.
+- Cài đặt: đăng ký và dùng theo mục 4b. Ghi khi người dùng đổi lựa chọn hoặc khi có dữ liệu mới đáng lưu, **không ghi mỗi giây**.
 - Dữ liệu lưu trong settings có thể do phiên bản cũ ghi. Khi đổi danh sách lựa chọn, thêm hàm `Resolve` có đường lùi (tên cũ → tên mới → gần nhất/mặc định). Mẫu: `WeatherCities.Resolve`.
 - `Dispose` huỷ `CancellationTokenSource` và bỏ đăng ký mọi sự kiện/message.
+
+## 4b. Cài đặt của widget
+
+Widget **đăng ký** các giá trị mình dùng trong `Definition.Inputs`. Dashboard tự dựng cửa sổ cài đặt, tự lưu theo từng thẻ, tự kiểm tra giá trị. Người dùng mở bằng nút ⚙ trên thẻ, hoặc chuột phải → **Cài đặt widget** (cả trên desktop). Không ghi cứng trong code những thông số người dùng có thể muốn đổi.
+
+```csharp
+// ClockDefinition.cs
+public const string TimeType = "timetype";
+public const string TimeFormat = "timeformat";
+
+public IReadOnlyList<WidgetInput> Inputs { get; } =
+[
+    WidgetInput.List(TimeType, "Kiểu giờ", [new("12", "12 giờ"), new("24", "24 giờ")], defaultValue: "24"),
+    WidgetInput.List(TimeFormat, "Định dạng", ["hh:mm", "hh:mm:ss"], defaultValue: "hh:mm:ss"),
+];
+```
+
+| Kiểu | Khai báo | Đọc | Ô nhập |
+|---|---|---|---|
+| Chữ | `WidgetInput.Text(name, desc, "mặc định")` | `Settings.GetText(name)` | Ô chữ |
+| Số | `WidgetInput.Number(name, desc, 15, min: 5, max: 120, step: 5, unit: "phút")` | `GetNumber` / `GetInt` | Ô số, thêm thanh trượt khi có đủ min và max |
+| Có/không | `WidgetInput.YesNo(name, desc, true)` | `GetBool` | Công tắc |
+| Danh sách | `WidgetInput.List(name, desc, ["a", "b"])`; không ghi `defaultValue` thì lấy mục đầu tiên | `GetText` (Value của mục) | ComboBox |
+| Màu | `WidgetInput.Color(name, desc, "#0E2431")` | `GetText` (`#RRGGBB`) | Ô mã màu, bảng màu nhanh, bảng màu Windows |
+
+Mọi kiểu đều nhận thêm `hint:` (chú thích nhỏ bên dưới) và `.AsHidden()`.
+
+Trong ViewModel:
+
+```csharp
+var minutes = Settings.GetInt(FooDefinition.Minutes);   // lấy
+Settings.Set(FooDefinition.Minutes, 30);                // sửa: tự lưu, cửa sổ đang mở tự cập nhật
+
+protected override void OnSettingChanged(string name)   // chạy khi đổi, từ cửa sổ hoặc từ Settings.Set
+{
+    if (name == FooDefinition.Minutes) OnPropertyChanged(nameof(MinutesText));
+}
+```
+
+Quy tắc:
+
+- Tên input viết thường, khai báo bằng `const` trong Definition và dùng lại hằng đó. Tên không phân biệt hoa thường. Đọc tên chưa đăng ký sẽ ném exception.
+- Dữ liệu widget tự nhớ (vd mức vui vẻ của cá, thư đã thấy) cũng đăng ký, thêm `.AsHidden()`: không hiện trong cửa sổ và không bị "Đặt lại mặc định" xoá.
+- Chỉ đăng ký input hiện ra khi nó có tác dụng thật.
+- Giá trị trong `Get...` luôn hợp lệ: dữ liệu hỏng trả về mặc định, số bị kéo về khoảng min/max. Không cần kiểm tra lại.
+- Đổi tên input hoặc cách lưu: viết `MigrateSettings` trong Definition để chuyển giá trị cũ, rồi **xoá khoá cũ** (nếu không, "Đặt lại mặc định" sẽ bị giá trị cũ ghi đè ở lần mở sau). Mẫu: `ClockDefinition`, `WeatherDefinition`.
+- Thêm kiểu input mới: `WidgetInputType` + hàm tạo trong `WidgetInput`, lớp con của `WidgetInputViewModel`, `DataTemplate` trong `Views/WidgetSettingsWindow.xaml`.
+- `GetSettings<T>`/`SaveSettings` là cách cũ, đã đánh dấu `Obsolete`. Không dùng chung với `Settings` trong một widget.
 
 ## 5. Giao diện: FillPane là mặc định
 
@@ -204,7 +259,7 @@ Quy ước dùng màu:
 - Không dựa vào `Unloaded` để dừng việc lâu dài (vd phát nhạc): khi chuyển Board ↔ Desktop, View được gỡ và tạo lại, **ViewModel giữ nguyên**. Trạng thái cần giữ phải nằm ở ViewModel hoặc Service.
 - Không giả định widget nằm trong cửa sổ chính (`Application.Current.MainWindow`).
 
-## 7. Style và control dùng chung (Themes/PaneStyles.xaml)
+## 7. Style và control dùng chung (Themes/PaneStyles.xaml, Themes/InputStyles.xaml)
 
 | Style | Áp cho | Mô tả |
 |---|---|---|
@@ -213,6 +268,9 @@ Quy ước dùng màu:
 | `WidgetComboBox` | `ComboBox` | Ô chọn gọn cao 24, dropdown nền `SolidBgBrush`, thanh cuộn mảnh |
 | `WidgetComboBoxItem` | `ComboBoxItem` | Đã gắn sẵn trong `WidgetComboBox`, không cần tự gán |
 | `ThinScrollBar` | `ScrollBar` | **Ngầm định cho toàn app**: thanh cuộn mảnh (vùng bấm 8px, thân thấy 5px), không cần gán |
+| `WidgetTextBox`, `WidgetSlider` | `TextBox`, `Slider` | Ô nhập cao 24, thanh trượt mảnh |
+| `WidgetToggle` | `CheckBox` | Công tắc gạt, không có chữ kèm (`InputStyles.xaml`) |
+| `WidgetSwatch` | `Button` | Ô màu 20×20, màu lấy từ `Background` (`InputStyles.xaml`) |
 | `WidgetCard` | `Border` | Khung thẻ ngoài của widget (Padding nhỏ ≤8) |
 | `WidgetSectionTitle` | `TextBlock` | Tiêu đề mục: 12 SemiBold `TextBrush` |
 | `WidgetCaption` | `TextBlock` | Chữ phụ: 11 `MutedBrush` |
@@ -250,7 +308,7 @@ Văn bản giao diện bằng tiếng Việt, ngày giờ theo `vi-VN` (vd `dd/M
 
 ## 10. Dữ liệu và bí mật
 
-- Cấu hình riêng từng instance: class settings với giá trị mặc định, lưu qua `SaveSettings`. Thêm thuộc tính mới luôn kèm giá trị mặc định để settings cũ vẫn đọc được.
+- Cấu hình riêng từng instance: đăng ký input, xem mục 4b. Gỡ thẻ là mất cài đặt của thẻ đó, nên nội dung quan trọng của người dùng phải lưu chỗ khác.
 - Dữ liệu người dùng lớn hoặc có quan hệ: bảng SQLite theo quy ước ARCHITECTURE mục 5 (Id GUID, UTC, xóa mềm). Dữ liệu tĩnh (danh sách, bảng giá) để trong `Resources/Data/*.json` hoặc hằng trong code, không lưu vào DB.
 - Không commit bí mật (`Resources/credentials.json`, token). Token lưu file trong `%LocalAppData%\MiniDashboard\`.
 
@@ -309,16 +367,16 @@ Việc cần làm: <các việc đánh số; đoạn code quan trọng dán nguy
 Xong thì trả lời đúng một dòng: "Bước X-1 đã xong giờ đợi prompt bước X-2".
 ```
 
-Một widget mới thường gồm: (1) style hoặc control dùng chung còn thiếu, (2) Models/Settings/Definition + đăng ký, (3) ViewModel, (4) View FillPane, (5) cập nhật `CONTEXT.md`, `README.md`, `ARCHITECTURE.md`.
+Một widget mới thường gồm: (1) style hoặc control dùng chung còn thiếu, (2) Models/Definition kèm Inputs + đăng ký, (3) ViewModel, (4) View FillPane, (5) cập nhật `CONTEXT.md`, `README.md`, `ARCHITECTURE.md`.
 
 ## 15. Trạng thái widget hiện tại
 
 | Widget | Trạng thái | Ghi chú |
 |---|---|---|
-| Clock | Đã có | Kiểu số hoặc kim (nút 🕒, lưu `ClockSettings.UseAnalog`); FillPane |
+| Clock | Đã có | Mặt số hoặc kim (nút 🕒 hoặc cửa sổ cài đặt), 12/24 giờ, có/không giây; FillPane |
 | KoiPond | Đã có | Nền hồ luôn tối để cá nổi trên cả theme sáng |
 | GmailInbox | Đã có | FillPane, OAuth chỉ đọc; `Border.Style` inline đặt đủ `Padding="0"` trong trigger `IsInCard` |
-| Weather | Đã có | Open-Meteo, 34 tỉnh/thành, FillPane, icon và nhiệt độ theo `AccentBrush`, làm mới 15 phút |
+| Weather | Đã có | Open-Meteo, 34 tỉnh/thành, FillPane, icon và nhiệt độ theo `AccentBrush`, chu kỳ làm mới chỉnh được (mặc định 15 phút) |
 | SysMonitor | Đã có | CPU/RAM gauge, Mạng ↓/↑ + tốc độ đọc Ổ đĩa, sparkline 60s; FillPane; chạy đúng trên Board và Desktop |
 | YouTubeAudio | Đã có | FillPane |
 | Todo, Pomodoro, Pet, Garden, Relax | Kế hoạch | Xem ARCHITECTURE mục 7 và 10 |
@@ -327,24 +385,16 @@ Một widget mới thường gồm: (1) style hoặc control dùng chung còn th
 
 Làm theo thứ tự, mỗi bước chạy `dotnet build` phải 0 error trước khi sang bước tiếp theo.
 
-### Bước 1: Tạo thư mục và file Settings
+### Bước 1: Tạo thư mục
 
-`Widgets/Foo/FooSettings.cs`
-```csharp
-namespace MiniDashboard.Widgets.Foo;
+Tạo `Widgets/Foo/`.
 
-public sealed class FooSettings
-{
-    public string DemoText { get; set; } = "Xin chào";
-    public int DemoNumber { get; set; } = 0;
-}
-```
-
-### Bước 2: Tạo file Definition
+### Bước 2: Tạo file Definition và đăng ký input cài đặt
 
 `Widgets/Foo/FooDefinition.cs`
 ```csharp
 using MiniDashboard.Core;
+using MiniDashboard.Core.Settings;
 using MiniDashboard.Models;
 
 namespace MiniDashboard.Widgets.Foo;
@@ -359,6 +409,15 @@ public sealed class FooDefinition : IWidgetDefinition
 
     public double DesignWidth => 280;
     public double DesignHeight => 360;
+
+    public const string DemoText = "demotext";
+    public const string DemoNumber = "demonumber";
+
+    public IReadOnlyList<WidgetInput> Inputs { get; } =
+    [
+        WidgetInput.Text(DemoText, "Lời chào", "Xin chào"),
+        WidgetInput.Number(DemoNumber, "Số lượng", 5, min: 1, max: 10),
+    ];
 
     public WidgetViewModelBase Create(IServiceProvider services, WidgetInstance instance)
         => new FooViewModel(instance);
@@ -378,13 +437,11 @@ namespace MiniDashboard.Widgets.Foo;
 
 public sealed partial class FooViewModel : WidgetViewModelBase, IFillPaneWidget
 {
-    private readonly FooSettings _settings;
     private bool _isShown;
 
     public FooViewModel(WidgetInstance instance) : base(instance)
     {
-        _settings = GetSettings<FooSettings>();
-        // Gán FIELD thôi, không gán property, không gọi mạng, không SaveSettings.
+        // Gán FIELD thôi, không gán property, không gọi mạng, không Settings.Set.
     }
 
     public override void OnShown()  { _isShown = true; }
@@ -393,7 +450,7 @@ public sealed partial class FooViewModel : WidgetViewModelBase, IFillPaneWidget
     {
         if (!_isShown) return;
     }
-    public override void Dispose()  { _isShown = false; base.Dispose(); }
+    protected override void OnDispose() { _isShown = false; }
 }
 ```
 

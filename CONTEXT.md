@@ -43,12 +43,17 @@ Mini-dashboard/widget for Windows, draggable to a secondary monitor, daily use.
 - Settings: theme has live preview with Save/Cancel; the desktop section (`DesktopSettingsViewModel`: auto start, Liquid Glass, 3 sliders) applies immediately
 - Hidden: opacity, layout mode, split, screen orientation (the saved orientation still sets the minimum size)
 
+## Widget settings
+- A widget registers its inputs in `Definition.Inputs` (`Core/Settings/WidgetInput`: Text, Number, YesNo, List, Color; `.AsHidden()` for internal state); values are read/changed via `Settings.GetXxx`/`Set` on the ViewModel, changes arrive in `OnSettingChanged`
+- `Views/WidgetSettingsWindow` is generated from those inputs, applies immediately; opened from ⚙ on the card or the right-click menu (Board and desktop)
+- Old saved formats are converted in `Definition.MigrateSettings`. Rules: `docs/WIDGET_GUIDE.md` section 4b
+
 ## Widgets
 Implemented:
-1. **Clock** - kiểu số hoặc kiểu kim (`Controls/AnalogClockControl`), nút 🕒 ở góc trên phải hiện khi rê chuột, lưu `ClockSettings.UseAnalog`; FillPane
+1. **Clock** - kiểu số hoặc kiểu kim (`Controls/AnalogClockControl`), nút 🕒 ở góc trên phải hiện khi rê chuột, mặt đồng hồ, 12/24 giờ và giây chỉnh trong cửa sổ cài đặt; FillPane
 2. **KoiPond** - koi pond animation, "Vui vẻ" (mood) percentage, feed button; borders/text follow `DynamicResource`, pond background stays dark on every theme
 3. **GmailInbox** - read-only Gmail inbox (details below)
-4. **Weather** (`Widgets/Weather/`): Open-Meteo, chọn 1 trong 34 tỉnh/thành (`WeatherCities`), làm mới mỗi 15 phút khi đang hiện, có chờ 1 phút sau lỗi; FillPane; icon và nhiệt độ dùng `AccentBrush`
+4. **Weather** (`Widgets/Weather/`): Open-Meteo, chọn 1 trong 34 tỉnh/thành (`WeatherCities`), làm mới theo chu kỳ trong cài đặt (mặc định 15 phút) khi đang hiện, có chờ 1 phút sau lỗi; FillPane; icon và nhiệt độ dùng `AccentBrush`
 5. **SysMonitor** (`Widgets/SysMonitor/`): CPU gauge + mạng ↓/↑, ring RAM/Disk, sparkline 60s, top process theo RAM; FillPane; HighCpuMessage.
 
 6. **YouTubeAudio** (`Widgets/YouTubeAudio/`): phát âm thanh từ link YouTube; FillPane
@@ -62,7 +67,7 @@ Planned: Todo, Pomodoro, Pet, Garden, Relax (see `ARCHITECTURE.md`, section 7 an
 - Auto sign-in with the saved token (`TrySilentSignInAsync`); the Sign in button shows only when auto sign-in fails; an expired or revoked token is deleted
 - Mailbox/label picker: real labels from Gmail (`IGmailLabelSource`); if they cannot be read, default to INBOX and hide the row
 - Unread mail: dot before the sender and bold text. Clicking a mail opens it in Gmail on the web
-- Skip Spam and New-mail banner are settings that default to on (no UI)
+- Skip Spam and New-mail banner are settings that default to on
 - Polls every `PollIntervalSeconds` (min 15s), only while the widget is shown
 - Google Cloud app in Testing mode: refresh token expires in about 7 days, so sign in again
 
