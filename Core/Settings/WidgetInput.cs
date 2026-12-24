@@ -11,6 +11,9 @@ public sealed record WidgetOption(string Value, string Label)
 {
     // Cho phép viết gọn ["12", "24"] khi giá trị và chữ hiển thị giống nhau.
     public static implicit operator WidgetOption(string value) => new(value, value);
+
+    // Trình đọc màn hình lấy tên mục trong ComboBox từ ToString
+    public override string ToString() => Label;
 }
 
 /// <summary>
