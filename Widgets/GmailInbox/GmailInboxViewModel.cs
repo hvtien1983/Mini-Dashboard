@@ -10,7 +10,6 @@ namespace MiniDashboard.Widgets.GmailInbox;
 
 public sealed partial class GmailInboxViewModel : WidgetViewModelBase, IFillPaneWidget
 {
-    private readonly GmailInboxSettings _settings;
     private readonly IGmailFeedSource? _feedSource;
     private readonly IGmailAuthService? _authService;
     private CancellationTokenSource? _cts;
@@ -26,14 +25,8 @@ public sealed partial class GmailInboxViewModel : WidgetViewModelBase, IFillPane
     {
         _feedSource = feedSource;
         _authService = authService;
-        _settings = GetSettings<GmailInboxSettings>();
-
-        _watchedLabelOrFolder = string.IsNullOrWhiteSpace(_settings.WatchedLabelOrFolder)
-            ? "INBOX"
-            : _settings.WatchedLabelOrFolder.Trim();
-        _ignoreSpam = _settings.IgnoreSpam;
-        _notifyOnNewMail = _settings.NotifyOnNewMail;
-        _maxItems = Math.Clamp(_settings.MaxItems, 3, 30);
+        var savedLabel = Settings.GetText(GmailInboxDefinition.WatchedLabel);
+        _watchedLabelOrFolder = string.IsNullOrWhiteSpace(savedLabel) ? "INBOX" : savedLabel.Trim();
 
         _isSignedIn = _authService?.IsSignedIn ?? false;
         _connectedEmail = _isSignedIn && !string.IsNullOrWhiteSpace(_authService?.ConnectedEmail)
@@ -71,14 +64,9 @@ public sealed partial class GmailInboxViewModel : WidgetViewModelBase, IFillPane
     [ObservableProperty]
     private string _watchedLabelOrFolder = "INBOX";
 
-    [ObservableProperty]
-    private bool _ignoreSpam = true;
-
-    [ObservableProperty]
-    private bool _notifyOnNewMail = true;
-
-    [ObservableProperty]
-    private int _maxItems = 10;
+    private bool IgnoreSpam => Settings.GetBool(GmailInboxDefinition.IgnoreSpam);
+    private bool NotifyOnNewMail => Settings.GetBool(GmailInboxDefinition.NotifyOnNewMail);
+    private int MaxItems => Settings.GetInt(GmailInboxDefinition.MaxItems);
 
     [ObservableProperty]
     private bool _isBusy;
@@ -103,24 +91,22 @@ public sealed partial class GmailInboxViewModel : WidgetViewModelBase, IFillPane
         if (_isUpdatingLabels || string.IsNullOrWhiteSpace(value))
             return;
 
-        PersistSettings();
+        SaveLabel();
         if (_feedSource is null || IsSignedIn)
             _ = RefreshAsync();
     }
 
-    partial void OnIgnoreSpamChanged(bool value)
+    protected override void OnSettingChanged(string name)
     {
-        PersistSettings();
-        if (_feedSource is null || IsSignedIn)
-            _ = RefreshAsync();
-    }
-
-    partial void OnNotifyOnNewMailChanged(bool value)
-    {
-        PersistSettings();
-        if (!value)
+        switch (name)
         {
-            ClearNewMailAlert();
+            case GmailInboxDefinition.IgnoreSpam or GmailInboxDefinition.MaxItems:
+                if (_feedSource is null || IsSignedIn)
+                    _ = RefreshAsync();
+                break;
+            case GmailInboxDefinition.NotifyOnNewMail when !NotifyOnNewMail:
+                ClearNewMailAlert();
+                break;
         }
     }
 
@@ -159,7 +145,7 @@ public sealed partial class GmailInboxViewModel : WidgetViewModelBase, IFillPane
         if (IsDisposed || !_isActive || IsBusy) return;
         if (_feedSource is not null && !IsSignedIn) return;
 
-        int interval = Math.Max(15, _settings.PollIntervalSeconds);
+        int interval = Settings.GetInt(GmailInboxDefinition.PollInterval);
         _elapsedSeconds++;
         if (_elapsedSeconds >= interval)
         {
@@ -383,7 +369,7 @@ public sealed partial class GmailInboxViewModel : WidgetViewModelBase, IFillPane
                 _isUpdatingLabels = false;
             }
 
-            PersistSettings();
+            SaveLabel();
             HasLabelChoices = true;
         }
         catch
@@ -416,15 +402,16 @@ public sealed partial class GmailInboxViewModel : WidgetViewModelBase, IFillPane
         if (items.Count > 0)
         {
             string newestId = items[0].Id;
+            string lastSeenId = Settings.GetText(GmailInboxDefinition.LastSeenMessage);
 
             if (raiseAlert &&
-                !string.IsNullOrWhiteSpace(_settings.LastSeenMessageId) &&
-                _settings.LastSeenMessageId != newestId)
+                !string.IsNullOrWhiteSpace(lastSeenId) &&
+                lastSeenId != newestId)
             {
                 var arrived = new List<GmailMessageItem>();
                 foreach (var msg in items)
                 {
-                    if (msg.Id == _settings.LastSeenMessageId) break;
+                    if (msg.Id == lastSeenId) break;
                     msg.IsNewArrival = true;
                     arrived.Add(msg);
                 }
@@ -439,8 +426,7 @@ public sealed partial class GmailInboxViewModel : WidgetViewModelBase, IFillPane
                 }
             }
 
-            _settings.LastSeenMessageId = newestId;
-            SaveSettings(_settings);
+            Settings.Set(GmailInboxDefinition.LastSeenMessage, newestId);
         }
 
         Messages.Clear();
@@ -479,16 +465,8 @@ public sealed partial class GmailInboxViewModel : WidgetViewModelBase, IFillPane
         return string.Equals(item.LabelOrFolder, target, StringComparison.OrdinalIgnoreCase);
     }
 
-    private void PersistSettings()
-    {
-        _settings.WatchedLabelOrFolder = string.IsNullOrWhiteSpace(WatchedLabelOrFolder)
-            ? "INBOX"
-            : WatchedLabelOrFolder.Trim();
-        _settings.IgnoreSpam = IgnoreSpam;
-        _settings.NotifyOnNewMail = NotifyOnNewMail;
-        _settings.MaxItems = MaxItems;
-        SaveSettings(_settings);
-    }
+    private void SaveLabel() => Settings.Set(GmailInboxDefinition.WatchedLabel,
+        string.IsNullOrWhiteSpace(WatchedLabelOrFolder) ? "INBOX" : WatchedLabelOrFolder.Trim());
 
     private static List<GmailMessageItem> GetSampleItems()
     {

@@ -16,7 +16,15 @@ public sealed partial class KoiPondViewModel : WidgetViewModelBase
     private const double FrameIntervalSeconds = 0.14;
     private const double TurnDurationSeconds = 0.56;
 
-    private readonly KoiPondSettings _settings;
+    // Bố cục ảnh sprite: lưới 8 cột x 3 hàng
+    private const int SheetColumns = 8;
+    private const int SheetRows = 3;
+    private const int SwimStartIndex = 0;
+    private const int SwimFrameCount = 6;
+    private const int TurnStartIndex = 8;
+    private const int TurnFrameCount = 8;
+    private const string AssetRoot = "pack://application:,,,/Widgets/KoiPond/Assets/";
+
     private readonly DispatcherTimer _timer;
     private bool _isShown;
     private DateTime _lastUtc;
@@ -24,10 +32,6 @@ public sealed partial class KoiPondViewModel : WidgetViewModelBase
 
     public KoiPondViewModel(WidgetInstance instance) : base(instance)
     {
-        _settings = GetSettings<KoiPondSettings>();
-        _fishCount = Math.Clamp(_settings.FishCount, 1, 3);
-        _moodHappiness = Math.Clamp(_settings.MoodHappiness, 0, 100);
-
         _timer = new DispatcherTimer(TimeSpan.FromMilliseconds(33), DispatcherPriority.Background, OnTimerTick, Dispatcher.CurrentDispatcher);
         _timer.Stop();
 
@@ -36,11 +40,29 @@ public sealed partial class KoiPondViewModel : WidgetViewModelBase
 
     public ObservableCollection<KoiFishItem> Fishes { get; } = [];
 
-    [ObservableProperty]
-    private int _fishCount;
+    public int FishCount => Settings.GetInt(KoiPondDefinition.FishCount);
+    public int MoodHappiness => Settings.GetInt(KoiPondDefinition.Mood);
+    public string PondColor => Settings.GetText(KoiPondDefinition.PondColor);
 
-    [ObservableProperty]
-    private int _moodHappiness;
+    protected override void OnSettingChanged(string name)
+    {
+        switch (name)
+        {
+            case KoiPondDefinition.FishCount:
+                OnPropertyChanged(nameof(FishCount));
+                RebuildFishes();
+                break;
+            case KoiPondDefinition.SwimSpeed:
+                RebuildFishes();
+                break;
+            case KoiPondDefinition.PondColor:
+                OnPropertyChanged(nameof(PondColor));
+                break;
+            case KoiPondDefinition.Mood:
+                OnPropertyChanged(nameof(MoodHappiness));
+                break;
+        }
+    }
 
     [ObservableProperty]
     private string _statusText = "Hồ yên tĩnh";
@@ -95,10 +117,10 @@ public sealed partial class KoiPondViewModel : WidgetViewModelBase
         double minY = 6;
         double maxY = Math.Max(minY + 10, PondHeight - FishDisplaySize - 6);
 
-        int swimStart = Math.Max(0, _settings.SwimStartIndex);
-        int swimCount = Math.Max(1, _settings.SwimFrameCount);
-        int turnStart = Math.Max(0, _settings.TurnStartIndex);
-        int turnCount = Math.Max(1, _settings.TurnFrameCount);
+        const int swimStart = SwimStartIndex;
+        const int swimCount = SwimFrameCount;
+        const int turnStart = TurnStartIndex;
+        const int turnCount = TurnFrameCount;
 
         foreach (var fish in Fishes)
         {
@@ -155,40 +177,29 @@ public sealed partial class KoiPondViewModel : WidgetViewModelBase
     [RelayCommand]
     private void FeedFish()
     {
-        MoodHappiness = Math.Clamp(MoodHappiness + 10, 0, 100);
+        Settings.Set(KoiPondDefinition.Mood, MoodHappiness + 10);
         _boostSeconds = 6.0;
         StatusText = "Vừa thả mồi · Cá bơi nhanh";
-
-        _settings.MoodHappiness = MoodHappiness;
-        SaveSettings(_settings);
     }
 
     [RelayCommand]
-    private void CycleFishCount()
-    {
-        FishCount = FishCount >= 3 ? 1 : FishCount + 1;
-        _settings.FishCount = FishCount;
-        SaveSettings(_settings);
-        RebuildFishes();
-    }
+    private void CycleFishCount() => Settings.Set(KoiPondDefinition.FishCount, FishCount >= 3 ? 1 : FishCount + 1);
 
     private void RebuildFishes()
     {
         Fishes.Clear();
 
-        int swimStart = Math.Max(0, _settings.SwimStartIndex);
-        int cols = Math.Max(1, _settings.Columns);
-        int rows = Math.Max(1, _settings.Rows);
+        double speed = Settings.GetNumber(KoiPondDefinition.SwimSpeed);
 
-        var red = TryLoad(_settings.RedKoiSheetUri);
-        var gold = TryLoad(_settings.GoldKoiSheetUri);
-        var black = TryLoad(_settings.BlackKoiSheetUri);
+        var red = TryLoad(AssetRoot + "koi_red.png");
+        var gold = TryLoad(AssetRoot + "koi_gold.png");
+        var black = TryLoad(AssetRoot + "koi_black.png");
 
         KoiFishItem[] all =
         [
-            new KoiFishItem("Kohaku", red, cols, rows, 18, 12, _settings.SwimSpeed, 1, swimStart),
-            new KoiFishItem("Yamabuki", gold, cols, rows, 132, 52, _settings.SwimSpeed * 0.88, -1, swimStart),
-            new KoiFishItem("Showa", black, cols, rows, 68, 92, _settings.SwimSpeed * 0.95, 1, swimStart)
+            new KoiFishItem("Kohaku", red, SheetColumns, SheetRows, 18, 12, speed, 1, SwimStartIndex),
+            new KoiFishItem("Yamabuki", gold, SheetColumns, SheetRows, 132, 52, speed * 0.88, -1, SwimStartIndex),
+            new KoiFishItem("Showa", black, SheetColumns, SheetRows, 68, 92, speed * 0.95, 1, SwimStartIndex)
         ];
 
         int count = Math.Clamp(FishCount, 1, all.Length);
