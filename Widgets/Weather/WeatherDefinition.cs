@@ -15,6 +15,8 @@ public sealed class WeatherDefinition : IWidgetDefinition
 
     public double DesignWidth => 280;
     public double DesignHeight => 360;
+    public double MinDesktopWidth => 240;
+    public double MinDesktopHeight => 240;
 
     public const string City = "city";
     public const string RefreshMinutes = "refreshminutes";

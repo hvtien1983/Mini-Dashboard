@@ -15,6 +15,8 @@ public sealed class SysMonitorDefinition : IWidgetDefinition
     // Chỉ là kích thước dự phòng; widget FillPane không dùng khung thiết kế này.
     public double DesignWidth => 280;
     public double DesignHeight => 420;
+    public double MinDesktopWidth => 240;
+    public double MinDesktopHeight => 240;
 
     public const string ShowTopProcesses = "showtopprocesses";
     public const string TopProcessCount = "topprocesscount";

@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ctl="clr-namespace:MiniDashboard.Controls"
              ctl:PaneHints.FillPane="True"
-             MinWidth="220" MinHeight="140"
+             MinWidth="220" MinHeight="220"
              Foreground="{DynamicResource TextBrush}">
   <Border>
     <Border.Style>

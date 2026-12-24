@@ -14,6 +14,8 @@ public sealed class GmailInboxDefinition : IWidgetDefinition
     public bool AllowMultiple => false;
     public double DesignWidth => 320;
     public double DesignHeight => 360;
+    public double MinDesktopWidth => 240;
+    public double MinDesktopHeight => 240;
 
     public const string IgnoreSpam = "ignorespam";
     public const string NotifyOnNewMail = "notifyonnewmail";
