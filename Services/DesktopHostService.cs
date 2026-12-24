@@ -124,6 +124,8 @@ public sealed class DesktopHostService : IDisposable
 
     public void CloseAll()
     {
+        // Khi thoát, hàm này chạy lần hai từ Dispose, lúc App.Services đã bị huỷ
+        if (_windows.Count == 0) return;
         _closingAll = true;
         foreach (var w in _windows.Values.ToList())
         {

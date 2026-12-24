@@ -182,6 +182,31 @@ public WidgetCardView()
         return null;
     }
 
+    // ScrollViewer trong widget nuốt con lăn cả khi không cuộn được nữa: chuyển tiếp cho Board.
+    protected override void OnPreviewMouseWheel(MouseWheelEventArgs e)
+    {
+        base.OnPreviewMouseWheel(e);
+        if (e.Handled) return;
+
+        bool blocked = false;
+        var node = e.OriginalSource as DependencyObject;
+        while (node is not null && node != this)
+        {
+            if (node is ScrollViewer viewer)
+            {
+                if (viewer.ScrollableWidth > 0) return;   // dải ngang tự xử lý con lăn (Weather)
+                if (e.Delta > 0 ? viewer.VerticalOffset > 0 : viewer.VerticalOffset < viewer.ScrollableHeight) return;
+                blocked = true;
+            }
+            node = node is Visual ? VisualTreeHelper.GetParent(node) : LogicalTreeHelper.GetParent(node);
+        }
+        // node null: con lăn nằm trong popup (vd ComboBox đang mở), không phải trên thẻ
+        if (node is null || !blocked) return;
+
+        e.Handled = true;
+        RaiseEvent(new MouseWheelEventArgs(e.MouseDevice, e.Timestamp, e.Delta) { RoutedEvent = MouseWheelEvent, Source = this });
+    }
+
     private void DragHandle_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
         if (e.LeftButton != MouseButtonState.Pressed) return;

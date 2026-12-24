@@ -13,8 +13,8 @@
         </ResourceDictionary>
     </Window.Resources>
     <Border Background="{DynamicResource BgBrush}" CornerRadius="12" Padding="8">
-        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-            <ContentControl Content="{Binding Widget}" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
+        <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <ContentControl x:Name="Host" Content="{Binding Widget}" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
         </ScrollViewer>
     </Border>
 </Window>

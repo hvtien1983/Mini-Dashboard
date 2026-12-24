@@ -202,6 +202,7 @@ Quy ước dùng màu:
 - Nền lớn dùng `SurfaceBrush` hoặc `BgBrush`. Nền đặc tự vẽ sẽ che kính (ngoại lệ có chủ ý: hồ cá KoiPond).
 - Trigger `IsInCard` đầy đủ: cửa sổ desktop cũng đặt `IsInCard`.
 - Không dựa vào `Unloaded` để dừng việc lâu dài (vd phát nhạc): khi chuyển Board ↔ Desktop, View được gỡ và tạo lại, **ViewModel giữ nguyên**. Trạng thái cần giữ phải nằm ở ViewModel hoặc Service.
+- Widget FillPane nhận đúng chiều cao cửa sổ; cửa sổ thấp hơn `MinHeight` của View thì mới cuộn. Vì vậy `MinHeight` phải là chiều cao nhỏ nhất còn xem được.
 - Không giả định widget nằm trong cửa sổ chính (`Application.Current.MainWindow`).
 
 ## 7. Style và control dùng chung (Themes/PaneStyles.xaml)
@@ -216,6 +217,7 @@ Quy ước dùng màu:
 | `WidgetCard` | `Border` | Khung thẻ ngoài của widget (Padding nhỏ ≤8) |
 | `WidgetSectionTitle` | `TextBlock` | Tiêu đề mục: 12 SemiBold `TextBrush` |
 | `WidgetCaption` | `TextBlock` | Chữ phụ: 11 `MutedBrush` |
+| `ContextMenu`, `MenuItem` | menu chuột phải, menu khay | **Ngầm định cho toàn app** (`Themes/MenuStyles.xaml`), không cần gán; chưa có menu con |
 | `HeaderBtn` | `Button` | **Chỉ cho TitleBar** |
 | `PaneComboBox`, `PaneSplitter` | Pane | **Chỉ cho Pane** |
 
