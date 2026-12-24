@@ -5,20 +5,23 @@ A compact Windows desktop widget/dashboard built with C# and WPF on .NET 10. Des
 ## Features
 
 - MVVM architecture using CommunityToolkit.Mvvm
-- Borderless window with 8 theme presets (5 dark, 3 light) and adjustable background opacity (20-100%), with live preview in Settings
-- Custom draggable TitleBar: Settings, Pin (always on top), Minimize to system tray, Maximize/Restore
-- Two layout modes, chọn trong Settings:
-  - **Pane**: one or two panes (vertical or horizontal split); each pane shows a widget picked from a dropdown
-  - **Board**: multiple widgets at once, laid out as Pinterest-style masonry columns; drag the "⋮⋮" handle to reorder (a dashed placeholder shows where it will drop), drag the bottom edge of a card to resize it (snaps to 30px steps), add/remove widgets with the floating "+" button, layout and sizes persist
-- Widgets: Clock (số hoặc kim), Gmail Inbox, Koi Pond, Weather (34 tỉnh/thành), SysMonitor (Hệ thống); kế hoạch: todo, pomodoro, pet, garden, relax
-- Gmail Inbox: read-only, auto sign-in, label picker, unread indicator, click a mail to open it in Gmail
-- Window position and size persisted via settings.json in AppData (multi-monitor aware)
-- Local data in SQLite
-- DPI-aware (PerMonitorV2) via app.manifest
+- Borderless Dashboard with 10 theme presets (5 dark, 5 light), live preview in Settings
+- Board layout: masonry columns, drag to reorder, resize cards, add/remove widgets
+- Desktop widgets: send any card to the desktop (right-click its title), drag, resize from the bottom-right corner, position and size are remembered
+- Liquid Glass for desktop widgets, simulated from your wallpaper, with adjustable clarity, panel strength and frame width
+- Starts in the system tray, single instance, optional start with Windows
+- Widgets: Clock, Gmail Inbox, Koi Pond, Weather, System Monitor, YouTube Audio (planned: todo, pomodoro, pet, garden, relax)
+- Local data in SQLite, DPI-aware (PerMonitorV2)
 
 ## Run
 
 ``dotnet run``
+
+The app starts in the tray: double-click the icon to open the Dashboard.
+
+For daily use, publish first, then enable **Start with Windows** from the published copy:
+
+``dotnet publish -c Release -o D:\Apps\MiniDashboard``
 
 ## Gmail widget setup
 

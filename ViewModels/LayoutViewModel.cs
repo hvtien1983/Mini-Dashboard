@@ -40,7 +40,7 @@ public partial class LayoutViewModel : ObservableObject
 
     public bool WindowActive => _windowActive;
 
-    public LayoutSnapshot Saved { get; private set; } = new(DisplayOrientation.Portrait, false, "pane");
+    public LayoutSnapshot Saved { get; private set; } = new(DisplayOrientation.Portrait, false, "board");
 
     public bool IsLandscape => Orientation == DisplayOrientation.Landscape;
 
@@ -54,7 +54,7 @@ public partial class LayoutViewModel : ObservableObject
     private double _splitRatio = 0.5;
 
     [ObservableProperty]
-    private string _layoutMode = "pane";
+    private string _layoutMode = "board";
 
     public bool IsBoardMode => LayoutMode == "board";
 
@@ -81,7 +81,8 @@ public partial class LayoutViewModel : ObservableObject
         double ratio = double.TryParse(_store.Get(KeyRatio), NumberStyles.Float, CultureInfo.InvariantCulture, out var r)
             ? Math.Clamp(r, 0.2, 0.8)
             : 0.5;
-        string layoutMode = _store.Get(KeyLayoutMode) ?? "pane";
+        string layoutMode = _store.Get(KeyLayoutMode) ?? "board";
+        if (layoutMode == "pane") layoutMode = "board";
 
         Saved = new LayoutSnapshot(orientation, split, layoutMode);
         Orientation = orientation;

@@ -20,11 +20,17 @@ public partial class App : Application
 {
     public static IServiceProvider Services { get; private set; } = null!;
     private TrayService? _tray;
-
+    private SingleInstance? _single;
     protected override void OnStartup(StartupEventArgs e)
     {
+        ShutdownMode = ShutdownMode.OnMainWindowClose;
         StartupTrace.Mark("App.OnStartup begin");
         base.OnStartup(e);
+        _single = SingleInstance.TryAcquire();
+        if (_single is null) { Shutdown(); return; }
+
+        // khi Windows tự chạy app, thư mục hiện hành là System32
+        System.IO.Directory.SetCurrentDirectory(AppContext.BaseDirectory);
 
         try
         {
@@ -54,7 +60,9 @@ public partial class App : Application
             sc.AddSingleton<IWidgetDefinition, WeatherDefinition>();
             sc.AddSingleton<IWidgetDefinition, SysMonitorDefinition>();
             sc.AddSingleton<IWidgetDefinition, YouTubeAudioDefinition>();
-            
+
+            sc.AddSingleton<MiniDashboard.Services.DesktopHostService>();
+
             sc.AddTransient<SettingsViewModel>();
             Services = sc.BuildServiceProvider();
             StartupTrace.Mark("DI configuration end");
@@ -86,11 +94,27 @@ public partial class App : Application
             var window = Services.GetRequiredService<Views.MainWindow>();
             StartupTrace.Mark("MainWindow create end");
             MainWindow = window;
-            StartupTrace.Mark("MainWindow Show begin");
-            window.Show();
-            StartupTrace.Mark("MainWindow Show end");
 
-            _tray = new TrayService(window);
+            var desktop = Services.GetRequiredService<DesktopHostService>();
+            window.Closing += (_, args) =>
+            {
+                if (!args.Cancel) desktop.PrepareShutdown();
+            };
+
+            //StartupTrace.Mark("MainWindow Show begin");
+            //window.Show();
+            // tạo sẵn cửa sổ nhưng không hiện: app nằm ở tray
+            new System.Windows.Interop.WindowInteropHelper(window).EnsureHandle();
+            _single.OnActivate(() => Dispatcher.BeginInvoke(() =>
+            {
+                window.Show();
+                window.WindowState = WindowState.Normal;
+                window.Activate();
+            }));
+
+            //StartupTrace.Mark("MainWindow Show end");
+
+            _tray = new TrayService(window, Services.GetRequiredService<DesktopHostService>());
             _tray.Initialize();
             StartupTrace.Mark("Tray initialize end");
             StartupTrace.Mark("App.OnStartup end");
@@ -105,9 +129,14 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
+        try { Services.GetRequiredService<DesktopHostService>().CloseAll(); } catch { }
         _tray?.Dispose();
         try { Services.GetRequiredService<MainViewModel>().Board.Dispose(); } catch { }
         (Services as IDisposable)?.Dispose();
+        _single?.Dispose();
         base.OnExit(e);
     }
 }
+
+
+

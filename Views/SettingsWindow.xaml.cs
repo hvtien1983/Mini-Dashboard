@@ -14,7 +14,8 @@ public partial class SettingsWindow : Window
     {
         InitializeComponent();
         DataContext = viewModel;
-
+        DesktopSection.DataContext = new DesktopSettingsViewModel();
+        MaxHeight = SystemParameters.WorkArea.Height - 20;
         Loaded += (_, _) =>
         {
             _owner = Owner;

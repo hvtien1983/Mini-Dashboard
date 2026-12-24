@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ctl="clr-namespace:MiniDashboard.Controls"
              ctl:PaneHints.FillPane="True"
-             MinHeight="128">
+             MinHeight="100">
   <UserControl.Resources>
     <BooleanToVisibilityConverter x:Key="BoolToVis"/>
   </UserControl.Resources>
@@ -30,7 +30,7 @@
     </Border>
 
     <!-- Kiểu số: bọc Viewbox để vẫn phóng to theo ô -->
-    <Viewbox Margin="24"
+    <Viewbox Margin="8"
              Visibility="{Binding IsDigital, Converter={StaticResource BoolToVis}}">
       <StackPanel HorizontalAlignment="Center">
         <TextBlock Text="{Binding TimeText}" FontSize="38" FontWeight="Bold"
@@ -41,7 +41,7 @@
     </Viewbox>
 
     <!-- Kiểu kim: control tự scale theo ô -->
-    <ctl:AnalogClockControl Margin="24"
+    <ctl:AnalogClockControl Margin="8"
           Visibility="{Binding IsAnalog, Converter={StaticResource BoolToVis}}"/>
 
     <!-- Nút đổi kiểu số / kim: góc trên phải, chỉ hiện khi rê chuột vào ô -->

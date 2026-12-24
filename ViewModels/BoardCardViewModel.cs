@@ -17,10 +17,14 @@ public partial class BoardCardViewModel : ObservableObject
     [ObservableProperty] private int _columnSpan = 1;
     [ObservableProperty] private bool _isPlaceholder;
     [ObservableProperty] private bool _isBeingDragged;
-
+    [ObservableProperty] private bool _isOnDesktop;
+    [ObservableProperty] private double _desktopLeft;
+    [ObservableProperty] private double _desktopTop;
+    [ObservableProperty] private double _desktopWidth;
+    [ObservableProperty] private double _desktopHeight;
     public bool IsLoading => Widget is null && !IsLoadFailed;
 
-    public BoardCardViewModel(Guid id, string title, string widgetKey, double designWidth, double designHeight, double cardHeight, int columnSpan)
+    public BoardCardViewModel(Guid id, string title, string widgetKey, double designWidth, double designHeight, double cardHeight, int columnSpan, bool isOnDesktop = false, double desktopLeft = 0, double desktopTop = 0, double desktopWidth = 0, double desktopHeight = 0)
     {
         Id = id;
         Title = title;
@@ -29,6 +33,11 @@ public partial class BoardCardViewModel : ObservableObject
         DesignHeight = designHeight;
         _cardHeight = cardHeight;
         _columnSpan = columnSpan;
+        _isOnDesktop = isOnDesktop;
+        _desktopLeft = desktopLeft;
+        _desktopTop = desktopTop;
+        _desktopWidth = desktopWidth;
+        _desktopHeight = desktopHeight;
     }
 
     partial void OnWidgetChanged(WidgetViewModelBase? value) => OnPropertyChanged(nameof(IsLoading));
