@@ -4,23 +4,34 @@ using MiniDashboard.Models;
 
 namespace MiniDashboard.Widgets.Notes;
 
-public sealed class NotesViewModel(WidgetInstance instance) : WidgetViewModelBase(instance), IFillPaneWidget
+public sealed class NotesViewModel : WidgetViewModelBase, IFillPaneWidget
 {
-    // Board đã gom việc ghi database (500ms) nên lưu mỗi lần gõ là được
+    private readonly INotesStore _store;
+
+    public NotesViewModel(WidgetInstance instance, INotesStore store) : base(instance)
+    {
+        _store = store;
+        _store.ImportLegacy(Settings.GetText(NotesDefinition.LegacyText));
+    }
+
     public string Text
     {
-        get => Settings.GetText(NotesDefinition.Text);
-        set => Settings.Set(NotesDefinition.Text, value);
+        get => _store.Text;
+        set
+        {
+            if (value == _store.Text) return;
+            _store.Text = value;
+            OnPropertyChanged();
+        }
     }
 
     public double FontSize => Settings.GetNumber(NotesDefinition.FontSize);
 
     protected override void OnSettingChanged(string name)
     {
-        switch (name)
-        {
-            case NotesDefinition.Text: OnPropertyChanged(nameof(Text)); break;
-            case NotesDefinition.FontSize: OnPropertyChanged(nameof(FontSize)); break;
-        }
+        if (name == NotesDefinition.FontSize) OnPropertyChanged(nameof(FontSize));
     }
+
+    // Gỡ thẻ hoặc thoát app khi vừa gõ xong. Không để tới lúc huỷ Services: khi đó không mở được database nữa
+    protected override void OnDispose() => _store.Flush();
 }

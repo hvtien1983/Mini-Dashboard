@@ -63,6 +63,7 @@ public partial class App : Application
             sc.AddSingleton<IWidgetDefinition, WeatherDefinition>();
             sc.AddSingleton<IWidgetDefinition, SysMonitorDefinition>();
             sc.AddSingleton<IWidgetDefinition, YouTubeAudioDefinition>();
+            sc.AddSingleton<INotesStore, NotesStore>();
             sc.AddSingleton<IWidgetDefinition, NotesDefinition>();
 
             sc.AddSingleton<DesktopHostService>();

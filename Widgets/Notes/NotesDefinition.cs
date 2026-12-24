@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection;
 using MiniDashboard.Core;
 using MiniDashboard.Core.Settings;
 using MiniDashboard.Models;
@@ -14,15 +15,15 @@ public sealed class NotesDefinition : IWidgetDefinition
     public double DesignWidth => 280;
     public double DesignHeight => 360;
 
-    public const string Text = "text";   // bản cũ lưu là "Text", tên không phân biệt hoa thường nên đọc được luôn
+    public const string LegacyText = "text";   // bản cũ lưu nội dung trong thẻ; nay ở NotesStore, chỉ còn đọc để chuyển sang
     public const string FontSize = "fontsize";
 
     public IReadOnlyList<WidgetInput> Inputs { get; } =
     [
         WidgetInput.Number(FontSize, "Cỡ chữ", 13, min: 10, max: 28),
-        WidgetInput.Text(Text, "Nội dung").AsHidden(),
+        WidgetInput.Text(LegacyText, "Nội dung bản cũ").AsHidden(),
     ];
 
     public WidgetViewModelBase Create(IServiceProvider services, WidgetInstance instance)
-        => new NotesViewModel(instance);
+        => new NotesViewModel(instance, services.GetRequiredService<INotesStore>());
 }
