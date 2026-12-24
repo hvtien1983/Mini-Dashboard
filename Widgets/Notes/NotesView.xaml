@@ -25,7 +25,7 @@
       </Style>
     </Border.Style>
 
-    <TextBox Style="{DynamicResource WidgetNoteBox}"
+    <TextBox Style="{DynamicResource WidgetNoteBox}" FontSize="{Binding FontSize, Mode=OneWay}"
              Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}"/>
   </Border>
 </UserControl>

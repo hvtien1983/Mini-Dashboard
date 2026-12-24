@@ -173,7 +173,6 @@ Quy tắc:
 - Giá trị trong `Get...` luôn hợp lệ: dữ liệu hỏng trả về mặc định, số bị kéo về khoảng min/max. Không cần kiểm tra lại.
 - Đổi tên input hoặc cách lưu: viết `MigrateSettings` trong Definition để chuyển giá trị cũ, rồi **xoá khoá cũ** (nếu không, "Đặt lại mặc định" sẽ bị giá trị cũ ghi đè ở lần mở sau). Mẫu: `ClockDefinition`, `WeatherDefinition`.
 - Thêm kiểu input mới: `WidgetInputType` + hàm tạo trong `WidgetInput`, lớp con của `WidgetInputViewModel`, `DataTemplate` trong `Views/WidgetSettingsWindow.xaml`.
-- `GetSettings<T>`/`SaveSettings` là cách cũ, đã đánh dấu `Obsolete`. Không dùng chung với `Settings` trong một widget.
 
 ## 5. Giao diện: FillPane là mặc định
 
@@ -388,6 +387,7 @@ Một widget mới thường gồm: (1) style hoặc control dùng chung còn th
 | SysMonitor | Đã có | CPU/RAM gauge, Mạng ↓/↑ + tốc độ đọc Ổ đĩa, sparkline 60s; FillPane; chạy đúng trên Board và Desktop |
 | YouTubeAudio | Đã có | FillPane |
 | LunarCalendar | Đã có | 3 trang trượt ngang; ngày tự thêm lưu ở bảng `PersonalDays`, không lưu trong settings của thẻ |
+| Notes | Đã có | Ghi chú tự do, chỉnh được cỡ chữ; nội dung là input ẩn `text`; FillPane |
 | Todo, Pomodoro, Pet, Garden, Relax | Kế hoạch | Xem ARCHITECTURE mục 7 và 10 |
 
 ## 16. Hướng dẫn tạo mới một widget khung rỗng

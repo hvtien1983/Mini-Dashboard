@@ -1,26 +1,26 @@
-using CommunityToolkit.Mvvm.ComponentModel;
 using MiniDashboard.Controls;
 using MiniDashboard.Core;
 using MiniDashboard.Models;
 
 namespace MiniDashboard.Widgets.Notes;
 
-public sealed partial class NotesViewModel : WidgetViewModelBase, IFillPaneWidget
+public sealed class NotesViewModel(WidgetInstance instance) : WidgetViewModelBase(instance), IFillPaneWidget
 {
-    private readonly NotesSettings _settings;
-
-    [ObservableProperty] private string _text = "";
-
-    public NotesViewModel(WidgetInstance instance) : base(instance)
+    // Board đã gom việc ghi database (500ms) nên lưu mỗi lần gõ là được
+    public string Text
     {
-        _settings = GetSettings<NotesSettings>();
-        _text = _settings.Text;   // gán field để không lưu ngay lúc tạo
+        get => Settings.GetText(NotesDefinition.Text);
+        set => Settings.Set(NotesDefinition.Text, value);
     }
 
-    // Board đã gom việc ghi database (500ms) nên gọi mỗi lần gõ là được
-    partial void OnTextChanged(string value)
+    public double FontSize => Settings.GetNumber(NotesDefinition.FontSize);
+
+    protected override void OnSettingChanged(string name)
     {
-        _settings.Text = value;
-        SaveSettings(_settings);
+        switch (name)
+        {
+            case NotesDefinition.Text: OnPropertyChanged(nameof(Text)); break;
+            case NotesDefinition.FontSize: OnPropertyChanged(nameof(FontSize)); break;
+        }
     }
 }
