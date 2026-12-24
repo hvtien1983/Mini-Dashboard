@@ -58,6 +58,11 @@ Implemented:
 
 6. **YouTubeAudio** (`Widgets/YouTubeAudio/`): phát âm thanh từ link YouTube; FillPane
 
+7. **LunarCalendar** (`Widgets/LunarCalendar/`): 3 trang trượt ngang bằng `Controls/PageSlider`: tờ lịch, lịch tháng (bấm ngày xem chi tiết), ngày tự thêm; FillPane
+   - `LunarMath`: âm lịch Việt Nam theo UTC+7 (Hồ Ngọc Đức). Không thay bằng `ChineseLunisolarCalendar` (UTC+8, lệch Tết các năm 1968, 1985, 2007, 2030...)
+   - `AlmanacDay` (can chi, hoàng đạo, trực, tiết khí), `VietHolidays`, `FolkVerses`: dữ liệu tĩnh trong code
+   - Ngày tự thêm: bảng `PersonalDays` qua `PersonalDayStore`, còn nguyên khi gỡ thẻ. Lặp hằng năm; tháng thiếu ngày thì lấy ngày cuối tháng, tháng nhuận không tính (`PersonalDayRules`)
+
 Planned: Todo, Pomodoro, Pet, Garden, Relax (see `ARCHITECTURE.md`, section 7 and 10).
 
 ## GmailInbox widget

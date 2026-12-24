@@ -37,6 +37,42 @@
     </Setter>
   </Style>
 
+  <!-- Nút trong suốt cho ô ngày, dòng danh sách: nội dung giãn hết nút, viền chỉ hiện khi rê chuột -->
+  <Style x:Key="WidgetGhostBtn" TargetType="Button">
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border x:Name="Bd" CornerRadius="6" BorderThickness="1"
+                  Background="Transparent" BorderBrush="Transparent">
+            <Grid>
+              <Border x:Name="Overlay" CornerRadius="5" IsHitTestVisible="False"
+                      Background="{DynamicResource TextBrush}" Opacity="0"/>
+              <ContentPresenter Margin="{TemplateBinding Padding}"/>
+            </Grid>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+              <Setter TargetName="Overlay" Property="Opacity" Value="0.08"/>
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+              <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+              <Setter TargetName="Bd" Property="Opacity" Value="0.85"/>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Opacity" Value="0.5"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
   <!-- Ô màu bấm được; Background là màu của ô -->
   <Style x:Key="WidgetSwatch" TargetType="Button">
     <Setter Property="Width" Value="20"/>

@@ -9,6 +9,7 @@ using MiniDashboard.Services;
 using MiniDashboard.ViewModels;
 using MiniDashboard.Widgets.Clock;
 using MiniDashboard.Widgets.KoiPond;
+using MiniDashboard.Widgets.LunarCalendar;
 using MiniDashboard.Widgets.GmailInbox;
 using MiniDashboard.Widgets.Weather;
 using MiniDashboard.Widgets.SysMonitor;
@@ -51,6 +52,8 @@ public partial class App : Application
             sc.AddSingleton<Views.MainWindow>();
             sc.AddSingleton<IWidgetDefinition, ClockDefinition>();
             sc.AddSingleton<IWidgetDefinition, KoiPondDefinition>();
+            sc.AddSingleton<IPersonalDayStore, PersonalDayStore>();
+            sc.AddSingleton<IWidgetDefinition, LunarCalendarDefinition>();
             sc.AddSingleton<IThemeService, ThemeService>();
 
             sc.AddSingleton<GmailOAuthService>();
