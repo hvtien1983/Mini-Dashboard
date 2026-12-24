@@ -276,6 +276,7 @@ Quy ước dùng màu:
 | `WidgetTextBox`, `WidgetSlider` | `TextBox`, `Slider` | Ô nhập cao 24, thanh trượt mảnh |
 | `WidgetToggle` | `CheckBox` | Công tắc gạt, không có chữ kèm (`InputStyles.xaml`) |
 | `WidgetSwatch` | `Button` | Ô màu 20×20, màu lấy từ `Background` (`InputStyles.xaml`) |
+| `WidgetGhostBtn` | `Button` | Nút trong suốt cho ô ngày, dòng danh sách: nội dung giãn hết nút, viền hiện khi rê chuột (`InputStyles.xaml`) |
 | `WidgetCard` | `Border` | Khung thẻ ngoài của widget (Padding nhỏ ≤8) |
 | `WidgetSectionTitle` | `TextBlock` | Tiêu đề mục: 12 SemiBold `TextBrush` |
 | `WidgetCaption` | `TextBlock` | Chữ phụ: 11 `MutedBrush` |
@@ -291,6 +292,7 @@ Cách dùng: `Style="{DynamicResource WidgetBtn}"`. Không đặt `Background`, 
 
 - `AnalogClockControl`: đồng hồ kim tự co giãn theo ô, DP `ShowSecondHand`, `SmoothSecond`. Tự dừng timer khi ẩn.
 - `GaugeControl`, `SparklineControl`: dùng trong SysMonitor (CPU/RAM gauge, sparkline 60s).
+- `PageSlider`: xếp các phần tử con thành từng trang rộng bằng khung và trượt ngang tới `SelectedIndex`; trang không hiện được ẩn hẳn. Mẫu dùng: LunarCalendar.
 - `PaneHints` và `IFillPaneWidget`: bật chế độ FillPane.
 - `WidgetHost.IsInCard`: attached property gán bởi `WidgetCardView` và cửa sổ desktop, dùng để bỏ viền/bo góc/nền/padding.
 
@@ -385,6 +387,7 @@ Một widget mới thường gồm: (1) style hoặc control dùng chung còn th
 | Weather | Đã có | Open-Meteo, 34 tỉnh/thành, FillPane, icon và nhiệt độ theo `AccentBrush`, chu kỳ làm mới chỉnh được (mặc định 15 phút) |
 | SysMonitor | Đã có | CPU/RAM gauge, Mạng ↓/↑ + tốc độ đọc Ổ đĩa, sparkline 60s; FillPane; chạy đúng trên Board và Desktop |
 | YouTubeAudio | Đã có | FillPane |
+| LunarCalendar | Đã có | 3 trang trượt ngang; ngày tự thêm lưu ở bảng `PersonalDays`, không lưu trong settings của thẻ |
 | Todo, Pomodoro, Pet, Garden, Relax | Kế hoạch | Xem ARCHITECTURE mục 7 và 10 |
 
 ## 16. Hướng dẫn tạo mới một widget khung rỗng

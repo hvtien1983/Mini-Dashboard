@@ -11,7 +11,7 @@ A compact Windows desktop widget/dashboard built with C# and WPF on .NET 10. Des
 - Liquid Glass for desktop widgets, simulated from your wallpaper, with adjustable clarity, panel strength and frame width
 - Per-widget settings window (⚙ on the card, or right-click)
 - Starts in the system tray, single instance, optional start with Windows
-- Widgets: Clock, Gmail Inbox, Koi Pond, Weather, System Monitor, YouTube Audio (planned: todo, pomodoro, pet, garden, relax)
+- Widgets: Clock, Gmail Inbox, Koi Pond, Weather, System Monitor, YouTube Audio, Vietnamese Lunar Calendar (planned: todo, pomodoro, pet, garden, relax)
 - Local data in SQLite, DPI-aware (PerMonitorV2)
 
 ## Run
