@@ -5,7 +5,9 @@
                     xmlns:gmail="clr-namespace:MiniDashboard.Widgets.GmailInbox"
                     xmlns:weather="clr-namespace:MiniDashboard.Widgets.Weather"
                     xmlns:sysmon="clr-namespace:MiniDashboard.Widgets.SysMonitor"
-                    xmlns:youtube="clr-namespace:MiniDashboard.Widgets.YouTubeAudio">
+                    xmlns:youtube="clr-namespace:MiniDashboard.Widgets.YouTubeAudio"
+                    xmlns:notes="clr-namespace:MiniDashboard.Widgets.Notes"
+                    >
   <!-- Mỗi widget thêm một DataTemplate (DataType = ViewModel của widget) vào đây. -->
   <DataTemplate DataType="{x:Type clock:ClockViewModel}">
     <clock:ClockView/>
@@ -24,5 +26,8 @@
   </DataTemplate>
   <DataTemplate DataType="{x:Type youtube:YouTubeAudioViewModel}">
     <youtube:YouTubeAudioView/>
+  </DataTemplate>
+  <DataTemplate DataType="{x:Type notes:NotesViewModel}">
+    <notes:NotesView/>
   </DataTemplate>
 </ResourceDictionary>

@@ -13,7 +13,7 @@ using MiniDashboard.Widgets.GmailInbox;
 using MiniDashboard.Widgets.Weather;
 using MiniDashboard.Widgets.SysMonitor;
 using MiniDashboard.Widgets.YouTubeAudio;
-
+using MiniDashboard.Widgets.Notes;
 namespace MiniDashboard;
 
 public partial class App : Application
@@ -44,10 +44,10 @@ public partial class App : Application
             sc.AddSingleton<IAppSettingsStore, AppSettingsStore>();
             sc.AddSingleton<LayoutViewModel>();
             sc.AddSingleton<MainViewModel>(sp => new MainViewModel(
-                sp.GetRequiredService<LayoutViewModel>(),
-                sp.GetRequiredService<WidgetRegistry>(),
-                sp.GetRequiredService<IAppSettingsStore>(),
-                sp.GetRequiredService<ITickService>()));
+            sp.GetRequiredService<LayoutViewModel>(),
+            sp.GetRequiredService<WidgetRegistry>(),
+            sp.GetRequiredService<IAppSettingsStore>(),
+            sp.GetRequiredService<ITickService>()));
             sc.AddSingleton<Views.MainWindow>();
             sc.AddSingleton<IWidgetDefinition, ClockDefinition>();
             sc.AddSingleton<IWidgetDefinition, KoiPondDefinition>();
@@ -60,8 +60,9 @@ public partial class App : Application
             sc.AddSingleton<IWidgetDefinition, WeatherDefinition>();
             sc.AddSingleton<IWidgetDefinition, SysMonitorDefinition>();
             sc.AddSingleton<IWidgetDefinition, YouTubeAudioDefinition>();
+            sc.AddSingleton<IWidgetDefinition, NotesDefinition>();
 
-            sc.AddSingleton<MiniDashboard.Services.DesktopHostService>();
+            sc.AddSingleton<DesktopHostService>();
 
             sc.AddTransient<SettingsViewModel>();
             Services = sc.BuildServiceProvider();
