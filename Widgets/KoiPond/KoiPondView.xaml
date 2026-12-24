@@ -58,7 +58,7 @@
 
             <!-- Pond Canvas -->
             <Border Grid.Row="1"
-                    Background="#0E2431"
+                    Background="{Binding PondColor}"
                     BorderBrush="{DynamicResource BorderBrush}"
                     BorderThickness="1"
                     CornerRadius="10"

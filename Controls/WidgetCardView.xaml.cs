@@ -122,6 +122,10 @@ public WidgetCardView()
     ContentHost.Margin = BoardMetrics.CardContentPadding;
 
     var menu = new ContextMenu();
+    var settings = new MenuItem { Header = "Cài đặt widget" };
+    settings.Click += (_, _) => ShowSettings();
+    menu.Opened += (_, _) => settings.Visibility = Widget is { HasSettings: true } ? Visibility.Visible : Visibility.Collapsed;
+    menu.Items.Add(settings);
     var toDesktop = new MenuItem { Header = "Đến Desktop" };
     toDesktop.Click += (_, _) =>
     {
@@ -134,6 +138,10 @@ public WidgetCardView()
     menu.Items.Add(toDesktop);
     ContextMenu = menu;
 }
+
+    private void SettingsBtn_Click(object sender, RoutedEventArgs e) => ShowSettings();
+
+    private void ShowSettings() => Views.WidgetSettingsWindow.ShowFor(Widget, Window.GetWindow(this));
 
     private void RemoveBtn_Click(object sender, RoutedEventArgs e)
     {

@@ -24,6 +24,12 @@ public partial class DesktopWidgetWindow : Window
         _desktop = desktop!;
         MouseLeftButtonDown += (_, _) => DragMove();
         var menu = new ContextMenu();
+        if (widget.HasSettings)
+        {
+            var settings = new MenuItem { Header = "Cài đặt widget" };
+            settings.Click += (_, _) => WidgetSettingsWindow.ShowFor(widget, this);
+            menu.Items.Add(settings);
+        }
         var back = new MenuItem { Header = "Về Dashboard" };
         back.Click += (_, _) => _desktop.ReturnToDashboard(CardId);
         menu.Items.Add(back);

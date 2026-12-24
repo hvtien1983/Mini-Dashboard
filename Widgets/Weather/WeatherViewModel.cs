@@ -14,7 +14,6 @@ namespace MiniDashboard.Widgets.Weather;
 
 public sealed partial class WeatherViewModel : WidgetViewModelBase, IFillPaneWidget
 {
-    private static readonly TimeSpan RefreshInterval = TimeSpan.FromMinutes(15);
     private static readonly TimeSpan RetryDelay = TimeSpan.FromMinutes(1);
     private DateTime? _retryAfterUtc;
     private static readonly CultureInfo Vi = CultureInfo.GetCultureInfo("vi-VN");
@@ -26,7 +25,6 @@ public sealed partial class WeatherViewModel : WidgetViewModelBase, IFillPaneWid
 
     private static readonly HttpClient Http = CreateHttpClient();
 
-    private readonly WeatherSettings _settings;
     private readonly Dispatcher _dispatcher;
     private CancellationTokenSource? _cts;
     private DateTime? _lastFetchedUtc;
@@ -34,17 +32,11 @@ public sealed partial class WeatherViewModel : WidgetViewModelBase, IFillPaneWid
 
     public WeatherViewModel(WidgetInstance instance) : base(instance)
     {
-        _settings = GetSettings<WeatherSettings>();
         _dispatcher = System.Windows.Application.Current?.Dispatcher ?? Dispatcher.CurrentDispatcher;
-        _lastFetchedUtc = _settings.LastFetchedUtc;
-
-        var city = WeatherCities.Resolve(_settings.LocationName, _settings.Latitude, _settings.Longitude);
-        _settings.Latitude = city.Latitude;
-        _settings.Longitude = city.Longitude;
-        _settings.LocationName = city.Name;
+        var city = SavedCity();
 
         // Gán thẳng field (không qua property) để KHÔNG kích hoạt OnSelectedCityChanged:
-        // constructor không được lưu settings hay gọi mạng.
+        // constructor không được lưu cài đặt hay gọi mạng.
 #pragma warning disable MVVMTK0034
         _locationName = city.Name;
         _selectedCity = city;
@@ -59,15 +51,24 @@ public sealed partial class WeatherViewModel : WidgetViewModelBase, IFillPaneWid
     partial void OnSelectedCityChanged(CityLocation value)
     {
         if (value is null) return;
-        _settings.Latitude = value.Latitude;
-        _settings.Longitude = value.Longitude;
-        _settings.LocationName = value.Name;
         LocationName = value.Name;
-        SaveSettings(_settings);
+        Settings.Set(WeatherDefinition.City, value.Name);
 
         _lastFetchedUtc = null;   // dữ liệu đang hiển thị thuộc thành phố khác
         _retryAfterUtc = null;
         _ = FetchWeatherAsync(force: true);
+    }
+
+    // Đổi trong cửa sổ cài đặt: đi qua SelectedCity để tải lại. Chu kỳ làm mới được đọc trực tiếp ở IsStale.
+    protected override void OnSettingChanged(string name)
+    {
+        if (name == WeatherDefinition.City) SelectedCity = SavedCity();
+    }
+
+    private CityLocation SavedCity()
+    {
+        var name = Settings.GetText(WeatherDefinition.City);
+        return WeatherCities.All.First(c => c.Name == name);   // List chỉ trả về tên có trong WeatherCities.All
     }
 
     public ObservableCollection<HourlyForecastItem> HourlyItems { get; } = [];
@@ -153,7 +154,7 @@ public sealed partial class WeatherViewModel : WidgetViewModelBase, IFillPaneWid
                 "&hourly=temperature_2m,weather_code" +
                 "&daily=weather_code,temperature_2m_max,temperature_2m_min" +
                 "&timezone=auto&forecast_days=7",
-                _settings.Latitude, _settings.Longitude);
+                SelectedCity.Latitude, SelectedCity.Longitude);
 
             string json = await Http.GetStringAsync(url, ct).ConfigureAwait(false);
             if (ct.IsCancellationRequested) return;
@@ -224,11 +225,9 @@ public sealed partial class WeatherViewModel : WidgetViewModelBase, IFillPaneWid
             DailyItems.Add(item);
 
         _lastFetchedUtc = DateTime.UtcNow;
-        _settings.LastFetchedUtc = _lastFetchedUtc;
         LastUpdated = DateTime.Now;
         ErrorMessage = "";
         _retryAfterUtc = null;
-        SaveSettings(_settings);
     }
 
     private bool IsStale(DateTime nowUtc)
@@ -236,7 +235,7 @@ public sealed partial class WeatherViewModel : WidgetViewModelBase, IFillPaneWid
         if (_retryAfterUtc is { } retryAt && nowUtc < retryAt) return false;
         if (HourlyItems.Count == 0 && DailyItems.Count == 0) return true;
         if (_lastFetchedUtc is null) return true;
-        return nowUtc - _lastFetchedUtc.Value >= RefreshInterval;
+        return nowUtc - _lastFetchedUtc.Value >= TimeSpan.FromMinutes(Settings.GetNumber(WeatherDefinition.RefreshMinutes));
     }
 
     private static List<HourlyForecastItem> BuildHourlyItems(WeatherApiResponse dto)
