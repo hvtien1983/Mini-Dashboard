@@ -68,4 +68,4 @@ public sealed record HighCpuMessage(double Percent);
 - Mạng: hiệu số `GetIPv4Statistics()` trên các interface Up (bỏ Loopback/Tunnel).
 - Ổ đĩa: ổ hệ thống (`Environment.SystemDirectory`).
 - Top process hiện theo **RAM** (WorkingSet) vì % CPU theo từng process tốn kém hơn và cần sampling phức tạp hơn; có thể nâng cấp sau.
-- Constructor ViewModel **không** gọi mạng / SaveSettings / timer.
+- Constructor ViewModel **không** gọi mạng / `Settings.Set` / timer.

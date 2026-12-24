@@ -1,26 +1,37 @@
-using CommunityToolkit.Mvvm.ComponentModel;
 using MiniDashboard.Controls;
 using MiniDashboard.Core;
 using MiniDashboard.Models;
 
 namespace MiniDashboard.Widgets.Notes;
 
-public sealed partial class NotesViewModel : WidgetViewModelBase, IFillPaneWidget
+public sealed class NotesViewModel : WidgetViewModelBase, IFillPaneWidget
 {
-    private readonly NotesSettings _settings;
+    private readonly INotesStore _store;
 
-    [ObservableProperty] private string _text = "";
-
-    public NotesViewModel(WidgetInstance instance) : base(instance)
+    public NotesViewModel(WidgetInstance instance, INotesStore store) : base(instance)
     {
-        _settings = GetSettings<NotesSettings>();
-        _text = _settings.Text;   // gán field để không lưu ngay lúc tạo
+        _store = store;
+        _store.ImportLegacy(Settings.GetText(NotesDefinition.LegacyText));
     }
 
-    // Board đã gom việc ghi database (500ms) nên gọi mỗi lần gõ là được
-    partial void OnTextChanged(string value)
+    public string Text
     {
-        _settings.Text = value;
-        SaveSettings(_settings);
+        get => _store.Text;
+        set
+        {
+            if (value == _store.Text) return;
+            _store.Text = value;
+            OnPropertyChanged();
+        }
     }
+
+    public double FontSize => Settings.GetNumber(NotesDefinition.FontSize);
+
+    protected override void OnSettingChanged(string name)
+    {
+        if (name == NotesDefinition.FontSize) OnPropertyChanged(nameof(FontSize));
+    }
+
+    // Gỡ thẻ hoặc thoát app khi vừa gõ xong. Không để tới lúc huỷ Services: khi đó không mở được database nữa
+    protected override void OnDispose() => _store.Flush();
 }

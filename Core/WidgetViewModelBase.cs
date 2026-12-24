@@ -1,4 +1,3 @@
-using System.Text.Json;
 using CommunityToolkit.Mvvm.ComponentModel;
 using MiniDashboard.Core.Settings;
 using MiniDashboard.Models;
@@ -53,20 +52,5 @@ public abstract class WidgetViewModelBase : ObservableObject, IDisposable
         Instance.SettingsJson = Settings.ToJson();
         SettingsChanged?.Invoke(this);
         OnSettingChanged(name);
-    }
-
-    // Cách lưu cũ. Không dùng chung với Settings trong một widget: SaveSettings ghi đè toàn bộ SettingsJson.
-    [Obsolete("Đăng ký Inputs trong Definition rồi dùng Settings.")]
-    protected T GetSettings<T>() where T : new()
-    {
-        try { return JsonSerializer.Deserialize<T>(Instance.SettingsJson) ?? new T(); }
-        catch { return new T(); }
-    }
-
-    [Obsolete("Đăng ký Inputs trong Definition rồi dùng Settings.")]
-    protected void SaveSettings<T>(T value)
-    {
-        Instance.SettingsJson = JsonSerializer.Serialize(value);
-        SettingsChanged?.Invoke(this);
     }
 }
