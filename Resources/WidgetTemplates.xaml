@@ -8,6 +8,7 @@
                     xmlns:sysmon="clr-namespace:MiniDashboard.Widgets.SysMonitor"
                     xmlns:youtube="clr-namespace:MiniDashboard.Widgets.YouTubeAudio"
                     xmlns:notes="clr-namespace:MiniDashboard.Widgets.Notes"
+                    xmlns:aiquota="clr-namespace:MiniDashboard.Widgets.AiQuota"
                     >
   <!-- Mỗi widget thêm một DataTemplate (DataType = ViewModel của widget) vào đây. -->
   <DataTemplate DataType="{x:Type clock:ClockViewModel}">
@@ -33,5 +34,8 @@
   </DataTemplate>
   <DataTemplate DataType="{x:Type notes:NotesViewModel}">
     <notes:NotesView/>
+  </DataTemplate>
+  <DataTemplate DataType="{x:Type aiquota:AiQuotaViewModel}">
+    <aiquota:AiQuotaView/>
   </DataTemplate>
 </ResourceDictionary>

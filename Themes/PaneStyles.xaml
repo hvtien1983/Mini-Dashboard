@@ -502,6 +502,24 @@
             </Setter.Value>
         </Setter>
     </Style>
+  <!-- Thanh phần trăm mảnh; đổi Foreground (vd WarnBrush) để báo mức cao -->
+  <Style x:Key="WidgetProgress" TargetType="ProgressBar">
+    <Setter Property="Maximum" Value="100"/>
+    <Setter Property="Height" Value="6"/>
+    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+    <Setter Property="Focusable" Value="False"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ProgressBar">
+          <Grid>
+            <Border x:Name="PART_Track" CornerRadius="3" Background="{DynamicResource BorderBrush}"/>
+            <Border x:Name="PART_Indicator" CornerRadius="3" HorizontalAlignment="Left"
+                    Background="{TemplateBinding Foreground}"/>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
     <Style x:Key="WidgetNoteBox" TargetType="TextBox">
     <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
     <Setter Property="CaretBrush" Value="{DynamicResource TextBrush}"/>
