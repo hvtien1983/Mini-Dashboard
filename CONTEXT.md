@@ -63,6 +63,11 @@ Implemented:
    - `AlmanacDay` (can chi, hoàng đạo, trực, tiết khí), `VietHolidays`, `FolkVerses`: dữ liệu tĩnh trong code
    - Ngày tự thêm: bảng `PersonalDays` qua `PersonalDayStore`, còn nguyên khi gỡ thẻ. Lặp hằng năm; tháng thiếu ngày thì lấy ngày cuối tháng, tháng nhuận không tính (`PersonalDayRules`)
 
+8. **AiQuota** (`Widgets/AiQuota/`): hạn mức gói thuê bao của Claude và Codex (khung 5 giờ, khung tuần, giờ làm mới); FillPane
+   - Hỏi CLI đã đăng nhập sẵn qua stdin/stdout (`QuotaCli`), không gọi model, không đọc token: `claude.exe` với control request `get_usage` (không có trong tài liệu công khai, có thể đổi theo phiên bản), `codex app-server` với `account/rateLimits/read`
+   - Tìm `claude.exe` trong PATH, `~/.local/bin`, rồi bản đi kèm app Claude desktop (`%LocalAppData%\Claude-Data`)
+   - Mỗi AI tải riêng, mặc định 5 phút một lần khi đang hiện; ẩn hoặc gỡ widget là tắt CLI đang chạy
+
 Planned: Todo, Pomodoro, Pet, Garden, Relax (see `ARCHITECTURE.md`, section 7 and 10).
 
 ## GmailInbox widget

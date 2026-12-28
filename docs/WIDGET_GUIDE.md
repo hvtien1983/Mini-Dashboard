@@ -273,6 +273,7 @@ Quy ước dùng màu:
 | `WidgetComboBoxItem` | `ComboBoxItem` | Đã gắn sẵn trong `WidgetComboBox`, không cần tự gán |
 | `ThinScrollBar` | `ScrollBar` | **Ngầm định cho toàn app**: thanh cuộn mảnh (vùng bấm 8px, thân thấy 5px), không cần gán |
 | `WidgetTextBox`, `WidgetSlider` | `TextBox`, `Slider` | Ô nhập cao 24, thanh trượt mảnh |
+| `WidgetProgress` | `ProgressBar` | Thanh phần trăm cao 6, 0 đến 100; đổi `Foreground` sang `WarnBrush` để báo mức cao |
 | `WidgetToggle` | `CheckBox` | Công tắc gạt, không có chữ kèm (`InputStyles.xaml`) |
 | `WidgetSwatch` | `Button` | Ô màu 20×20, màu lấy từ `Background` (`InputStyles.xaml`) |
 | `WidgetGhostBtn` | `Button` | Nút trong suốt cho ô ngày, dòng danh sách: nội dung giãn hết nút, viền hiện khi rê chuột (`InputStyles.xaml`) |
@@ -388,6 +389,7 @@ Một widget mới thường gồm: (1) style hoặc control dùng chung còn th
 | YouTubeAudio | Đã có | FillPane |
 | LunarCalendar | Đã có | 3 trang trượt ngang; ngày tự thêm lưu ở bảng `PersonalDays`, không lưu trong settings của thẻ |
 | Notes | Đã có | Ghi chú tự do, chỉnh được cỡ chữ; nội dung lưu ở `AppSettings` khoá `notes.text` qua `NotesStore`, không lưu trong settings của thẻ; FillPane |
+| AiQuota | Đã có | Hạn mức Claude và Codex, đọc qua CLI đã đăng nhập (`QuotaCli`), không đọc token; FillPane |
 | Todo, Pomodoro, Pet, Garden, Relax | Kế hoạch | Xem ARCHITECTURE mục 7 và 10 |
 
 ## 16. Hướng dẫn tạo mới một widget khung rỗng

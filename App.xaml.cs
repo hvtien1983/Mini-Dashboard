@@ -15,6 +15,7 @@ using MiniDashboard.Widgets.Weather;
 using MiniDashboard.Widgets.SysMonitor;
 using MiniDashboard.Widgets.YouTubeAudio;
 using MiniDashboard.Widgets.Notes;
+using MiniDashboard.Widgets.AiQuota;
 namespace MiniDashboard;
 
 public partial class App : Application
@@ -65,6 +66,9 @@ public partial class App : Application
             sc.AddSingleton<IWidgetDefinition, YouTubeAudioDefinition>();
             sc.AddSingleton<INotesStore, NotesStore>();
             sc.AddSingleton<IWidgetDefinition, NotesDefinition>();
+            sc.AddSingleton<ClaudeQuotaSource>();
+            sc.AddSingleton<CodexQuotaSource>();
+            sc.AddSingleton<IWidgetDefinition, AiQuotaDefinition>();
 
             sc.AddSingleton<DesktopHostService>();
 
