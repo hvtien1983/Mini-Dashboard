@@ -392,6 +392,7 @@ Một widget mới thường gồm: (1) style hoặc control dùng chung còn th
 | LunarCalendar | Đã có | 3 trang trượt ngang; ngày tự thêm lưu ở bảng `PersonalDays`, không lưu trong settings của thẻ |
 | Notes | Đã có | Ghi chú tự do, chỉnh được cỡ chữ; nội dung lưu ở `AppSettings` khoá `notes.text` qua `NotesStore`, không lưu trong settings của thẻ; FillPane |
 | AiQuota | Đã có | Hạn mức Claude và Codex, đọc qua CLI đã đăng nhập (`QuotaCli`), không đọc token; FillPane |
+| Launcher | Đã có | Mở nhanh ứng dụng, file, thư mục, link và lệnh theo nhóm. Kéo thả, sửa bằng `PageSlider`, hoàn tác 10 giây từ lúc xoá (`TimeProvider` và `OnTick`). Mở tuần tự, theo dõi lệnh ẩn riêng. Nội dung ở `launcher.data`, FillPane |
 | GitHubWatch | Đã có | PR chờ merge, build, chọn dự án qua PageSlider, thông báo khi ẩn theo mục 11, FillPane |
 | Todo, Pomodoro, Pet, Garden, Relax | Kế hoạch | Xem ARCHITECTURE mục 7 và 10 |
 

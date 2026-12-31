@@ -1,0 +1,269 @@
+﻿<UserControl x:Class="MiniDashboard.Widgets.Launcher.LauncherView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctl="clr-namespace:MiniDashboard.Controls"
+             xmlns:local="clr-namespace:MiniDashboard.Widgets.Launcher"
+             ctl:PaneHints.FillPane="True" MinWidth="220" MinHeight="180"
+             Foreground="{DynamicResource TextBrush}"
+             Loaded="ViewLoaded" Unloaded="ViewUnloaded">
+  <UserControl.Resources>
+    <BooleanToVisibilityConverter x:Key="VisibleIf"/>
+  </UserControl.Resources>
+  <Border>
+    <Border.Style>
+      <Style TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="12"/>
+        <Setter Property="Padding" Value="8"/>
+        <Style.Triggers>
+          <Trigger Property="ctl:WidgetHost.IsInCard" Value="True">
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="CornerRadius" Value="0"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Margin" Value="0"/>
+            <Setter Property="Padding" Value="0"/>
+          </Trigger>
+        </Style.Triggers>
+      </Style>
+    </Border.Style>
+    <ctl:PageSlider SelectedIndex="{Binding PageIndex}">
+      <!-- Lưới và các vùng thả -->
+      <Grid x:Name="Home" Background="Transparent" AllowDrop="True"
+            PreviewDragEnter="DragOverHome" PreviewDragOver="DragOverHome"
+            PreviewDragLeave="LeaveHome" PreviewDrop="DropOnHome">
+        <Grid x:Name="HomeBody" Margin="0,6">
+          <Grid.Style>
+            <Style TargetType="Grid">
+              <Style.Triggers>
+                <DataTrigger Binding="{Binding IsEmpty}" Value="True">
+                  <Setter Property="VerticalAlignment" Value="Center"/>
+                </DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </Grid.Style>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+          </Grid.RowDefinitions>
+          <ScrollViewer x:Name="Tiles" VerticalScrollBarVisibility="Auto"
+                        HorizontalScrollBarVisibility="Disabled" Focusable="False">
+            <StackPanel Margin="8,0">
+              <TextBlock Text="Kéo app, thư mục, file hoặc link vào đây" TextWrapping="Wrap"
+                         TextAlignment="Center" Margin="0,0,0,6" Style="{DynamicResource WidgetCaption}"
+                         Visibility="{Binding IsEmpty, Converter={StaticResource VisibleIf}}"/>
+              <ItemsControl x:Name="GroupList" ItemsSource="{Binding Groups}"
+                            Visibility="{Binding ShowGrid, Converter={StaticResource VisibleIf}}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <StackPanel Background="Transparent" MinHeight="20" Margin="0,0,0,4" Tag="GroupZone">
+                      <DockPanel Margin="2,4,2,2" Visibility="{Binding Named, Converter={StaticResource VisibleIf}}">
+                        <Button DockPanel.Dock="Right" Style="{DynamicResource WidgetIconBtn}" Content="✎"
+                                Command="{Binding DataContext.EditGroupCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                CommandParameter="{Binding}" ToolTip="Sửa nhóm" AutomationProperties.Name="Sửa nhóm"/>
+                        <Button DockPanel.Dock="Right" Style="{DynamicResource WidgetIconBtn}" Content="▶" Margin="0,0,4,0"
+                                Command="{Binding DataContext.OpenGroupCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                CommandParameter="{Binding}" ToolTip="Mở cả nhóm" AutomationProperties.Name="Mở cả nhóm"/>
+                        <TextBlock Text="{Binding Name}" ToolTip="{Binding Name}" Style="{DynamicResource WidgetSectionTitle}"
+                                   Margin="2,0,6,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                      </DockPanel>
+                      <ItemsControl ItemsSource="{Binding Items}">
+                        <ItemsControl.ItemsPanel>
+                          <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate>
+                            <Button x:Name="TileButton" Style="{DynamicResource WidgetGhostBtn}" Padding="2,4" Margin="1"
+                                    Tag="{Binding DataContext, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                    Width="{Binding Tag.TileWidth, RelativeSource={RelativeSource Self}}"
+                                    Command="{Binding Tag.OpenCommand, RelativeSource={RelativeSource Self}}"
+                                    CommandParameter="{Binding}" AutomationProperties.Name="{Binding Name}" ToolTip="{Binding Name}"
+                                    PreviewMouseLeftButtonDown="TilePressed" PreviewMouseMove="TileMoved"
+                                    LostMouseCapture="TileReleased">
+                              <Button.ContextMenu>
+                                <ContextMenu DataContext="{Binding PlacementTarget, RelativeSource={RelativeSource Self}}">
+                                  <MenuItem Header="Mở" Command="{Binding Tag.OpenCommand}" CommandParameter="{Binding DataContext}"/>
+                                  <MenuItem Header="Mở vị trí file" Command="{Binding Tag.LocateCommand}" CommandParameter="{Binding DataContext}"
+                                            Visibility="{Binding DataContext.CanLocate, Converter={StaticResource VisibleIf}}"/>
+                                  <MenuItem Header="Sửa…" Command="{Binding Tag.EditItemCommand}" CommandParameter="{Binding DataContext}"/>
+                                  <MenuItem Header="Xoá" Command="{Binding Tag.DeleteItemCommand}" CommandParameter="{Binding DataContext}"/>
+                                </ContextMenu>
+                              </Button.ContextMenu>
+                              <StackPanel>
+                                <Grid x:Name="TileIcon" Width="{Binding Tag.IconSize, RelativeSource={RelativeSource AncestorType=Button}}"
+                                      Height="{Binding Tag.IconSize, RelativeSource={RelativeSource AncestorType=Button}}">
+                                  <Border x:Name="GlyphBox" CornerRadius="8" Background="{DynamicResource BgBrush}" Padding="5"
+                                          Visibility="Collapsed">
+                                    <Viewbox>
+                                      <TextBlock Text="{Binding Glyph}" Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold"/>
+                                    </Viewbox>
+                                  </Border>
+                                  <Image Source="{Binding Icon}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                </Grid>
+                                <TextBlock x:Name="TileLabel" Text="{Binding Name}" TextTrimming="CharacterEllipsis" FontSize="11"
+                                           TextAlignment="Center" Margin="0,3,0,0" Foreground="{DynamicResource TextBrush}"
+                                           Visibility="{Binding Tag.ShowLabels, RelativeSource={RelativeSource AncestorType=Button}, Converter={StaticResource VisibleIf}}"/>
+                              </StackPanel>
+                            </Button>
+                            <DataTemplate.Triggers>
+                              <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=ScrollViewer}}" Value="Compact">
+                                <Setter TargetName="TileButton" Property="Padding" Value="2,1"/>
+                                <Setter TargetName="TileIcon" Property="MaxHeight" Value="22"/>
+                                <Setter TargetName="TileIcon" Property="MaxWidth" Value="22"/>
+                                <Setter TargetName="TileLabel" Property="Visibility" Value="Collapsed"/>
+                              </DataTrigger>
+                              <DataTrigger Binding="{Binding Icon}" Value="{x:Null}">
+                                <Setter TargetName="GlyphBox" Property="Visibility" Value="Visible"/>
+                              </DataTrigger>
+                            </DataTemplate.Triggers>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </ScrollViewer>
+          <StackPanel x:Name="AddBar" Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Center"
+                      IsEnabled="{Binding CanEdit}" Margin="8,4,8,0">
+            <Button Style="{DynamicResource WidgetBtn}" Content="＋ Thêm" Command="{Binding AddItemCommand}"/>
+            <Button Style="{DynamicResource WidgetBtn}" Content="＋ Nhóm" Command="{Binding AddGroupCommand}" Margin="6,0,0,0"/>
+          </StackPanel>
+          <DockPanel x:Name="UndoBar" Grid.Row="2" Margin="8,4,8,0" Visibility="{Binding CanUndo, Converter={StaticResource VisibleIf}}">
+            <Button DockPanel.Dock="Right" Style="{DynamicResource WidgetBtn}" Content="Hoàn tác" Command="{Binding UndoCommand}"/>
+            <TextBlock Text="{Binding UndoText}" ToolTip="{Binding UndoText}" TextTrimming="CharacterEllipsis"
+                       VerticalAlignment="Center" Margin="0,0,4,0" Style="{DynamicResource WidgetCaption}"/>
+          </DockPanel>
+          <TextBlock x:Name="ErrorLine" Grid.Row="3" Text="{Binding Message}" ToolTip="{Binding Message}" TextTrimming="CharacterEllipsis"
+                     FontSize="11" Margin="8,4,8,0" Foreground="{DynamicResource WarnBrush}"
+                     Visibility="{Binding HasMessage, Converter={StaticResource VisibleIf}}"/>
+          <Canvas IsHitTestVisible="False" ClipToBounds="True">
+            <Border x:Name="Marker" BorderBrush="{DynamicResource AccentBrush}" Visibility="Collapsed"/>
+          </Canvas>
+        </Grid>
+        <Border x:Name="DropFrame" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="2"
+                CornerRadius="8" IsHitTestVisible="False" Visibility="Collapsed"/>
+      </Grid>
+
+      <!-- Biểu mẫu. Lỗi và các nút luôn ở ngoài vùng cuộn. -->
+      <Grid Margin="0,6">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="*"/>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <ScrollViewer x:Name="FormScroll" VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled" Focusable="False">
+          <StackPanel Margin="8,0">
+            <TextBlock Text="{Binding Editor.Heading}" Style="{DynamicResource WidgetSectionTitle}"/>
+            <StackPanel Visibility="{Binding Editor.IsItem, Converter={StaticResource VisibleIf}}">
+              <TextBlock Text="Loại" Margin="0,0,0,2" Style="{DynamicResource WidgetCaption}"/>
+              <ComboBox ItemsSource="{x:Static local:LauncherEditor.Kinds}" SelectedIndex="{Binding Editor.KindIndex}"
+                        Style="{DynamicResource WidgetComboBox}" AutomationProperties.Name="Loại"/>
+            </StackPanel>
+            <TextBlock Text="Tên" Style="{DynamicResource WidgetCaption}" Margin="0,6,0,2"/>
+            <TextBox Text="{Binding Editor.Name, UpdateSourceTrigger=PropertyChanged}"
+                     Style="{DynamicResource WidgetTextBox}" AutomationProperties.Name="Tên"/>
+            <StackPanel Visibility="{Binding Editor.IsItem, Converter={StaticResource VisibleIf}}">
+              <TextBlock Text="{Binding Editor.TargetLabel}" Style="{DynamicResource WidgetCaption}" Margin="0,6,0,2"/>
+              <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Chọn…" Margin="4,0,0,0" Command="{Binding ChooseAppCommand}"
+                        Style="{DynamicResource WidgetBtn}" Visibility="{Binding Editor.IsApp, Converter={StaticResource VisibleIf}}"/>
+                <Button DockPanel.Dock="Right" Content="Chọn…" Margin="4,0,0,0" Click="BrowseTarget"
+                        Style="{DynamicResource WidgetBtn}" Visibility="{Binding Editor.CanBrowse, Converter={StaticResource VisibleIf}}"/>
+                <TextBox Text="{Binding Editor.Target, UpdateSourceTrigger=PropertyChanged}" IsReadOnly="{Binding Editor.IsApp}"
+                         ToolTip="{Binding Editor.Target}" Style="{DynamicResource WidgetTextBox}" AutomationProperties.Name="{Binding Editor.TargetLabel}"/>
+              </DockPanel>
+              <StackPanel Visibility="{Binding Editor.IsFile, Converter={StaticResource VisibleIf}}">
+                <TextBlock Text="Tham số" Style="{DynamicResource WidgetCaption}" Margin="0,6,0,2"/>
+                <TextBox Text="{Binding Editor.Arguments, UpdateSourceTrigger=PropertyChanged}"
+                         Style="{DynamicResource WidgetTextBox}" AutomationProperties.Name="Tham số"/>
+              </StackPanel>
+              <StackPanel Visibility="{Binding Editor.HasDirectory, Converter={StaticResource VisibleIf}}">
+                <TextBlock Text="Thư mục làm việc" Style="{DynamicResource WidgetCaption}" Margin="0,6,0,2"/>
+                <DockPanel>
+                  <Button DockPanel.Dock="Right" Content="Chọn…" Margin="4,0,0,0" Click="BrowseDirectory"
+                          Style="{DynamicResource WidgetBtn}"/>
+                  <TextBox Text="{Binding Editor.WorkingDirectory, UpdateSourceTrigger=PropertyChanged}"
+                           Style="{DynamicResource WidgetTextBox}" AutomationProperties.Name="Thư mục làm việc"/>
+                </DockPanel>
+              </StackPanel>
+              <StackPanel Visibility="{Binding Editor.IsCommand, Converter={StaticResource VisibleIf}}">
+                <TextBlock Text="Kiểu chạy" Style="{DynamicResource WidgetCaption}" Margin="0,6,0,2"/>
+                <ComboBox ItemsSource="{x:Static local:LauncherEditor.Modes}" SelectedIndex="{Binding Editor.ModeIndex}"
+                          Style="{DynamicResource WidgetComboBox}" AutomationProperties.Name="Kiểu chạy"/>
+              </StackPanel>
+              <TextBlock Text="Biểu tượng (1–2 ký tự)" Style="{DynamicResource WidgetCaption}" Margin="0,6,0,2"/>
+              <TextBox Text="{Binding Editor.Symbol, UpdateSourceTrigger=PropertyChanged}"
+                       Style="{DynamicResource WidgetTextBox}" AutomationProperties.Name="Biểu tượng"/>
+              <TextBlock Text="Nhóm" Style="{DynamicResource WidgetCaption}" Margin="0,6,0,2"/>
+              <ComboBox ItemsSource="{Binding Groups}" DisplayMemberPath="Label" SelectedItem="{Binding Editor.Group}"
+                        Style="{DynamicResource WidgetComboBox}" AutomationProperties.Name="Nhóm"/>
+            </StackPanel>
+            <StackPanel Visibility="{Binding Editor.ExistingGroup, Converter={StaticResource VisibleIf}}">
+              <StackPanel Orientation="Horizontal" Margin="0,6,0,6">
+                <TextBlock Style="{DynamicResource WidgetCaption}" VerticalAlignment="Center" Text="Vị trí "/>
+                <TextBlock Style="{DynamicResource WidgetCaption}" VerticalAlignment="Center" Text="{Binding GroupPosition}"/>
+                <Button Style="{DynamicResource WidgetIconBtn}" Content="↑" Margin="8,0,4,0" Command="{Binding MoveUpCommand}"
+                        IsEnabled="{Binding CanMoveUp}" ToolTip="Đưa nhóm lên" AutomationProperties.Name="Đưa nhóm lên"/>
+                <Button Style="{DynamicResource WidgetIconBtn}" Content="↓" Command="{Binding MoveDownCommand}"
+                        IsEnabled="{Binding CanMoveDown}" ToolTip="Đưa nhóm xuống" AutomationProperties.Name="Đưa nhóm xuống"/>
+              </StackPanel>
+              <Button Style="{DynamicResource WidgetBtn}" Content="Xoá nhóm" Command="{Binding DeleteGroupCommand}"
+                      CommandParameter="{Binding Editor.Group}" HorizontalAlignment="Left"/>
+              <TextBlock Style="{DynamicResource WidgetCaption}" Text="Các nút sẽ chuyển về nhóm không tên."
+                         TextWrapping="Wrap" Margin="0,4,0,0"/>
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+        <TextBlock Grid.Row="1" Text="{Binding Editor.Error}" ToolTip="{Binding Editor.Error}" TextTrimming="CharacterEllipsis"
+                   FontSize="11" Margin="8,4,8,0" Foreground="{DynamicResource WarnBrush}"
+                   Visibility="{Binding Editor.HasError, Converter={StaticResource VisibleIf}}"/>
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,6,0,0">
+          <Button Content="Lưu" Command="{Binding SaveCommand}" Style="{DynamicResource WidgetBtn}"/>
+          <Button Content="Huỷ" Command="{Binding CancelCommand}" Style="{DynamicResource WidgetBtn}" Margin="6,0,0,0"/>
+        </StackPanel>
+      </Grid>
+
+      <!-- Danh sách ứng dụng chỉ nạp khi mở trang này. -->
+      <Grid Margin="0,6">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="*"/>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <DockPanel Margin="8,0,8,6">
+          <TextBlock Text="Tìm" Style="{DynamicResource WidgetCaption}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+          <TextBox Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" Style="{DynamicResource WidgetTextBox}"
+                   AutomationProperties.Name="Tìm ứng dụng"/>
+        </DockPanel>
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+          <ItemsControl Margin="8,0" ItemsSource="{Binding FilteredApps}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Button Style="{DynamicResource WidgetGhostBtn}" Padding="6,5" ToolTip="{Binding AppId}"
+                        Command="{Binding DataContext.SelectAppCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                        CommandParameter="{Binding}">
+                  <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextBrush}"/>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+        <TextBlock Grid.Row="1" Margin="8,0" Text="{Binding AppStatus}" Style="{DynamicResource WidgetCaption}" TextWrapping="Wrap"
+                   IsHitTestVisible="False" VerticalAlignment="Center" TextAlignment="Center"/>
+        <TextBlock Grid.Row="2" Margin="8,4,8,0" FontSize="11" Foreground="{DynamicResource WarnBrush}"
+                   Text="Không làm mới được danh sách ứng dụng." TextTrimming="CharacterEllipsis"
+                   ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
+                   Visibility="{Binding AppRefreshFailed, Converter={StaticResource VisibleIf}}"/>
+        <Button Grid.Row="3" Content="Quay lại" Command="{Binding BackToEditorCommand}" Style="{DynamicResource WidgetBtn}"
+                HorizontalAlignment="Center" Margin="0,6,0,0"/>
+      </Grid>
+    </ctl:PageSlider>
+  </Border>
+</UserControl>
