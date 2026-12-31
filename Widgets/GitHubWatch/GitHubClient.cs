@@ -15,8 +15,8 @@ public sealed class GitHubPermissionException() : Exception("Không đủ quyề
 
 public sealed class GitHubClient : IDisposable
 {
-    // Số node trong các connection tối đa 10 × (30 + 1 + 30 × 1 + 10 + (30 + 10) × 100)
-    // = 40 710, dưới 500 000. Chỉ tạo động alias và tên biến.
+    // Số node trong các connection tối đa 10 × (30 + 1 + 30 × 1 + 10 + (30 + 10) × 20)
+    // = 8 710, dưới 500 000. Chỉ tạo động alias và tên biến.
     public const string WatchFragment = """
         fragment Watched on Repository {
           nameWithOwner url viewerPermission
@@ -36,7 +36,7 @@ public sealed class GitHubClient : IDisposable
           oid committedDate
           statusCheckRollup {
             state
-            contexts(first: 100) {
+            contexts(first: 20) {
               nodes {
                 ... on CheckRun { conclusion detailsUrl }
                 ... on StatusContext { state targetUrl }
