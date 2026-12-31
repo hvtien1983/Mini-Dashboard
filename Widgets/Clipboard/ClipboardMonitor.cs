@@ -175,7 +175,7 @@ public sealed class ClipboardMonitor(Action? threadStart = null) : IClipboardMon
                 count = (int)Math.Min(size & ~1L, (Clip.MaxText + 1) * 2);
             else
             {
-                byte[] head = new byte[(int)Math.Min(size, 124)];
+                byte[] head = new byte[(int)Math.Min(size, 136)];
                 Marshal.Copy(ptr, head, 0, head.Length);
                 count = ImageCodec.Length(head, size, format == _formats.Png);
             }
@@ -188,6 +188,8 @@ public sealed class ClipboardMonitor(Action? threadStart = null) : IClipboardMon
 
     private void Read(long version)
     {
+        // Excel làm trống clipboard rồi mới mở lại để ghi: mở đọc giữa chừng sẽ làm nó báo lỗi, mất lần copy.
+        if (_formats.Select(IsClipboardFormatAvailable, () => true, _images) == 0) return;
         if (!Open(() => Current(version))) return;
         Raw? raw = null;
         try
