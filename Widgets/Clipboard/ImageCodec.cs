@@ -90,6 +90,9 @@ public static class ImageCodec
         long offset = palette + colors * 4;
         long stride = ((long)w * bits + 31) / 32 * 4;
         long length = stride * h;
+        // Windows tự dựng DIBV5 thì chép lại ba mặt nạ màu ngay sau phần đầu; không bỏ qua thì ảnh lệch 3 điểm ảnh.
+        if (header > 40 && compression == 3 && offset + length + 12 <= size && data.Length >= header + 12
+            && U32(data, header) == r && U32(data, header + 4) == g && U32(data, header + 8) == b) offset += 12;
         // biSizeImage và ICC profile hay bị app khác khai sai, không cần tới: chỉ tin kích thước thật.
         Check(offset + length <= size);
         return new(w, (int)h, (int)offset, (int)stride, bits, signedHeight < 0, palette, r, g, b, a);
