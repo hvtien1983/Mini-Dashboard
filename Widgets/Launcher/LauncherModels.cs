@@ -13,7 +13,12 @@ public enum LauncherKind { App, File, Folder, Link, Command }
 [JsonConverter(typeof(JsonStringEnumConverter<CommandMode>))]
 public enum CommandMode { KeepOpen, Close, Hidden }
 
-public sealed record InstalledApp(string Name, string AppId);
+public sealed record InstalledApp(string Name, string AppId)
+{
+    // Trình đọc màn hình lấy tên dòng trong danh sách từ ToString.
+    public override string ToString() => Name;
+}
+
 public sealed record Shortcut(string Target, string Arguments, string WorkingDirectory);
 
 public sealed partial class LauncherGroup : ObservableObject
@@ -27,6 +32,8 @@ public sealed partial class LauncherGroup : ObservableObject
     [JsonIgnore] public string Label => Name.Length == 0 ? "Không tên" : Name;
     [JsonIgnore] public bool Named => Name.Length != 0;
     public ObservableCollection<LauncherItem> Items { get; } = [];
+
+    public override string ToString() => Label;
 }
 
 public sealed class LauncherItem : ObservableObject
@@ -67,6 +74,8 @@ public sealed class LauncherItem : ObservableObject
         };
         return string.IsNullOrWhiteSpace(name) ? target : name;
     }
+
+    public override string ToString() => Name;
 
     public bool SameAction(LauncherItem other) => Kind == other.Kind && Arguments == other.Arguments
         && string.Equals(Target, other.Target, CanLocate ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
