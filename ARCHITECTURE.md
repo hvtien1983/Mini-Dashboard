@@ -179,6 +179,7 @@ Vòng lặp chơi: làm việc (Todo, Pomodoro) → nhận xu → mua thức ăn
 | **Weather** | Đã có | — | Thời tiết hiện tại, 24 giờ tới, 7 ngày; chọn tỉnh/thành | Open-Meteo không cần key; FillPane; chờ 1 phút sau lỗi |
 | **SysMonitor** | Đã có | Info | Hàng trên: gauge CPU + gauge RAM; sparkline CPU/Mạng 60s; hàng dưới: ô Mạng ↓/↑ + ô tốc độ đọc Ổ đĩa; top process theo RAM | CPU: `PerformanceCounter("Processor Information", "% Processor Utility", "_Total")`; RAM: P/Invoke `GlobalMemoryStatusEx`; mạng: hiệu số `GetIPv4Statistics()`; ổ đĩa: `PerformanceCounter("PhysicalDisk", "Disk Read Bytes/sec", "_Total")`; FillPane; HighCpuMessage; lần đầu thêm widget qua Board cần một nhịp "làm nóng" PerformanceCounter trước khi có số đúng |
 | **LunarCalendar** | Đã có | — | Tờ lịch (can chi, ca dao, ngày lễ và ngày tự thêm sắp tới), lịch tháng có ngày lễ, danh sách ngày tự thêm (giỗ, sinh nhật, kỷ niệm) | Tính theo UTC+7; lưu `PersonalDays`; FillPane |
+| **GitHubWatch** | Đã có | — | PR chờ merge và build trên GitHub.com, báo PR mới và build lỗi qua khay | Git Credential Manager, GraphQL theo lô 10 repo, mốc lưu ở `github.watch`, chạy nền tuỳ chọn, FillPane |
 | **AiQuota** | Đã có | — | Phần đã dùng hoặc còn lại và giờ làm mới của Claude, Codex | Hỏi `claude.exe` và `codex app-server` qua stdin/stdout; không đọc token; FillPane |
 | **Todo** | Kế hoạch | Tasks | Thêm/hoàn thành/xóa/sắp xếp việc | Lưu `TodoItems` |
 | **Pomodoro** | Kế hoạch | Tasks | Hẹn giờ tập trung, nghỉ ngắn/dài | Lưu `PomodoroSessions`, phát message |

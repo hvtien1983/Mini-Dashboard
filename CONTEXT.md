@@ -69,6 +69,8 @@ Implemented:
    - Tìm `claude.exe` trong PATH, `~/.local/bin`, rồi bản đi kèm app Claude desktop (`%LocalAppData%\Claude-Data`)
    - Mỗi AI tải riêng, mặc định 5 phút một lần khi đang hiện; ẩn hoặc gỡ widget là tắt CLI đang chạy
 
+9. **GitHubWatch** (`Widgets/GitHubWatch/`): PR chờ merge, build và thông báo khay qua `INotificationService`. Git Credential Manager cấp token chỉ giữ trong bộ nhớ. `github.watch` lưu username, tối đa 30 repo và mốc báo tin. `Definition.Create` gọi `StartWatching` vì ứng dụng khởi động ẩn. Xem ngoại lệ chạy nền trong WIDGET_GUIDE mục 11.
+
 Planned: Todo, Pomodoro, Pet, Garden, Relax (see `ARCHITECTURE.md`, section 7 and 10).
 
 ## GmailInbox widget

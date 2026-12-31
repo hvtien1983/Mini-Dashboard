@@ -12,6 +12,7 @@ A compact Windows desktop widget/dashboard built with C# and WPF on .NET 10. Des
 - Per-widget settings window (⚙ on the card, or right-click)
 - Starts in the system tray, single instance, optional start with Windows
 - Widgets: Clock, Gmail Inbox, Koi Pond, Weather, System Monitor, YouTube Audio, Vietnamese Lunar Calendar, AI Quota for Claude and Codex (planned: todo, pomodoro, pet, garden, relax)
+- GitHub Watch (Theo dõi GitHub) shows merge-ready PRs and build results for up to 30 repositories. Install Git for Windows with Git Credential Manager, click **Đăng nhập GitHub**, then **Chọn dự án**. Tray alerts continue while hidden by default (at least five minutes between polls). Disconnecting leaves Git signed in.
 - Local data in SQLite, DPI-aware (PerMonitorV2)
 
 ## Run
