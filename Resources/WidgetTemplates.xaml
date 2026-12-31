@@ -4,6 +4,7 @@
                     xmlns:koipond="clr-namespace:MiniDashboard.Widgets.KoiPond"
                     xmlns:lunar="clr-namespace:MiniDashboard.Widgets.LunarCalendar"
                     xmlns:gmail="clr-namespace:MiniDashboard.Widgets.GmailInbox"
+                    xmlns:github="clr-namespace:MiniDashboard.Widgets.GitHubWatch"
                     xmlns:weather="clr-namespace:MiniDashboard.Widgets.Weather"
                     xmlns:sysmon="clr-namespace:MiniDashboard.Widgets.SysMonitor"
                     xmlns:youtube="clr-namespace:MiniDashboard.Widgets.YouTubeAudio"
@@ -25,6 +26,9 @@
   <DataTemplate DataType="{x:Type gmail:GmailInboxViewModel}">
     <gmail:GmailInboxView />
 </DataTemplate>
+  <DataTemplate DataType="{x:Type github:GitHubWatchViewModel}">
+    <github:GitHubWatchView/>
+  </DataTemplate>
   <DataTemplate DataType="{x:Type weather:WeatherViewModel}">
     <weather:WeatherView/>
   </DataTemplate>

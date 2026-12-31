@@ -11,6 +11,7 @@ public sealed class TrayService : IDisposable
     private readonly Window _window;
     private readonly DesktopHostService _desktop;
     private TaskbarIcon? _icon;
+    private Action? _balloonClick;
 
     public TrayService(Window window, DesktopHostService desktop)
     {
@@ -57,6 +58,19 @@ public sealed class TrayService : IDisposable
             ContextMenu = menu
         };
         _icon.TrayMouseDoubleClick += (_, _) => ShowWindow();
+        _icon.TrayBalloonTipClicked += (_, _) =>
+        {
+            var click = _balloonClick;
+            _balloonClick = null;
+            click?.Invoke();
+        };
+    }
+
+    internal void ShowNotification(string title, string message, Action onClick)
+    {
+        if (_icon == null) return;
+        _icon.ShowBalloonTip(title, message, BalloonIcon.Info);
+        _balloonClick = onClick;
     }
 
     public void ShowWindow()
@@ -75,6 +89,7 @@ public sealed class TrayService : IDisposable
 
     public void Dispose()
     {
+        _balloonClick = null;
         _icon?.Dispose();
         _icon = null;
     }

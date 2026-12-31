@@ -330,6 +330,8 @@ Văn bản giao diện bằng tiếng Việt, ngày giờ theo `vi-VN` (vd `dd/M
 - Đang tải: một dòng chữ phụ có `↻` màu `AccentBrush`, không chặn thao tác.
 - Chu kỳ làm mới hợp lý theo loại dữ liệu (thời tiết 15 phút, Gmail theo `PollIntervalSeconds` tối thiểu 15 giây).
 
+**Ngoại lệ GitHubWatch** cần báo PR mới và build lỗi khi Dashboard ở khay. `Definition.Create` gọi `StartWatching` ngay cả khi chưa từng `OnShown`. Khi `background` bật (mặc định), ẩn vẫn giữ lượt theo dõi đang chạy và dùng `Task.Delay` có huỷ, cách nhau ít nhất 5 phút. Tắt thì ẩn sẽ huỷ ngay. Gỡ thẻ luôn dừng. Nút ↻ không vượt thời hạn GitHub yêu cầu chờ. Token Git chỉ ở bộ nhớ.
+
 ## 12. Kiểm thử thủ công trước khi coi là xong
 
 1. Theme tối và theme sáng (vd Carbon Ice và Glacier Blue).
@@ -393,6 +395,7 @@ Một widget mới thường gồm: (1) style hoặc control dùng chung còn th
 | Notes | Đã có | Ghi chú tự do, chỉnh được cỡ chữ; nội dung lưu ở `AppSettings` khoá `notes.text` qua `NotesStore`, không lưu trong settings của thẻ; FillPane |
 | AiQuota | Đã có | Hạn mức Claude và Codex, đọc qua CLI đã đăng nhập (`QuotaCli`), không đọc token; FillPane |
 | Launcher | Đã có | Mở nhanh ứng dụng, file, thư mục, link và lệnh theo nhóm. Kéo thả, sửa bằng `PageSlider`, hoàn tác 10 giây từ lúc xoá (`TimeProvider` và `OnTick`). Mở tuần tự, theo dõi lệnh ẩn riêng. Nội dung ở `launcher.data`, FillPane |
+| GitHubWatch | Đã có | PR chờ merge, build, chọn dự án qua PageSlider, thông báo khi ẩn theo mục 11, FillPane |
 | Clipboard | Đã có | FillPane, PageSlider, chữ và ảnh, ghim và hoàn tác. Kho DPAPI riêng, theo dõi lúc ẩn theo ngoại lệ mục 4. |
 | Todo, Pomodoro, Pet, Garden, Relax | Kế hoạch | Xem ARCHITECTURE mục 7 và 10 |
 
