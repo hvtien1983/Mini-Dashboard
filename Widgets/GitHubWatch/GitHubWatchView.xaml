@@ -1,0 +1,181 @@
+﻿<UserControl x:Class="MiniDashboard.Widgets.GitHubWatch.GitHubWatchView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctl="clr-namespace:MiniDashboard.Controls"
+             ctl:PaneHints.FillPane="True" MinWidth="220" MinHeight="180"
+             Foreground="{DynamicResource TextBrush}">
+  <UserControl.Resources>
+    <BooleanToVisibilityConverter x:Key="VisibleWhen"/>
+  </UserControl.Resources>
+  <Border>
+    <Border.Style>
+      <Style TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="12"/>
+        <Setter Property="Padding" Value="8"/>
+        <Style.Triggers>
+          <Trigger Property="ctl:WidgetHost.IsInCard" Value="True">
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="CornerRadius" Value="0"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Margin" Value="0"/>
+            <Setter Property="Padding" Value="0"/>
+          </Trigger>
+        </Style.Triggers>
+      </Style>
+    </Border.Style>
+    <ctl:PageSlider SelectedIndex="{Binding PageIndex}">
+      <DockPanel>
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+          <Button DockPanel.Dock="Right" Content="Dự án" Style="{DynamicResource WidgetBtn}"
+                  ToolTip="Chọn dự án" AutomationProperties.Name="Chọn dự án" Margin="4,0,0,0" Command="{Binding ChooseCommand}"
+                  Visibility="{Binding Connected, Converter={StaticResource VisibleWhen}}"/>
+          <Button DockPanel.Dock="Right" Content="↻" Style="{DynamicResource WidgetIconBtn}"
+                  ToolTip="Làm mới" AutomationProperties.Name="Làm mới" Margin="4,0,0,0"
+                  Command="{Binding RefreshCommand}"/>
+          <TextBlock Text="GitHub" Style="{DynamicResource WidgetSectionTitle}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+          <TextBlock Text="{Binding HeaderText}" Style="{DynamicResource WidgetCaption}" ToolTip="Cập nhật lần cuối"
+                     VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+        </DockPanel>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+          <StackPanel Margin="0,0,0,6">
+            <TextBlock Text="{Binding Progress}" FontSize="11" Foreground="{DynamicResource AccentBrush}"
+                       Visibility="{Binding ShowProgress, Converter={StaticResource VisibleWhen}}" TextWrapping="Wrap"/>
+            <TextBlock Text="{Binding Error}" FontSize="11" Foreground="{DynamicResource WarnBrush}" TextWrapping="Wrap"
+                       Visibility="{Binding HasError, Converter={StaticResource VisibleWhen}}"/>
+            <Button Content="Huỷ" Command="{Binding CancelCommand}" Style="{DynamicResource WidgetBtn}"
+                    HorizontalAlignment="Center" Margin="0,6" Visibility="{Binding SigningIn, Converter={StaticResource VisibleWhen}}"/>
+            <StackPanel Margin="4,6" Visibility="{Binding ShowLogin, Converter={StaticResource VisibleWhen}}">
+              <TextBlock Text="Dùng tài khoản Git trên máy để theo dõi PR và build." TextAlignment="Center"
+                         TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource TextBrush}"/>
+              <Button Content="Đăng nhập GitHub" Command="{Binding SignInCommand}" Style="{DynamicResource WidgetBtn}"
+                      HorizontalAlignment="Center" Margin="0,10,0,0"/>
+            </StackPanel>
+            <Button Content="Chọn dự án" Command="{Binding ChooseCommand}" Style="{DynamicResource WidgetBtn}"
+                    HorizontalAlignment="Center" Margin="0,10" Visibility="{Binding ShowChoose, Converter={StaticResource VisibleWhen}}"/>
+
+            <StackPanel Visibility="{Binding Connected, Converter={StaticResource VisibleWhen}}">
+              <TextBlock Text="Chờ merge" Style="{DynamicResource WidgetSectionTitle}" Margin="0,6,0,2"
+                         Visibility="{Binding HasPulls, Converter={StaticResource VisibleWhen}}"/>
+              <ItemsControl ItemsSource="{Binding Ready}" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Button Command="{Binding OpenCommand}" Padding="4,3" Style="{DynamicResource WidgetGhostBtn}"
+                            AutomationProperties.Name="{Binding Description}" ToolTip="{Binding Description}">
+                      <StackPanel>
+                        <TextBlock Text="{Binding Title}" FontSize="12" TextTrimming="CharacterEllipsis"
+                                   Foreground="{DynamicResource TextBrush}"/>
+                        <DockPanel>
+                          <TextBlock DockPanel.Dock="Right" Text="{Binding Age}" Style="{DynamicResource WidgetCaption}" Margin="6,0,0,0"/>
+                          <TextBlock Text="{Binding Name}" Style="{DynamicResource WidgetCaption}" TextTrimming="CharacterEllipsis"/>
+                        </DockPanel>
+                      </StackPanel>
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+
+              <TextBlock Text="Dự án" Style="{DynamicResource WidgetSectionTitle}" Margin="0,8,0,2"
+                         Visibility="{Binding HasProjects, Converter={StaticResource VisibleWhen}}"/>
+              <ItemsControl ItemsSource="{Binding Projects}" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Grid Margin="0,1">
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                      </Grid.ColumnDefinitions>
+                      <Button Command="{Binding OpenCommand}" Style="{DynamicResource WidgetGhostBtn}" Padding="4,3"
+                              AutomationProperties.Name="{Binding Description}" ToolTip="{Binding Description}">
+                        <StackPanel VerticalAlignment="Center">
+                          <TextBlock Text="{Binding Name}" FontSize="12" TextTrimming="CharacterEllipsis"
+                                     Foreground="{DynamicResource TextBrush}"/>
+                          <TextBlock x:Name="Summary" Text="{Binding Summary}" TextWrapping="Wrap" Style="{DynamicResource WidgetCaption}"/>
+                          <TextBlock Text="{Binding PullWarning}" FontSize="11" Foreground="{DynamicResource WarnBrush}"
+                                     Visibility="{Binding HasFailedPulls, Converter={StaticResource VisibleWhen}}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                      </Button>
+                      <Button Grid.Column="1" Command="{Binding OpenBuildCommand}" Style="{DynamicResource WidgetGhostBtn}"
+                              AutomationProperties.Name="{Binding BuildDescription}" ToolTip="{Binding BuildDescription}"
+                              Padding="3,2" MinWidth="70">
+                        <StackPanel VerticalAlignment="Center">
+                          <TextBlock x:Name="Symbol" Text="{Binding Symbol}" FontSize="14" FontWeight="SemiBold"
+                                     TextAlignment="Right" Foreground="{DynamicResource AccentBrush}"/>
+                          <TextBlock Text="{Binding Age}" TextAlignment="Right" Style="{DynamicResource WidgetCaption}"/>
+                        </StackPanel>
+                      </Button>
+                    </Grid>
+                    <DataTemplate.Triggers>
+                      <DataTrigger Binding="{Binding Failed}" Value="True">
+                        <Setter TargetName="Symbol" Property="Foreground" Value="{DynamicResource WarnBrush}"/>
+                      </DataTrigger>
+                      <DataTrigger Binding="{Binding HasError}" Value="True">
+                        <Setter TargetName="Summary" Property="Foreground" Value="{DynamicResource WarnBrush}"/>
+                      </DataTrigger>
+                    </DataTemplate.Triggers>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </DockPanel>
+
+      <DockPanel>
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,4">
+          <Button DockPanel.Dock="Right" Content="Xong" Command="{Binding DoneCommand}" Style="{DynamicResource WidgetBtn}"/>
+          <Button DockPanel.Dock="Right" Content="↻" Style="{DynamicResource WidgetIconBtn}" Margin="4,0"
+                  Command="{Binding RefreshCommand}" ToolTip="Tải lại danh sách" AutomationProperties.Name="Tải lại danh sách"/>
+          <TextBlock Text="Tìm" Style="{DynamicResource WidgetCaption}" Margin="0,0,4,0" VerticalAlignment="Center"/>
+          <TextBox Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" Style="{DynamicResource WidgetTextBox}"
+                   AutomationProperties.Name="Tìm dự án" ToolTip="Tìm theo tên chủ sở hữu hoặc dự án"/>
+        </DockPanel>
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,4,0,2">
+          <Button DockPanel.Dock="Right" Content="Ngắt kết nối" Style="{DynamicResource WidgetBtn}" Command="{Binding DisconnectCommand}"
+                  ToolTip="Quên tài khoản trong widget, giữ nguyên đăng nhập của Git trên máy."/>
+          <TextBlock Text="{Binding CountText}" Style="{DynamicResource WidgetCaption}" VerticalAlignment="Center"
+                     ToolTip="Theo dõi tối đa 30 dự án"/>
+        </DockPanel>
+        <TextBlock DockPanel.Dock="Top" Text="{Binding Progress}" FontSize="11" Foreground="{DynamicResource AccentBrush}"
+                   Visibility="{Binding IsLoading, Converter={StaticResource VisibleWhen}}" TextTrimming="CharacterEllipsis"/>
+        <TextBlock DockPanel.Dock="Top" Text="{Binding Error}" ToolTip="{Binding Error}" FontSize="11" TextWrapping="Wrap"
+                   Foreground="{DynamicResource WarnBrush}" Visibility="{Binding HasError, Converter={StaticResource VisibleWhen}}"/>
+        <TextBlock DockPanel.Dock="Top" Text="{Binding CatalogHint}" ToolTip="{Binding CatalogHint}" TextTrimming="CharacterEllipsis"
+                   Style="{DynamicResource WidgetCaption}" Visibility="{Binding HasHint, Converter={StaticResource VisibleWhen}}"/>
+        <ItemsControl ItemsSource="{Binding ChoicesShown}" Focusable="False"
+                      VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling">
+          <ItemsControl.Template>
+            <ControlTemplate TargetType="ItemsControl">
+              <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"
+                            CanContentScroll="True" Focusable="False">
+                <ItemsPresenter/>
+              </ScrollViewer>
+            </ControlTemplate>
+          </ItemsControl.Template>
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><VirtualizingStackPanel/></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Button Command="{Binding ToggleCommand}" Style="{DynamicResource WidgetGhostBtn}" Padding="4"
+                      IsEnabled="{Binding Available}" AutomationProperties.Name="{Binding Description}" ToolTip="{Binding Name}">
+                <DockPanel>
+                  <TextBlock x:Name="Mark" Text="○" FontSize="12" MinWidth="20" Foreground="{DynamicResource MutedBrush}"/>
+                  <TextBlock Text="{Binding Name}" FontSize="12" Foreground="{DynamicResource TextBrush}" TextTrimming="CharacterEllipsis"/>
+                </DockPanel>
+              </Button>
+              <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding Selected}" Value="True">
+                  <Setter TargetName="Mark" Property="Text" Value="✓"/>
+                  <Setter TargetName="Mark" Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+                </DataTrigger>
+              </DataTemplate.Triggers>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </DockPanel>
+    </ctl:PageSlider>
+  </Border>
+</UserControl>

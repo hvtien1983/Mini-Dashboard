@@ -73,6 +73,7 @@ Implemented:
    - `LauncherStore` lưu nhóm và nút ở `AppSettings` (`launcher.data`, JSON phiên bản 1). Dữ liệu lỗi được sao lưu nguyên văn vào `launcher.data.bak`. Nếu không đọc hoặc sao lưu được, hoặc gặp phiên bản chưa hỗ trợ, widget khoá chỉnh sửa.
    - `LauncherDropParser` đọc dữ liệu kéo ngay khi thả. `ShellInterop` lấy icon, giải shortcut và liệt kê ứng dụng trên luồng STA nền. Mỗi lần mở trong `LauncherRunner` có luồng STA riêng. Gỡ widget dừng theo dõi mã thoát, giữ tiến trình đã mở. Thư mục mở qua Explorer. Lệnh dùng thư mục người dùng nếu để trống và từ chối đường dẫn UNC.
    - `LauncherPlacement` tính cả vị trí chèn và vạch thả. Vùng trống dưới cùng thuộc nhóm cuối. Hoàn tác xoá nút trong 10 giây tính từ lúc xoá bằng `TimeProvider`, hết hạn theo `OnTick`. Danh sách ứng dụng được làm mới khi mở trang chọn. Icon lỗi được thử lại khi hiện lại widget.
+10. **GitHubWatch** (`Widgets/GitHubWatch/`): PR chờ merge, build và thông báo khay qua `INotificationService`. Git Credential Manager cấp token chỉ giữ trong bộ nhớ. `github.watch` lưu username, tối đa 30 repo và mốc báo tin. `Definition.Create` gọi `StartWatching` vì ứng dụng khởi động ẩn. Xem ngoại lệ chạy nền trong WIDGET_GUIDE mục 11.
 
 Planned: Todo, Pomodoro, Pet, Garden, Relax (see `ARCHITECTURE.md`, section 7 and 10).
 
