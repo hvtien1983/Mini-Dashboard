@@ -21,6 +21,7 @@ public sealed class LunarCalendarDefinition : IWidgetDefinition
     public const string FirstDay = "firstday";
     public const string ShowVerse = "showverse";
     public const string RemindDays = "reminddays";
+    public const string UpcomingCount = "upcomingcount";
     public const string Page = "page";
 
     public IReadOnlyList<WidgetInput> Inputs { get; } =
@@ -29,6 +30,7 @@ public sealed class LunarCalendarDefinition : IWidgetDefinition
         WidgetInput.YesNo(ShowVerse, "Hiện ca dao, tục ngữ", true),
         WidgetInput.Number(RemindDays, "Nhắc ngày của bạn trước", 7, min: 0, max: 60, step: 1, unit: "ngày",
             hint: "Hiện trên tờ lịch hôm nay. 0 là chỉ nhắc đúng ngày."),
+        WidgetInput.Number(UpcomingCount, "Số dòng ngày lễ sắp tới", 5, min: 1, max: 15, step: 1),
         WidgetInput.Number(Page, "Trang đang xem", 0, min: 0, max: LunarCalendarViewModel.PageCount - 1).AsHidden(),
     ];
 
