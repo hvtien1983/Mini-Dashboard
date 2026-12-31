@@ -16,6 +16,7 @@ using MiniDashboard.Widgets.SysMonitor;
 using MiniDashboard.Widgets.YouTubeAudio;
 using MiniDashboard.Widgets.Notes;
 using MiniDashboard.Widgets.AiQuota;
+using MiniDashboard.Widgets.Launcher;
 namespace MiniDashboard;
 
 public partial class App : Application
@@ -69,6 +70,10 @@ public partial class App : Application
             sc.AddSingleton<ClaudeQuotaSource>();
             sc.AddSingleton<CodexQuotaSource>();
             sc.AddSingleton<IWidgetDefinition, AiQuotaDefinition>();
+            sc.AddSingleton<ILauncherStore, LauncherStore>();
+            sc.AddSingleton<ILauncherRunner, LauncherRunner>();
+            sc.AddSingleton<ILauncherShell, ShellInterop>();
+            sc.AddSingleton<IWidgetDefinition, LauncherDefinition>();
 
             sc.AddSingleton<DesktopHostService>();
 
