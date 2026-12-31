@@ -17,6 +17,12 @@ public sealed record MonthCell(
 /// <summary>Một dòng "nhãn: giá trị" trong chi tiết ngày.</summary>
 public sealed record DetailRow(string Label, string Value);
 
+/// <summary>Một dòng trong danh sách ngày lễ sắp tới.</summary>
+public sealed record UpcomingDay(DateOnly Date, string Name, string LeftText, bool IsPersonal)
+{
+    public string DateText => $"{AlmanacDay.Weekday(Date)}, {Date:dd/MM}";
+}
+
 /// <summary>Một dòng trong danh sách ngày tự thêm.</summary>
 public sealed record PersonalDayItem(PersonalDay Source, DateOnly Next, string Caption, string LeftText, bool IsToday)
 {

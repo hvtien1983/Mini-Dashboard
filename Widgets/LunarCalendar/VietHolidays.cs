@@ -1,12 +1,12 @@
 ﻿namespace MiniDashboard.Widgets.LunarCalendar;
 
-public sealed record Holiday(string Name, bool IsDayOff = false);
+public sealed record Holiday(string Name, bool IsDayOff = false, bool HideFromUpcoming = false);
 
 /// <summary>Ngày lễ, ngày kỷ niệm của Việt Nam theo dương lịch và âm lịch.</summary>
 public static class VietHolidays
 {
     // SinceYear: năm đầu tiên có ngày này, để không hiện ở các năm trước đó
-    private sealed record Entry(int Day, int Month, string Name, bool IsDayOff = false, int SinceYear = 0);
+    private sealed record Entry(int Day, int Month, string Name, bool IsDayOff = false, int SinceYear = 0, bool HideFromUpcoming = false);
 
     private static readonly Entry[] Solar =
     [
@@ -41,8 +41,8 @@ public static class VietHolidays
     private static readonly Entry[] Lunar =
     [
         new(1, 1, "Tết Nguyên đán (mùng 1)", true),
-        new(2, 1, "Tết Nguyên đán (mùng 2)", true),
-        new(3, 1, "Tết Nguyên đán (mùng 3)", true),
+        new(2, 1, "Tết Nguyên đán (mùng 2)", true, HideFromUpcoming: true),
+        new(3, 1, "Tết Nguyên đán (mùng 3)", true, HideFromUpcoming: true),
         new(15, 1, "Tết Nguyên tiêu (rằm tháng Giêng)"),
         new(3, 3, "Tết Hàn thực"),
         new(10, 3, "Giỗ Tổ Hùng Vương", true),
@@ -63,7 +63,8 @@ public static class VietHolidays
         if (!lunar.IsLeap)
         {
             foreach (var e in Lunar)
-                if (e.Day == lunar.Day && e.Month == lunar.Month) result.Add(new Holiday(e.Name, e.IsDayOff));
+                if (e.Day == lunar.Day && e.Month == lunar.Month)
+                    result.Add(new Holiday(e.Name, e.IsDayOff, e.HideFromUpcoming));
             if (lunar.Month == 12 && lunar.Day == lunar.MonthLength) result.Add(new Holiday("Giao thừa", true));
         }
         if (startingTerm == "Thanh minh") result.Add(new Holiday("Tết Thanh minh"));

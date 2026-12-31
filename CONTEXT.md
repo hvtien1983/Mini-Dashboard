@@ -60,7 +60,8 @@ Implemented:
 
 7. **LunarCalendar** (`Widgets/LunarCalendar/`): 3 trang trượt ngang bằng `Controls/PageSlider`: tờ lịch, lịch tháng (bấm ngày xem chi tiết), ngày tự thêm; FillPane
    - `LunarMath`: âm lịch Việt Nam theo UTC+7 (Hồ Ngọc Đức). Không thay bằng `ChineseLunisolarCalendar` (UTC+8, lệch Tết các năm 1968, 1985, 2007, 2030...)
-   - `AlmanacDay` (can chi, hoàng đạo, trực, tiết khí), `VietHolidays`, `FolkVerses`: dữ liệu tĩnh trong code
+   - `AlmanacDay` (can chi, trực, tiết khí), `VietHolidays`, `FolkVerses`: dữ liệu tĩnh trong code. Phần hoàng đạo đã ẩn.
+   - Tờ lịch gộp ngày lễ và ngày tự thêm sau hôm nay vào mục "Ngày lễ sắp tới". Mùng 2 và mùng 3 Tết chỉ ẩn trong mục này. Số dòng chỉnh từ 1 đến 15, mặc định 5. Nếu các dòng đầu chưa có ngày tự thêm, mục này hiện thêm ngày tự thêm gần nhất ở cuối.
    - Ngày tự thêm: bảng `PersonalDays` qua `PersonalDayStore`, còn nguyên khi gỡ thẻ. Lặp hằng năm; tháng thiếu ngày thì lấy ngày cuối tháng, tháng nhuận không tính (`PersonalDayRules`)
 
 8. **AiQuota** (`Widgets/AiQuota/`): hạn mức gói thuê bao của Claude và Codex (khung 5 giờ, khung tuần, giờ làm mới); FillPane

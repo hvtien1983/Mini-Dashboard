@@ -62,6 +62,9 @@ public sealed partial class LunarCalendarViewModel : WidgetViewModelBase, IFillP
             case LunarCalendarDefinition.ShowVerse:
                 OnPropertyChanged(nameof(ShowVerse));
                 break;
+            case LunarCalendarDefinition.UpcomingCount:
+                RefreshUpcoming();
+                break;
             case LunarCalendarDefinition.RemindDays:
                 OnPropertyChanged(nameof(Reminder));
                 OnPropertyChanged(nameof(HasReminder));
@@ -137,6 +140,42 @@ public sealed partial class LunarCalendarViewModel : WidgetViewModelBase, IFillP
     }
 
     public bool HasReminder => Reminder.Length > 0;
+
+    [ObservableProperty]
+    private IReadOnlyList<UpcomingDay> _upcoming = [];
+
+    private void RefreshUpcoming()
+    {
+        int limit = Settings.GetInt(LunarCalendarDefinition.UpcomingCount);
+        var tomorrow = _today.AddDays(1);
+        var personal = Items
+            .Select(item => (item.Source, Date: item.Next == _today
+                ? PersonalDayRules.NextOccurrence(item.Source, tomorrow)
+                : item.Next))
+            .Where(item => item.Date >= tomorrow && item.Date <= LunarMath.MaxDate)
+            .ToLookup(item => item.Date, item => MakeRow(item.Date,
+                PersonalDayTexts.WithCount(item.Source, item.Date), isPersonal: true));
+
+        var rows = new List<UpcomingDay>(limit + 1);
+        for (var date = tomorrow; date <= LunarMath.MaxDate && rows.Count < limit; date = date.AddDays(1))
+        {
+            rows.AddRange(personal[date].Take(limit - rows.Count));
+            if (rows.Count == limit) break;
+
+            rows.AddRange(new AlmanacDay(date).Holidays
+                .Where(holiday => !holiday.HideFromUpcoming)
+                .Take(limit - rows.Count)
+                .Select(holiday => MakeRow(date, holiday.Name, isPersonal: false)));
+        }
+
+        if (personal.Count > 0 && !rows.Any(row => row.IsPersonal))
+            rows.Add(personal.MinBy(group => group.Key)!.First());
+
+        Upcoming = rows;
+
+        UpcomingDay MakeRow(DateOnly date, string name, bool isPersonal)
+            => new(date, name, PersonalDayTexts.DaysLeft(date.DayNumber - _today.DayNumber), isPersonal);
+    }
 
     [RelayCommand]
     private void PreviousDay() => ShowSheet(Sheet.Date.AddDays(-1));
@@ -257,8 +296,6 @@ public sealed partial class LunarCalendarViewModel : WidgetViewModelBase, IFillP
         Add("Ngày lễ", day.HolidaysText);
         Add("Âm lịch", $"{day.Lunar.Day} {day.LunarMonthText.ToLower()}");
         Add("Can chi", $"Ngày {day.DayName}, tháng {day.MonthName}, năm {day.YearName}");
-        Add("Ngày", day.StarText);
-        Add("Giờ hoàng đạo", day.LuckyHoursText);
         Add("Trực", day.Officer);
         Add("Tiết khí", day.SolarTermText);
         Add("Nạp âm", day.NapAmText);
@@ -353,6 +390,7 @@ public sealed partial class LunarCalendarViewModel : WidgetViewModelBase, IFillP
     private void RefreshAll()
     {
         Items = [.. _personalDays.Select(BuildItem).OrderBy(i => i.Next).ThenBy(i => i.Title)];
+        RefreshUpcoming();
         RefreshMonth();
         OnPropertyChanged(nameof(IsListEmpty));
         OnPropertyChanged(nameof(DetailRows));

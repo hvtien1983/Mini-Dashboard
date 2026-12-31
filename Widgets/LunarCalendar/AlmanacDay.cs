@@ -60,14 +60,6 @@ public sealed class AlmanacDay
         int cycle = Enumerable.Range(0, 60).First(i => i % 10 == dayCan && i % 12 == dayChi);
         NapAmText = NapAm[cycle / 2];
 
-        // Tháng Dần, Thân: Thanh Long ở Tý; mỗi tháng sau lùi thêm hai chi. Giờ trong ngày theo cùng quy luật.
-        var star = Stars[(dayChi - DragonStart((Lunar.Month + 1) % 12) + 12) % 12];
-        IsLuckyDay = star.IsGood;
-        StarName = star.Name;
-        LuckyHours = [.. Enumerable.Range(0, 12)
-            .Where(h => Stars[(h - DragonStart(dayChi) + 12) % 12].IsGood)
-            .Select(h => new LuckyHour(Chi[h], $"{(h * 2 + 23) % 24}-{h * 2 + 1}h"))];
-
         // Tiết khí và trực tính theo cuối ngày: ngày giao tiết đã thuộc tiết mới
         double longitude = LunarMath.SunLongitudeAtMidnight(jd + 1);
         int term = (int)(longitude / 15);
@@ -90,10 +82,24 @@ public sealed class AlmanacDay
     public string Officer { get; }
     public string SolarTerm { get; }
     public bool IsSolarTermStart { get; }
-    public bool IsLuckyDay { get; }
-    public string StarName { get; }
-    public IReadOnlyList<LuckyHour> LuckyHours { get; }
     public IReadOnlyList<Holiday> Holidays { get; }
+
+    // Hoàng đạo đang ẩn theo ý người dùng.
+    private int DayChi => (LunarMath.ToJulianDay(Date) + 1) % 12;
+    // Tháng Dần, Thân: Thanh Long ở Tý; mỗi tháng sau lùi thêm hai chi.
+    private (string Name, bool IsGood) Star => Stars[(DayChi - DragonStart((Lunar.Month + 1) % 12) + 12) % 12];
+    public bool IsLuckyDay => Star.IsGood;
+    public string StarName => Star.Name;
+    private IReadOnlyList<LuckyHour>? _luckyHours;
+    public IReadOnlyList<LuckyHour> LuckyHours => _luckyHours ??= BuildLuckyHours();
+
+    private IReadOnlyList<LuckyHour> BuildLuckyHours()
+    {
+        int start = DragonStart(DayChi);
+        return [.. Enumerable.Range(0, 12)
+            .Where(h => Stars[(h - start + 12) % 12].IsGood)
+            .Select(h => new LuckyHour(Chi[h], $"{(h * 2 + 23) % 24}-{h * 2 + 1}h"))];
+    }
 
     public bool IsHoliday => Holidays.Count > 0;
     public bool IsDayOff => Holidays.Any(h => h.IsDayOff);
