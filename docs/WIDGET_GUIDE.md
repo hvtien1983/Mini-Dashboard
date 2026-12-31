@@ -127,6 +127,8 @@ Quy tắc:
 - Dữ liệu lưu trong settings có thể do phiên bản cũ ghi. Khi đổi danh sách lựa chọn, thêm hàm `Resolve` có đường lùi (tên cũ → tên mới → gần nhất/mặc định). Mẫu: `WeatherCities.Resolve`.
 - `Dispose` huỷ `CancellationTokenSource` và bỏ đăng ký mọi sự kiện/message.
 
+**Ngoại lệ Clipboard cho quy tắc 6 và 7**. Thẻ cần nhận cả các lần copy lúc Dashboard ở khay, kể cả trước lần `OnShown` đầu tiên. Constructor chỉ nhận phụ thuộc. `ClipboardDefinition.Create` gọi `Start()` sau khi tạo ViewModel của thẻ. Không tạo widget này ở Pane cũ hoặc khi chỉ liệt kê lựa chọn. Monitor nghe sự kiện Win32 trên luồng STA nền riêng, không hỏi vòng. `OnHidden` không dừng monitor. `OnDispose` ngắt sự kiện, yêu cầu ghi nốt và dừng có giới hạn. `OnTick` chỉ kiểm tra mốc thời gian cho hoàn tác, thông báo và đổi ngày.
+
 ## 4b. Cài đặt của widget
 
 Widget **đăng ký** các giá trị mình dùng trong `Definition.Inputs`. Dashboard tự dựng cửa sổ cài đặt, tự lưu theo từng thẻ, tự kiểm tra giá trị. Người dùng mở bằng nút ⚙ trên thẻ, hoặc chuột phải → **Cài đặt widget** (cả trên desktop). Không ghi cứng trong code những thông số người dùng có thể muốn đổi.
@@ -391,6 +393,7 @@ Một widget mới thường gồm: (1) style hoặc control dùng chung còn th
 | Notes | Đã có | Ghi chú tự do, chỉnh được cỡ chữ; nội dung lưu ở `AppSettings` khoá `notes.text` qua `NotesStore`, không lưu trong settings của thẻ; FillPane |
 | AiQuota | Đã có | Hạn mức Claude và Codex, đọc qua CLI đã đăng nhập (`QuotaCli`), không đọc token; FillPane |
 | Launcher | Đã có | Mở nhanh ứng dụng, file, thư mục, link và lệnh theo nhóm. Kéo thả, sửa bằng `PageSlider`, hoàn tác 10 giây từ lúc xoá (`TimeProvider` và `OnTick`). Mở tuần tự, theo dõi lệnh ẩn riêng. Nội dung ở `launcher.data`, FillPane |
+| Clipboard | Đã có | FillPane, PageSlider, chữ và ảnh, ghim và hoàn tác. Kho DPAPI riêng, theo dõi lúc ẩn theo ngoại lệ mục 4. |
 | Todo, Pomodoro, Pet, Garden, Relax | Kế hoạch | Xem ARCHITECTURE mục 7 và 10 |
 
 ## 16. Hướng dẫn tạo mới một widget khung rỗng

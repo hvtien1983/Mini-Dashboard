@@ -10,6 +10,7 @@
                     xmlns:notes="clr-namespace:MiniDashboard.Widgets.Notes"
                     xmlns:launcher="clr-namespace:MiniDashboard.Widgets.Launcher"
                     xmlns:aiquota="clr-namespace:MiniDashboard.Widgets.AiQuota"
+                    xmlns:clipboard="clr-namespace:MiniDashboard.Widgets.ClipboardHistory"
                     >
   <!-- Mỗi widget thêm một DataTemplate (DataType = ViewModel của widget) vào đây. -->
   <DataTemplate DataType="{x:Type clock:ClockViewModel}">
@@ -41,5 +42,8 @@
   </DataTemplate>
   <DataTemplate DataType="{x:Type launcher:LauncherViewModel}">
     <launcher:LauncherView/>
+  </DataTemplate>
+  <DataTemplate DataType="{x:Type clipboard:ClipboardViewModel}">
+    <clipboard:ClipboardView/>
   </DataTemplate>
 </ResourceDictionary>
