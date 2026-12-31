@@ -94,7 +94,8 @@ public partial class PaneViewModel : ObservableObject
         if (!IsActive || CurrentKey is null) return;
 
         var def = _registry.Find(CurrentKey);
-        if (def is null) return;
+        // Pane cũ vẫn được nạp ngầm. Chỉ thẻ Board thật mới được theo dõi clipboard.
+        if (def is null or Widgets.ClipboardHistory.ClipboardDefinition) return;
 
         string settingsKey = $"widget.{CurrentKey}.settings";
         var instance = new WidgetInstance

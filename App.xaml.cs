@@ -18,6 +18,7 @@ using MiniDashboard.Widgets.YouTubeAudio;
 using MiniDashboard.Widgets.Notes;
 using MiniDashboard.Widgets.AiQuota;
 using MiniDashboard.Widgets.Launcher;
+using MiniDashboard.Widgets.ClipboardHistory;
 namespace MiniDashboard;
 
 public partial class App : Application
@@ -80,6 +81,7 @@ public partial class App : Application
             sc.AddSingleton<ILauncherRunner, LauncherRunner>();
             sc.AddSingleton<ILauncherShell, ShellInterop>();
             sc.AddSingleton<IWidgetDefinition, LauncherDefinition>();
+            sc.AddSingleton<IWidgetDefinition, ClipboardDefinition>();
 
             sc.AddSingleton<DesktopHostService>();
 
