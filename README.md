@@ -11,7 +11,9 @@ A compact Windows desktop widget/dashboard built with C# and WPF on .NET 10. Des
 - Liquid Glass for desktop widgets, simulated from your wallpaper, with adjustable clarity, panel strength and frame width
 - Per-widget settings window (⚙ on the card, or right-click)
 - Starts in the system tray, single instance, optional start with Windows
-- Widgets: Clock, Gmail Inbox, Koi Pond, Weather, System Monitor, YouTube Audio, Vietnamese Lunar Calendar, AI Quota for Claude and Codex (planned: todo, pomodoro, pet, garden, relax)
+- Widgets: Clock, Gmail Inbox, Koi Pond, Weather, System Monitor, YouTube Audio, Vietnamese Lunar Calendar, AI Quota for Claude and Codex, Launcher (planned: todo, pomodoro, pet, garden, relax)
+- Launcher (Mở nhanh) opens apps, files, folders, links and commands. Drop files or browser links to add buttons, drag to reorder, or open a whole group with ▶. Removing the widget keeps its groups and buttons.
+- Launcher starts group members in order. Hidden commands report failures when they finish without delaying later items. Commands use your profile folder by default and require a local working directory.
 - Local data in SQLite, DPI-aware (PerMonitorV2)
 
 ## Run
